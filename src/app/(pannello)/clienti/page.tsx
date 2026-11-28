@@ -168,16 +168,16 @@ export default async function Clienti({
       {salvato && <div className="notice">Salvato: l&apos;agente lo usa dal prossimo messaggio.</div>}
       <form action={saveAgentFacts} className="card form-grid">
         <label>
-          Spedizione: costo e tempi
-          <textarea name="spedizione" defaultValue={facts.spedizione} placeholder="Piego di libri tracciato 4,90 €, gratis da 3 buste. Arriva in 3-5 giorni lavorativi." />
+          Costo della consegna (Milano centro, Lugano)
+          <textarea name="spedizione" defaultValue={facts.spedizione} placeholder="Se vuoto: Milano centro 1,50 €, Lugano CHF 1.50 (entro 5 giorni lavorativi), resto d&apos;Italia 3,99 €." />
         </label>
         <label>
-          Come si paga
-          <textarea name="pagamento" defaultValue={facts.pagamento} placeholder="PayPal amici a ... oppure bonifico a IBAN ..., causale numero ordine. Spedisco appena arriva il pagamento." />
+          Dati per pagare (Satispay, Revolut)
+          <textarea name="pagamento" defaultValue={facts.pagamento} placeholder="Satispay al 333 ... oppure Revolut @... Consegniamo appena arriva il pagamento." />
         </label>
         <label>
           Altre istruzioni per l&apos;agente
-          <textarea name="istruzioni_assistenza" defaultValue={facts.istruzioni_assistenza} placeholder="Es. ritiro a mano a Milano zona ..., niente spedizioni all'estero per ora." />
+          <textarea name="istruzioni_assistenza" defaultValue={facts.istruzioni_assistenza} placeholder="Es. niente consegne la domenica." />
         </label>
         <div className="actions">
           <button className="btn primary">Salva</button>
