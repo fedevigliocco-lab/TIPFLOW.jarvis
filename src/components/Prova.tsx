@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { formatPrice, type Currency } from "@/lib/valuta";
-import { PrenotaForm } from "./PrenotaForm";
 
 type Lang = "it" | "en";
 
 const SPIN_SRC = "/prova/filtro-gira.webp";
 
-// La pagina di chi ha scansionato il QR sui campioni. Testi in italiano e inglese, cambio lingua al volo.
+// La pagina di chi ha scansionato il QR sui campioni, come nel disegno di fede:
+// in alto il logo, sotto una finestra alla volta, sempre a schermo intero (non si scorre).
+// 18+ → Finestra 1: il voto con le emoji, obbligatorio → Finestra 2: Sito web, WhatsApp, Instagram.
 const T = {
   it: {
     gateTitle: "Solo maggiorenni",
@@ -17,35 +17,18 @@ const T = {
     gateYes: "Ho 18 anni o più",
     gateNo: "No",
     gateBye: "Torna a trovarci quando avrai 18 anni.",
-    kicker: "Filtri a carbone attivo",
-    hook: ["L'hai provato.", "Ora sai."],
-    friendHook: ["Un amico", "te l'ha passato."],
-    lead: "Carbone attivo di cocco e bocchino integrato. Il tiro cambia: più pulito, più fresco, presa comoda.",
-    friendLead: "Filtri a carbone attivo con bocchino integrato. Stanno per uscire: prenota il tuo posto.",
-    voteTitle: "Com'era?",
-    voteHint: "Un tocco, ci aiuta un sacco.",
+    voteTitle: "L'hai provato. Com'era?",
+    voteHint: "Scegli un'emoji per continuare.",
     voteLabels: ["Non mi è piaciuto", "Così così", "Ok", "Mi è piaciuto", "Spacca"],
-    voteThanks: "Grazie. Vuoi dirci di più?",
-    commentPh: "Cosa ti è piaciuto, cosa cambieresti… (facoltativo)",
-    commentSend: "Invia",
-    commentDone: "Ricevuto. Leggiamo tutto, davvero.",
-    moreTitle: "Vuoi saperne di più?",
-    moreSite: "Sito web",
-    moreWa: "WhatsApp · info e dettagli",
-    moreIg: "Instagram",
-    bookTitle: "Prenota il lancio",
-    bookText: "Tipflow sta per uscire. Prenota adesso: non paghi niente, ti scriviamo noi su WhatsApp appena apriamo.",
-    pack: (n: number, p: string) => `Busta da ${n} filtri · ${p}`,
-    shareTitle: "Passalo a un amico",
-    shareText: "Conosci qualcuno che rolla? Mandagli Tipflow: è un attimo.",
-    shareWa: "Mandalo su WhatsApp",
-    shareMore: "Altro",
-    copied: "Link copiato",
-    shareMsg: (url: string) => `Ti giro questi filtri: Tipflow, carbone attivo con bocchino integrato. Stanno per uscire, prenota qui 👉 ${url}`,
-    questions: "Domande?",
+    linksTitle: "Grazie!",
+    friendTitle: "Ciao!",
+    linksHint: "Scopri Tipflow:",
+    site: "Sito web",
+    whatsapp: "WhatsApp",
+    whatsappSub: "Info e dettagli",
+    instagram: "Instagram",
+    soon: "In arrivo",
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute.",
-    noSale: "Per ora non vendiamo online: la prenotazione non è un ordine e non si paga niente.",
-    privacy: "Usiamo nome e contatto solo per avvisarti del lancio. Per farli cancellare basta chiedercelo.",
   },
   en: {
     gateTitle: "Adults only",
@@ -53,51 +36,31 @@ const T = {
     gateYes: "I'm 18 or over",
     gateNo: "No",
     gateBye: "Come back when you're 18.",
-    kicker: "Activated carbon filters",
-    hook: ["You tried it.", "Now you know."],
-    friendHook: ["A friend", "passed it on."],
-    lead: "Coconut activated carbon and a built-in tip. The draw changes: cleaner, cooler, easy grip.",
-    friendLead: "Activated carbon filters with a built-in tip. Launching soon: save your spot.",
-    voteTitle: "How was it?",
-    voteHint: "One tap, it helps a lot.",
+    voteTitle: "You tried it. How was it?",
+    voteHint: "Pick an emoji to continue.",
     voteLabels: ["Didn't like it", "Meh", "Okay", "Liked it", "Love it"],
-    voteThanks: "Thanks. Want to tell us more?",
-    commentPh: "What you liked, what you'd change… (optional)",
-    commentSend: "Send",
-    commentDone: "Got it. We read every word.",
-    moreTitle: "Want to know more?",
-    moreSite: "Website",
-    moreWa: "WhatsApp · info and details",
-    moreIg: "Instagram",
-    bookTitle: "Book the launch",
-    bookText: "Tipflow is launching soon. Book now: you pay nothing, we'll message you on WhatsApp as soon as we open.",
-    pack: (n: number, p: string) => `Pouch of ${n} filters · ${p}`,
-    shareTitle: "Pass it on",
-    shareText: "Know someone who rolls? Send them Tipflow, it takes a second.",
-    shareWa: "Send on WhatsApp",
-    shareMore: "More",
-    copied: "Link copied",
-    shareMsg: (url: string) => `Check these filters: Tipflow, activated carbon with a built-in tip. Launching soon, book here 👉 ${url}`,
-    questions: "Questions?",
+    linksTitle: "Thanks!",
+    friendTitle: "Hi!",
+    linksHint: "Discover Tipflow:",
+    site: "Website",
+    whatsapp: "WhatsApp",
+    whatsappSub: "Info and details",
+    instagram: "Instagram",
+    soon: "Coming soon",
     adults: "Adults only (18+). Smoking seriously harms your health.",
-    noSale: "We don't sell online yet: booking is not an order and you pay nothing.",
-    privacy: "We only use your name and contact to tell you about the launch. Just ask and we'll delete them.",
   },
 } as const;
 
 const EMOJI = ["😕", "😐", "🙂", "😃", "🔥"];
 const ADULT_KEY = "tipflow18";
+const VOTED_KEY = "tipflowVoto";
 
 export interface ProvaProps {
   code: string | null;
   initialLang: Lang;
   fromFriend: boolean;
-  shareUrl: string;
   hasWhatsapp: boolean;
   hasInstagram: boolean;
-  price: number;
-  currency: Currency;
-  pieces: number;
 }
 
 function send(body: Record<string, unknown>): Promise<Response> {
@@ -109,22 +72,27 @@ function send(body: Record<string, unknown>): Promise<Response> {
   });
 }
 
+function remember(key: string) {
+  try {
+    localStorage.setItem(key, "1");
+  } catch {}
+}
+
 export function Prova(props: ProvaProps) {
   const [lang, setLang] = useState<Lang>(props.initialLang);
   const [gate, setGate] = useState<"ask" | "ok" | "no">("ask");
+  // Chi arriva dal link di un amico non ha provato il filtro: niente voto, va dritto ai pulsanti.
+  const [step, setStep] = useState<"voto" | "link">(props.fromFriend ? "link" : "voto");
   const [rating, setRating] = useState<number | null>(null);
-  const [comment, setComment] = useState("");
-  const [commentSent, setCommentSent] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [canShare, setCanShare] = useState(false);
   const t = T[lang];
   const from = props.code ? `?da=${props.code}` : "";
 
   useEffect(() => {
     try {
       if (localStorage.getItem(ADULT_KEY) === "1") setGate("ok");
+      // Chi ha già votato da questo telefono, alla seconda scansione trova subito i pulsanti.
+      if (localStorage.getItem(VOTED_KEY) === "1") setStep("link");
     } catch {}
-    setCanShare(typeof navigator !== "undefined" && "share" in navigator);
   }, []);
 
   useEffect(() => {
@@ -134,7 +102,6 @@ export function Prova(props: ProvaProps) {
   // Il filtro fa un solo giro, quando la pagina si scopre (dopo il "18+"): prima carichiamo
   // l'animazione in silenzio, poi la mettiamo al posto della foto ferma e parte da capo.
   // Con "riduci movimento" attivo resta la foto ferma.
-  // (Il file arriva come blob: un indirizzo nuovo fa ripartire l'animazione dal primo fotogramma.)
   const [spinUrl, setSpinUrl] = useState<string | null>(null);
   const [spin, setSpin] = useState(false);
   useEffect(() => {
@@ -153,140 +120,87 @@ export function Prova(props: ProvaProps) {
   }, [gate, spinUrl]);
 
   const confirmAdult = () => {
-    try {
-      localStorage.setItem(ADULT_KEY, "1");
-    } catch {}
+    remember(ADULT_KEY);
     setGate("ok");
   };
 
   const vote = (r: number) => {
+    if (rating) return;
     setRating(r);
+    remember(VOTED_KEY);
     void send({ type: "voto", code: props.code, lang, rating: r });
+    // Un attimo per vedere l'emoji scelta, poi la finestra 2.
+    setTimeout(() => setStep("link"), 700);
   };
 
-  const sendComment = () => {
-    if (!rating || !comment.trim()) return;
-    void send({ type: "voto", code: props.code, lang, rating, comment });
-    setCommentSent(true);
-  };
-
-  const shareMsg = t.shareMsg(props.shareUrl);
-  const shared = (channel: string) => void send({ type: "condividi", code: props.code, lang, channel });
-  const shareMore = async () => {
-    try {
-      if (canShare) {
-        await navigator.share({ title: "Tipflow", text: shareMsg });
-        shared("sistema");
-      } else {
-        await navigator.clipboard.writeText(props.shareUrl);
-        setCopied(true);
-        shared("copia");
-      }
-    } catch {}
-  };
-
-  const priceText = formatPrice(props.price, props.currency, lang, false);
-  const hook = props.fromFriend ? t.friendHook : t.hook;
+  const links: { key: string; label: string; sub?: string; href: string | null; className?: string }[] = [
+    { key: "sito", label: t.site, href: `/vai/sito${from}` },
+    { key: "whatsapp", label: t.whatsapp, sub: t.whatsappSub, href: props.hasWhatsapp ? `/vai/whatsapp${from}` : null, className: "p-wa" },
+    { key: "instagram", label: t.instagram, href: props.hasInstagram ? `/vai/instagram${from}` : null, className: "p-ig" },
+  ];
 
   return (
-    <div className="p">
+    <div className="p p-lock">
       <div className="p-bg" aria-hidden="true" />
-      <header className="p-top">
-        <Image src="/logo.png" alt="Tipflow" width={120} height={40} priority />
-        <button className="p-lang" onClick={() => setLang(lang === "it" ? "en" : "it")}>
-          {lang === "it" ? "EN" : "IT"}
-        </button>
-      </header>
-
-      <section className="p-hero">
-        <p className="p-kicker">{t.kicker}</p>
-        <h1>
-          {hook[0]}
-          <br />
-          <span>{hook[1]}</span>
-        </h1>
+      <header className="p-band">
+        <div className="p-band-top">
+          <Image src="/logo.png" alt="Tipflow" width={180} height={59} priority className={gate === "ok" ? "p-logo go" : "p-logo"} />
+          <button className="p-lang" onClick={() => setLang(lang === "it" ? "en" : "it")}>
+            {lang === "it" ? "EN" : "IT"}
+          </button>
+        </div>
         <div className={spin ? "p-spin go" : "p-spin"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={spin && spinUrl ? spinUrl : "/prova/filtro.png"} alt="" width={880} height={147} className="p-filter" fetchPriority="high" />
         </div>
-        <p className="p-lead">{props.fromFriend ? t.friendLead : t.lead}</p>
-      </section>
+      </header>
 
-      {!props.fromFriend && (
-        <section className="p-card" id="voto">
-          <h2>{t.voteTitle}</h2>
-          <p className="p-hint">{t.voteHint}</p>
-          <div className="p-vote" role="radiogroup" aria-label={t.voteTitle}>
-            {EMOJI.map((emoji, i) => (
-              <button
-                key={emoji}
-                role="radio"
-                aria-checked={rating === i + 1}
-                aria-label={t.voteLabels[i]}
-                className={rating === i + 1 ? "on" : rating ? "off" : undefined}
-                onClick={() => vote(i + 1)}
-              >
-                <span>{emoji}</span>
-              </button>
-            ))}
-          </div>
-          <p className="p-vote-label">{rating ? t.voteLabels[rating - 1] : " "}</p>
-          {rating && !commentSent && (
-            <div className="p-comment">
-              <p>{t.voteThanks}</p>
-              <textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t.commentPh} maxLength={1000} rows={3} />
-              <button className="p-btn" onClick={sendComment} disabled={!comment.trim()}>{t.commentSend}</button>
+      <main className="p-window">
+        {step === "voto" ? (
+          <section key="voto" className="p-card p-step" aria-labelledby="p-voto">
+            <p className="p-num">1 / 2</p>
+            <h2 id="p-voto">{t.voteTitle}</h2>
+            <p className="p-hint">{t.voteHint}</p>
+            <div className="p-vote" role="radiogroup" aria-label={t.voteTitle}>
+              {EMOJI.map((emoji, i) => (
+                <button
+                  key={emoji}
+                  role="radio"
+                  aria-checked={rating === i + 1}
+                  aria-label={t.voteLabels[i]}
+                  className={rating === i + 1 ? "on" : rating ? "off" : undefined}
+                  onClick={() => vote(i + 1)}
+                >
+                  <span>{emoji}</span>
+                </button>
+              ))}
             </div>
-          )}
-          {commentSent && <p className="p-ok">{t.commentDone}</p>}
-          {rating && (
-            <div className="p-more">
-              <p>{t.moreTitle}</p>
-              <a className="p-btn" href={`/vai/sito${from}`}>{t.moreSite}</a>
-              {props.hasWhatsapp && <a className="p-btn p-wa" href={`/vai/whatsapp${from}`}>{t.moreWa}</a>}
-              {props.hasInstagram && <a className="p-btn" href={`/vai/instagram${from}`}>{t.moreIg}</a>}
-            </div>
-          )}
-        </section>
-      )}
-
-      <section className="p-card p-book" id="prenota">
-        <PrenotaForm lang={lang} code={props.code}>
-          <h2>{t.bookTitle}</h2>
-          <p className="p-hint">{t.bookText}</p>
-          <p className="p-pack">{t.pack(props.pieces, priceText)}</p>
-        </PrenotaForm>
-      </section>
-
-      <section className="p-card">
-        <h2>{t.shareTitle}</h2>
-        <p className="p-hint">{t.shareText}</p>
-        <div className="p-share">
-          <a
-            className="p-btn p-wa"
-            href={`https://wa.me/?text=${encodeURIComponent(shareMsg)}`}
-            target="_blank"
-            rel="noopener"
-            onClick={() => shared("whatsapp")}
-          >
-            {t.shareWa}
-          </a>
-          <button className="p-btn" onClick={shareMore}>{copied ? t.copied : t.shareMore}</button>
-        </div>
-      </section>
-
-      <footer className="p-foot">
-        {(props.hasWhatsapp || props.hasInstagram) && (
-          <p>
-            {t.questions} {props.hasWhatsapp && <a href={`/vai/whatsapp${from}`}>WhatsApp</a>}
-            {props.hasWhatsapp && props.hasInstagram && " · "}
-            {props.hasInstagram && <a href={`/vai/instagram${from}`}>Instagram</a>}
-          </p>
+            <p className="p-vote-label">{rating ? t.voteLabels[rating - 1] : " "}</p>
+          </section>
+        ) : (
+          <section key="link" className="p-step p-links" aria-labelledby="p-link">
+            {!props.fromFriend && <p className="p-num">2 / 2</p>}
+            <h2 id="p-link">{props.fromFriend ? t.friendTitle : t.linksTitle}</h2>
+            <p className="p-hint">{t.linksHint}</p>
+            {links.map((l) =>
+              l.href ? (
+                <a key={l.key} href={l.href} className={`p-btn p-big ${l.className ?? ""}`}>
+                  {l.label}
+                  {l.sub && <small>{l.sub}</small>}
+                </a>
+              ) : (
+                <span key={l.key} className="p-btn p-big p-off" aria-disabled="true">
+                  {l.label}
+                  <small>{t.soon}</small>
+                </span>
+              ),
+            )}
+          </section>
         )}
+      </main>
+
+      <footer className="p-foot p-foot-lock">
         <p className="p-adults">{t.adults}</p>
-        <p>{t.noSale}</p>
-        <p>{t.privacy}</p>
-        <p>© {new Date().getFullYear()} Tipflow · tipflowfilters.com</p>
       </footer>
 
       {gate !== "ok" && (
