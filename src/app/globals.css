@@ -267,6 +267,28 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .p-foot p { margin: 0 0 8px; }
 .p-foot a { color: var(--text); }
 .p-adults { color: var(--text); font-weight: 600; }
+/* Pagina del QR a finestre bloccate: tutto in uno schermo, niente scorrimento. */
+.p-lock { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding-bottom: 0; }
+.p-band { flex: none; padding-top: 14px; }
+.p-band-top { display: flex; justify-content: space-between; align-items: center; }
+.p-logo { width: 150px; height: auto; }
+.p-logo.go { animation: p-logo-in .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes p-logo-in { 0% { opacity: 0; transform: scale(.85) rotate(-4deg); filter: blur(4px); } 100% { opacity: 1; transform: none; filter: none; } }
+.p-band .p-filter { width: 78%; margin: 18px auto 6px; }
+.p-window { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.p-step { animation: p-step-in .45s ease-out both; }
+@keyframes p-step-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.p-num { color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .2em; margin: 0 0 8px; }
+.p-links h2 { font-size: 30px; font-weight: 900; letter-spacing: -0.03em; margin: 0 0 4px; }
+.p-links { display: flex; flex-direction: column; gap: 10px; }
+.p-links .p-hint { margin-bottom: 6px; }
+.p-big { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 62px; font-size: 19px; }
+.p-big small { font-size: 12px; font-weight: 600; opacity: .75; margin-top: 2px; }
+.p-ig { background: linear-gradient(90deg, #f58529, #dd2a7b 50%, #8134af); border-color: transparent; color: #fff; }
+.p-off { opacity: .45; cursor: default; }
+.p-foot-lock { flex: none; padding: 10px 0 14px; text-align: center; font-size: 12px; }
+.p-foot-lock p { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .p-logo.go, .p-step { animation: none; } }
 .p-gate { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px 16px; text-align: center;
   background: radial-gradient(ellipse at 50% 30%, #1a1d10 0%, var(--bg) 70%); }
 .p-gate > div { max-width: 340px; width: 100%; }
