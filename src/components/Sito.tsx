@@ -28,10 +28,10 @@ const T = {
     rollTip: "Bocchino",
     rollMix: "Miscela",
     how: [
-      ["Chiudi all'altezza del bocchino.", "Miscela fine e compatta, cartina fino a dove inizia il bocchino."],
-      ["Più lungo, più fresco.", "Il filtro allunga il percorso del fumo: arriva più fresco e ogni tiro è perfetto."],
-      ["Uno per rollata.", "Non si riutilizza: il prossimo è sempre nuovo."],
+      ["Chiudi all'altezza del bocchino.", "La cartina termina all'altezza del bocchino."],
+      ["Monouso.", "Non riutilizzare."],
     ],
+    best: "Preferibilmente per",
     tryTitle: "Provare\nper credere.",
     pack: (n: string) => `Busta da ${n} filtri`,
     wa: "Ordina su WhatsApp",
@@ -59,10 +59,10 @@ const T = {
     rollTip: "Tip",
     rollMix: "Blend",
     how: [
-      ["Close it where the tip begins.", "Fine, compact blend, paper up to where the tip starts."],
-      ["Longer, cooler.", "The filter lengthens the smoke's path: it reaches you cooler and every draw is perfect."],
-      ["One per roll.", "Don't reuse it: the next one is always fresh."],
+      ["Close it where the tip begins.", "The paper ends where the tip begins."],
+      ["Single use.", "Do not reuse."],
     ],
+    best: "Best with",
     tryTitle: "Try it\nto believe it.",
     pack: (n: string) => `Pouch of ${n} filters`,
     wa: "Order on WhatsApp",
@@ -77,6 +77,23 @@ const T = {
     next: "Scroll",
   },
 } as const;
+
+// L'icona del cioccolato per il terzo punto di "Come si usa" (scelta di fede, al posto della parola).
+function Choco() {
+  return (
+    <svg className="sx-choco" viewBox="0 0 64 44" width="44" height="30" aria-hidden="true">
+      <path d="M6 4h52a2 2 0 0 1 2 2v26l-10 8H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#5a3522" />
+      <path d="M60 32l-10 8v-6a2 2 0 0 1 2-2z" fill="#3e2418" />
+      {[0, 1, 2].map((c) =>
+        [0, 1].map((r) =>
+          c === 2 && r === 1 ? null : (
+            <rect key={`${c}${r}`} x={9 + c * 17} y={8 + r * 16} width="14" height="12" rx="2" fill="#7a4a30" stroke="#94603f" strokeWidth="1" />
+          ),
+        ),
+      )}
+    </svg>
+  );
+}
 
 export async function Sito({ lang, currency }: { lang: Lang; currency: Currency }) {
   const t = T[lang];
@@ -135,6 +152,10 @@ export async function Sito({ lang, currency }: { lang: Lang; currency: Currency 
               <p><b>{title}</b> {text}</p>
             </li>
           ))}
+          <li>
+            <span>03</span>
+            <p><b className="sx-best">{t.best} <Choco /></b></p>
+          </li>
         </ol>
         <a href="#prova" className="sx-next" aria-label={t.next}>↓</a>
       </section>
