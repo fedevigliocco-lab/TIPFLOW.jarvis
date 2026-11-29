@@ -169,6 +169,10 @@ export default async function TestQr({ searchParams }: { searchParams: Promise<{
           Filtri nella busta
           <input className="field" name="pezzi" defaultValue={settings.pezzi} inputMode="numeric" placeholder="100" />
         </label>
+        <label>
+          Link di pagamento con carta (Stripe), facoltativo: sul sito compare il pulsante &quot;Paga con carta&quot;
+          <input className="field" name="stripe" defaultValue={settings.stripe} placeholder="https://buy.stripe.com/..." inputMode="url" />
+        </label>
         <div className="actions">
           <button className="btn primary">Salva la pagina</button>
           {!linkTarget("whatsapp", settings) && <span className="working">Manca il numero WhatsApp: sul sito e sulla pagina del QR non c&apos;è ancora il contatto.</span>}

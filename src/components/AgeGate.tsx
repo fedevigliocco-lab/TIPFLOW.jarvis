@@ -36,6 +36,7 @@ export function AgeGate({ lang }: { lang: "it" | "en" }) {
       localStorage.setItem(ADULT_KEY, "1");
     } catch {}
     setGate("ok");
+    window.dispatchEvent(new Event("tipflow18"));
   };
 
   return (

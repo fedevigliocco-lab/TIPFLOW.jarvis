@@ -351,23 +351,83 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 #come .s-price { margin-top: 26px; }
 .s-wa { background: #25d366 !important; border-color: #25d366 !important; color: #062b14 !important; }
 
-/* Sito snello: prezzo e pulsante nell'apertura, barra WhatsApp fissa in basso sul telefono. */
-.s-offer { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 18px; color: #b9b8b2; }
-.s-offer b { font-size: 34px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
-.s-offer .s-each { font-size: 14px; }
-.s-cta { display: block; text-align: center; font-size: 17px; max-width: 360px; }
-.s-soon { color: var(--muted); border-style: dashed; }
-.s-tips { color: var(--text); font-size: 17px; max-width: 640px; margin: 0 0 10px; }
-.s-ship { color: #b9b8b2; font-size: 15px; margin: 0 0 22px; }
-.s-note { font-size: 13px; margin: 10px 0 0; }
-.s-bar { display: none; }
-@media (max-width: 720px) {
-  .s-hero { padding: 8px 0 36px; }
-  .s-hero-img { order: -1; }
-  .s-section { padding: 36px 0; }
-  .s-cta { max-width: none; }
-  .s-bar { display: block; transform: translateY(110%); transition: transform .25s ease; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-    background: linear-gradient(180deg, rgba(12, 12, 14, 0), rgba(12, 12, 14, .96) 30%); }
-  .s-bar.on { transform: none; }
-  .s-bar .s-btn { display: block; text-align: center; font-size: 17px; }
+/* Sito in 3 slide (sx): pulito e premium. Ogni slide occupa lo schermo; il logo ha un riflesso che passa una volta. */
+.sx { color: #ecebe6; background: radial-gradient(120% 60% at 50% 0%, #17171b 0%, var(--bg) 60%); }
+.sx a { color: inherit; }
+.sx-top { position: fixed; top: 0; right: 0; z-index: 5; padding: 16px; }
+.sx-lang { display: inline-block; text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: .16em; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; background: rgba(12, 12, 14, .6); backdrop-filter: blur(8px); }
+.sx-slide { position: relative; min-height: 100svh; box-sizing: border-box; max-width: 720px; margin: 0 auto;
+  padding: 72px 24px 64px; display: flex; flex-direction: column; justify-content: center; }
+.sx-slide + .sx-slide { border-top: 1px solid rgba(255, 255, 255, .06); }
+.sx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* 1 · A: logo + tagline */
+.sx-open { justify-content: flex-start; padding-top: 88px; gap: 40px; }
+.sx-a { text-align: center; }
+.sx-logo { margin: 0 auto; width: min(520px, 100%); filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0)); }
+.sx-logo-mark { display: block; aspect-ratio: 2400 / 745; background-color: #f1f0ec;
+  -webkit-mask: url("/sito/logo-hd.webp") center / contain no-repeat; mask: url("/sito/logo-hd.webp") center / contain no-repeat;
+  /* Il riflesso: a sinistra della striscia il logo è già acceso, a destra ancora grigio. */
+  background-image: linear-gradient(105deg, #f1f0ec 0%, #f1f0ec 41%, #ffffff 46%, #ffffff 49%, #9a9995 55%, #7d7c78 100%);
+  background-size: 320% 100%; background-position: 0 0; background-repeat: no-repeat; opacity: 0; }
+.sx-logo.go { animation: sx-glow 2.8s ease-out both; }
+.sx-logo.go .sx-logo-mark { animation: sx-in .9s cubic-bezier(.2, .8, .2, 1) both, sx-shine 1.5s .6s cubic-bezier(.45, 0, .2, 1) both; }
+@keyframes sx-in { 0% { opacity: 0; transform: scale(.94); filter: blur(6px); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes sx-shine { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@keyframes sx-glow { 0%, 40% { filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0)); } 70% { filter: drop-shadow(0 0 22px rgba(255, 255, 255, .28)); }
+  100% { filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0)); } }
+.sx-tagline { margin: 22px 0 0; font-size: 13px; font-weight: 600; letter-spacing: .42em; text-transform: uppercase; color: #d9d8d3; padding-left: .42em; }
+.sx-logo.go + .sx-tagline { animation: sx-up .9s 1.6s ease-out both; }
+@keyframes sx-up { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
+
+/* 1 · X: il brand */
+.sx-x h2 { font-size: clamp(34px, 9vw, 52px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; margin: 0 0 16px; }
+.sx-x p { color: #b3b2ac; font-size: 18px; line-height: 1.5; margin: 0; max-width: 520px; }
+.sx-x .sx-stay { margin-top: 16px; color: var(--text); font-style: italic; letter-spacing: .02em; }
+
+/* 1 · Y: il filtro */
+.sx-y { margin: 0; border-radius: 22px; border: 1px solid rgba(255, 255, 255, .07); aspect-ratio: 1 / .78;
+  background: radial-gradient(70% 55% at 50% 50%, rgba(255, 255, 255, .09), rgba(255, 255, 255, 0) 70%), #111114;
+  display: grid; place-items: center; align-content: center; gap: 18px; padding: 24px; box-sizing: border-box; }
+.sx-y img { width: 100%; max-width: 520px; height: auto; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .6)); }
+.sx-y figcaption { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.sx-next { align-self: center; margin-top: 8px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line);
+  display: grid; place-items: center; text-decoration: none; color: var(--muted) !important; font-size: 16px; }
+
+/* 2 · Come si usa */
+.sx-kicker { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; margin: 0 0 14px; }
+.sx-slide h2 { white-space: pre-line; }
+#come h2 { font-size: clamp(34px, 9vw, 52px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; margin: 0 0 8px; }
+#come .s-roll-mark { border-left-color: #f1f0ec; }
+#come .s-roll-mark span { color: #f1f0ec; }
+.sx-how { list-style: none; padding: 0; margin: 0 0 32px; display: grid; gap: 0; }
+.sx-how li { display: grid; grid-template-columns: 44px 1fr; gap: 8px; padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
+.sx-how li > span { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .08em; padding-top: 3px; }
+.sx-how p { margin: 0; color: #b3b2ac; font-size: 17px; line-height: 1.5; }
+.sx-how b { display: block; color: var(--text); font-size: 19px; letter-spacing: -0.01em; margin-bottom: 2px; }
+
+/* 3 · Provare per credere */
+.sx-try { text-align: center; align-items: center; }
+.sx-try-title { font-size: clamp(48px, 14vw, 88px); line-height: .95; letter-spacing: -0.045em; font-weight: 900; text-transform: uppercase; margin: 0 0 26px; }
+.sx-offer { color: #b3b2ac; font-size: 17px; margin: 0 0 22px; }
+.sx-offer b { color: var(--text); font-size: 22px; }
+.sx-ctas { display: grid; gap: 10px; width: 100%; max-width: 380px; }
+.sx-btn { display: block; text-align: center; text-decoration: none; font-weight: 700; font-size: 17px; padding: 17px 22px; border-radius: 999px; }
+.sx-wa { background: #25d366; color: #062b14 !important; box-shadow: 0 10px 30px rgba(37, 211, 102, .22); }
+.sx-card { background: #f1f0ec; color: #0c0c0e !important; }
+.sx-soon { border: 1px dashed #3a3a44; color: var(--muted) !important; }
+.sx-small { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 16px 0 0; max-width: 380px; }
+.sx-book { width: 100%; max-width: 380px; text-align: left; margin-top: 26px; }
+.sx-foot { margin-top: 48px; color: var(--muted); font-size: 13px; line-height: 1.5; max-width: 420px; }
+.sx-foot p { margin: 0 0 8px; }
+.sx-adults { color: #cfcec9; font-weight: 600; }
+@media (min-width: 900px) {
+  .sx-open { display: grid; grid-template-columns: 1fr 1fr; align-content: center; max-width: 1080px; column-gap: 56px; padding-top: 72px; }
+  .sx-a { grid-column: 1 / -1; }
+  .sx-next { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sx-logo.go, .sx-logo.go .sx-logo-mark, .sx-logo.go + .sx-tagline { animation: none; }
+  .sx-logo-mark { opacity: 1; background-image: none; }
 }
