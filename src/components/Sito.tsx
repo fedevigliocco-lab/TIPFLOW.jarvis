@@ -5,76 +5,65 @@ import { getSettings, linkTarget } from "@/lib/qr";
 import { bagPrice, formatPrice, type Currency } from "@/lib/valuta";
 import { AgeGate } from "./AgeGate";
 import { PrenotaForm } from "./PrenotaForm";
+import { WaBar } from "./WaBar";
 
 export type Lang = "it" | "en";
 
-// Il sito vetrina di Tipflow: corto, e ogni blocco porta a scriverci su WhatsApp.
-// Ordine: apertura, il brand, come si usa, come funziona (WhatsApp, pagamento, consegna), prezzo.
-// Finché in Jarvis (Test QR) non c'è il numero WhatsApp, al posto del pulsante c'è "Prenota il lancio".
+// Il sito vetrina di Tipflow: una pagina sola, corta, che porta a scriverci su WhatsApp.
+// Ordine: apertura con prezzo e pulsante, come si usa (un disegno e una riga), come ordini (3 passi), pulsante.
+// Finché in Jarvis (Test QR) non c'è il numero WhatsApp, il pulsante dice "in arrivo" e sotto c'è "Avvisami".
 const T = {
   it: {
     other: { href: "/en", label: "EN" },
-    kicker: "Filtri a carbone attivo",
+    kicker: "Filtri a carbone attivo · Milano",
     title: "Better tip.\nBetter flow.",
     lead: "Carbone attivo di cocco e bocchino integrato. Un tiro più pulito e fresco, in ogni rollata.",
-    wa: "Scrivici su WhatsApp",
-    book: "Prenota il lancio",
-    brandKicker: "Il brand",
-    brandTitle: "Street nell'anima.\nPreciso nel tiro.",
-    brandText: "Tipflow nasce a Milano, da gente che rolla. Un solo prodotto, fatto bene, con il nostro tag stampato su ogni filtro.",
+    wa: "Ordina su WhatsApp",
+    waSoon: "WhatsApp in arrivo",
+    pack: (n: string) => `Busta da ${n} filtri`,
+    each: (v: string) => `${v} a filtro`,
     tipsKicker: "Come si usa",
     rollLabel: "Arrotola fin qui",
     rollTip: "Bocchino",
     rollMix: "Miscela",
-    tips: [
-      ["Arrotola fino all'inizio del bocchino.", "Il bocchino resta fuori, dritto sulle labbra."],
-      ["Miscela fine e compatta.", "Il tiro resta regolare e il carbone lavora su tutta la lunghezza."],
-      ["Uno per rollata.", "È monouso: il prossimo è sempre nuovo."],
-    ],
+    tips: "Arrotola fino all'inizio del bocchino, con una miscela fine e compatta. Uno per rollata.",
     specs: "6 mm × 39 mm · carbone attivo di cocco · monouso",
-    howKicker: "Come funziona",
+    howKicker: "Come ordini",
     how: [
-      ["Scrivici", "Su WhatsApp: ci dici quante buste e dove te le mandiamo."],
-      ["Paghi", "Con Satispay o Revolut, in due tocchi."],
-      ["Ricevi", "Milano centro e Lugano: consegna garantita entro 5 giorni lavorativi, 1,50 €. Resto d'Italia: 3,99 €."],
+      ["Scrivici", "su WhatsApp quante buste e dove."],
+      ["Paghi", "con Satispay o Revolut."],
+      ["Ricevi", "entro 5 giorni lavorativi."],
     ],
-    howCh: ["Ricevi", "Lugano e Milano centro: consegna garantita entro 5 giorni lavorativi, CHF 1.50."],
-    pack: (n: string) => `Busta da ${n} filtri`,
-    each: (v: string) => `${v} a filtro`,
-    bookText: "Il numero WhatsApp arriva a breve. Lasciaci il contatto: ti scriviamo noi.",
+    ship: "Consegna Milano centro e Lugano 1,50 €, resto d'Italia 3,99 €.",
+    shipCh: "Consegna a Lugano e Milano centro CHF 1.50.",
+    soonText: "Il numero WhatsApp arriva a breve. Lasciaci il tuo e ti scriviamo noi.",
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute. Nessun filtro rende sicuro il fumo.",
     privacy: "Usiamo il tuo contatto solo per risponderti. Per farlo cancellare basta chiedercelo.",
   },
   en: {
     other: { href: "/", label: "IT" },
-    kicker: "Activated carbon filters",
+    kicker: "Activated carbon filters · Milan",
     title: "Better tip.\nBetter flow.",
     lead: "Coconut activated carbon and a built-in tip. A cleaner, cooler draw in every roll.",
-    wa: "Message us on WhatsApp",
-    book: "Book the launch",
-    brandKicker: "The brand",
-    brandTitle: "Street at heart.\nPrecise on the draw.",
-    brandText: "Tipflow was born in Milan, made by people who roll. One product, done right, with our tag printed on every filter.",
+    wa: "Order on WhatsApp",
+    waSoon: "WhatsApp coming soon",
+    pack: (n: string) => `Pouch of ${n} filters`,
+    each: (v: string) => `${v} per filter`,
     tipsKicker: "How to use",
     rollLabel: "Roll up to here",
     rollTip: "Tip",
     rollMix: "Blend",
-    tips: [
-      ["Roll up to where the tip begins.", "The tip stays out, straight to your lips."],
-      ["Fine, compact blend.", "The draw stays even and the carbon works along its full length."],
-      ["One per roll.", "Single use: the next one is always fresh."],
-    ],
+    tips: "Roll up to where the tip begins, with a fine, compact blend. One per roll.",
     specs: "6 mm × 39 mm · coconut activated carbon · single use",
-    howKicker: "How it works",
+    howKicker: "How to order",
     how: [
-      ["Message us", "On WhatsApp: tell us how many pouches and where to send them."],
-      ["Pay", "With Satispay or Revolut, in two taps."],
-      ["Receive", "Central Milan and Lugano: guaranteed delivery within 5 working days, €1.50. Rest of Italy: €3.99."],
+      ["Message us", "on WhatsApp: how many pouches and where."],
+      ["Pay", "with Satispay or Revolut."],
+      ["Receive", "within 5 working days."],
     ],
-    howCh: ["Receive", "Lugano and central Milan: guaranteed delivery within 5 working days, CHF 1.50."],
-    pack: (n: string) => `Pouch of ${n} filters`,
-    each: (v: string) => `${v} per filter`,
-    bookText: "Our WhatsApp number is coming soon. Leave your contact: we'll message you.",
+    ship: "Delivery to central Milan and Lugano €1.50, rest of Italy €3.99.",
+    shipCh: "Delivery to Lugano and central Milan CHF 1.50.",
+    soonText: "Our WhatsApp number is coming soon. Leave yours and we'll message you.",
     adults: "Adults only (18+). Smoking seriously harms your health. No filter makes smoking safe.",
     privacy: "We only use your contact to reply to you. Just ask and we'll delete it.",
   },
@@ -88,12 +77,12 @@ export async function Sito({ lang, currency }: { lang: Lang; currency: Currency 
   const price = bagPrice(settings, currency);
   const pieces = Number(settings.pezzi) || 100;
   // Chi visita dalla Svizzera vede la consegna a Lugano in franchi.
-  const how = currency === "CHF" ? [t.how[0], t.how[1], t.howCh] : t.how;
+  const ship = currency === "CHF" ? t.shipCh : t.ship;
 
   const cta = hasWhatsapp ? (
-    <a href="/vai/whatsapp?da=sito" className="s-btn s-primary s-wa">{t.wa}</a>
+    <a href="/vai/whatsapp?da=sito" className="s-btn s-primary s-wa s-cta">{t.wa}</a>
   ) : (
-    <a href="#prenota" className="s-btn s-primary">{t.book}</a>
+    <a href="#avvisami" className="s-btn s-cta s-soon">{t.waSoon}</a>
   );
 
   return (
@@ -101,29 +90,25 @@ export async function Sito({ lang, currency }: { lang: Lang; currency: Currency 
       <header className="s-top">
         <Image src="/logo.png" alt="Tipflow" width={132} height={44} priority />
         <nav>
-          {hasWhatsapp && <a href="/vai/whatsapp?da=sito">WhatsApp</a>}
           <Link href={t.other.href} className="s-lang">{t.other.label}</Link>
         </nav>
       </header>
 
       <section className="s-hero">
+        <div className="s-hero-img">
+          <Image src="/sito/filtro.jpg" alt="Filtro Tipflow" width={390} height={175} priority />
+        </div>
         <div className="s-hero-text">
           <p className="s-kicker">{t.kicker}</p>
           <h1>{t.title}</h1>
           <p className="s-lead">{t.lead}</p>
-          <div className="s-ctas">{cta}</div>
+          <p className="s-offer">
+            <span>{t.pack(String(pieces))}</span>
+            <b>{formatPrice(price, currency, lang, false)}</b>
+            <span className="s-each">{t.each(formatPrice(price / pieces, currency, lang))}</span>
+          </p>
+          {cta}
         </div>
-        <div className="s-hero-img">
-          <Image src="/sito/filtro.jpg" alt="Filtro Tipflow" width={390} height={175} priority />
-        </div>
-      </section>
-
-      <section id="brand" className="s-brand">
-        <div className="s-brand-bg" aria-hidden="true" />
-        <p className="s-kicker">{t.brandKicker}</p>
-        <Image src="/logo.png" alt="Tipflow" width={480} height={158} className="s-brand-logo" />
-        <h2 className="s-big">{t.brandTitle}</h2>
-        <p className="s-brand-text">{t.brandText}</p>
       </section>
 
       <section id="consigli" className="s-section">
@@ -138,37 +123,26 @@ export async function Sito({ lang, currency }: { lang: Lang; currency: Currency 
           <span className="s-roll-cap s-roll-cap-tip">{t.rollTip}</span>
           <span className="s-roll-cap s-roll-cap-mix">{t.rollMix}</span>
         </figure>
-        <ol className="s-short">
-          {t.tips.map(([title, text], i) => (
-            <li key={title}><span className="s-num">{i + 1}</span><p><b>{title}</b> {text}</p></li>
-          ))}
-        </ol>
+        <p className="s-tips">{t.tips}</p>
         <p className="s-specs-line">{t.specs}</p>
       </section>
 
       <section id="come" className="s-section">
         <p className="s-kicker">{t.howKicker}</p>
         <ol className="s-short">
-          {how.map(([title, text], i) => (
-            <li key={title}><span className="s-num">{i + 1}</span><p><b>{title}.</b> {text}</p></li>
+          {t.how.map(([title, text], i) => (
+            <li key={title}><span className="s-num">{i + 1}</span><p><b>{title}</b> {text}</p></li>
           ))}
         </ol>
-        <div className="s-price">
-          <div>
-            <p className="s-pack">{t.pack(String(pieces))}</p>
-            <p className="s-amount">{formatPrice(price, currency, lang, false)}</p>
-            <p className="s-each">{t.each(formatPrice(price / pieces, currency, lang))}</p>
-          </div>
-          {cta}
-        </div>
+        <p className="s-ship">{ship}</p>
+        {cta}
       </section>
 
       {!hasWhatsapp && (
-        <section id="prenota" className="s-section s-book-wrap">
+        <section id="avvisami" className="s-section s-book-wrap">
           <div className="p-card p-book s-book">
-            <PrenotaForm lang={lang} code={null}>
-              <h2>{t.book}</h2>
-              <p className="p-hint">{t.bookText}</p>
+            <PrenotaForm lang={lang} code={null} compact>
+              <p className="p-hint">{t.soonText}</p>
             </PrenotaForm>
           </div>
         </section>
@@ -184,6 +158,10 @@ export async function Sito({ lang, currency }: { lang: Lang; currency: Currency 
         </p>
         <p className="s-copy">© {new Date().getFullYear()} Tipflow</p>
       </footer>
+
+      {hasWhatsapp && (
+        <WaBar label={`${t.wa} · ${formatPrice(price, currency, lang, false)}`} />
+      )}
 
       <AgeGate lang={lang} />
     </div>
