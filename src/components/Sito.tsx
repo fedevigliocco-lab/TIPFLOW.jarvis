@@ -23,8 +23,6 @@ const T = {
     brandTitle: "Filtro a carbone attivo con bocchino integrato.",
     brandText: "Il carbone trattiene, il bocchino allunga il percorso del fumo: arriva più fresco e più pulito. Monouso, preciso, sempre nuovo. Un solo prodotto, fatto per essere il migliore.",
     stay: "Stay tuned…",
-    filterAlt: "Il filtro Tipflow che gira",
-    specs: "6 × 39 mm · carbone attivo di cocco",
     howKicker: "Come si usa",
     howTitle: "Semplice.\nCome deve essere.",
     rollLabel: "Chiudi qui",
@@ -47,8 +45,6 @@ const T = {
     brandTitle: "Activated carbon filter with a built-in tip.",
     brandText: "The carbon holds back, the tip lengthens the smoke's path: it reaches you cooler and cleaner. Single use, precise, always fresh. One product, made to be the best.",
     stay: "Stay tuned…",
-    filterAlt: "The Tipflow filter spinning",
-    specs: "6 × 39 mm · coconut activated carbon",
     howKicker: "How to use",
     howTitle: "Simple.\nAs it should be.",
     rollLabel: "Close here",
@@ -108,12 +104,6 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
           <p>{t.brandText}</p>
           <p className="sx-stay">{t.stay}</p>
         </div>
-        <figure className="sx-y">
-          {/* Il filtro fa un solo giro e poi resta fermo. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/prova/filtro-gira.webp" alt={t.filterAlt} width={880} height={147} />
-          <figcaption>{t.specs}</figcaption>
-        </figure>
         <a href="#come" className="sx-next" aria-label={t.next}>↓</a>
       </section>
 
@@ -121,14 +111,12 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
       <section id="come" className="sx-slide">
         <p className="sx-kicker">{t.howKicker}</p>
         <h2>{t.howTitle}</h2>
-        {/* Dove chiudere: la cartina copre il tubo kraft e si ferma dove inizia il bocchino. */}
-        <figure className="s-roll" aria-hidden="true">
-          <span className="s-roll-mark"><span>{t.rollLabel}</span></span>
-          <span className="s-roll-mix" />
+        {/* Dove chiudere: la cartina si ferma dove finisce il bocchino e inizia il tubo kraft (34% del filtro). */}
+        <figure className="sx-fig" aria-hidden="true">
+          <span className="sx-fig-mark"><span>{t.rollLabel}</span></span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/prova/filtro.png" alt="" width={934} height={156} className="s-roll-filter" />
-          <span className="s-roll-paper" />
-          <span className="s-roll-cap s-roll-cap-tip">{t.rollTip}</span>
+          <img src="/sito/filtro-pulito.webp" alt="" width={880} height={147} />
+          <span className="sx-fig-cap">{t.rollTip}</span>
         </figure>
         <ol className="sx-how">
           {t.how.map(([title, text], i) => (

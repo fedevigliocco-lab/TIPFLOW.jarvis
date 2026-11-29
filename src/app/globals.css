@@ -363,7 +363,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* 1 · A: logo + tagline */
-.sx-open { justify-content: flex-start; padding-top: 88px; gap: 40px; }
+.sx-open { justify-content: center; gap: 40px; }
 .sx-a { text-align: center; }
 .sx-logo { margin: 0 auto; width: min(520px, 100%); filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0)); }
 .sx-logo-mark { display: block; aspect-ratio: 2400 / 745; background-color: #f1f0ec;
@@ -437,3 +437,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 }
 .sx-best { display: flex !important; align-items: center; gap: 12px; }
 .sx-choco { flex: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
+/* Come si usa: la foto pulita del filtro con il punto dove chiudere la cartina. */
+.sx-fig { position: relative; margin: 34px 0 30px; padding: 34px 0 30px; }
+.sx-fig img { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55)); }
+.sx-fig-mark { position: absolute; left: 33.9%; top: 0; bottom: 18px; border-left: 2px dashed #f1f0ec; }
+.sx-fig-mark span { position: absolute; top: -2px; left: 10px; white-space: nowrap; color: #f1f0ec; font-weight: 700; font-size: 14px; }
+.sx-fig-mark span::before { content: "↓ "; }
+.sx-fig-cap { position: absolute; left: 0; width: 33.9%; bottom: 0; text-align: center; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
