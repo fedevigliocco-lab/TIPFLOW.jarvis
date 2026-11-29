@@ -33,6 +33,7 @@ const T = {
     ],
     best: "Preferibilmente per",
     tryTitle: ["Provare", "per", "credere."],
+    packAlt: "La busta Tipflow da 100 filtri",
     wa: "Ordina su WhatsApp",
     waSoon: "WhatsApp in arrivo",
     card: "Paga con carta",
@@ -55,6 +56,7 @@ const T = {
     ],
     best: "Best with",
     tryTitle: ["Try it", "to", "believe it."],
+    packAlt: "The Tipflow pouch of 100 filters",
     wa: "Order on WhatsApp",
     waSoon: "WhatsApp coming soon",
     card: "Pay by card",
@@ -140,6 +142,10 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
           <em>{t.tryTitle[1]}</em>
           <span>{t.tryTitle[2]}</span>
         </h2>
+        <figure className="sx-pack">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/sito/bustina-3d.webp" alt={t.packAlt} width={1128} height={1728} />
+        </figure>
         <div className="sx-ctas">
           {hasWhatsapp ? (
             <a href="/vai/whatsapp?da=sito" className="sx-btn sx-wa">{t.wa}</a>

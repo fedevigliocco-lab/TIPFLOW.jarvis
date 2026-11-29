@@ -410,7 +410,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* 3 · Provare per credere */
 .sx-try { text-align: center; align-items: center; }
 .sx-try { justify-content: center; }
-.sx-try-title { font-weight: 700; text-transform: uppercase; margin: 0 0 44px; line-height: .92; letter-spacing: .01em; color: #f1f0ec; }
+.sx-try-title { font-weight: 700; text-transform: uppercase; margin: 0 0 8px; line-height: .92; letter-spacing: .01em; color: #f1f0ec; }
 .sx-try-title span, .sx-try-title em { display: block; }
 .sx-try-title span { font-size: clamp(52px, 15vw, 104px); }
 .sx-try-title em { font-weight: 400; text-transform: none; font-size: clamp(34px, 9vw, 60px); margin: 10px 0 6px; color: #b3b2ac; }
@@ -444,3 +444,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sx-fig-mark span { position: absolute; top: -2px; left: 10px; white-space: nowrap; color: #f1f0ec; font-weight: 700; font-size: 14px; }
 .sx-fig-mark span::before { content: "↓ "; }
 .sx-fig-cap { position: absolute; left: 0; width: 33.9%; bottom: 0; text-align: center; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
+.sx-pack { position: relative; margin: 0 0 24px; width: min(250px, 62vw); }
+.sx-pack::before { content: ""; position: absolute; inset: 10% -20% 0; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0)); }
+.sx-pack img { display: block; width: 100%; height: auto; }
