@@ -1,12 +1,15 @@
+import { Bodoni_Moda } from "next/font/google";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { getSettings, linkTarget } from "@/lib/qr";
-import { bagPrice, formatPrice, type Currency } from "@/lib/valuta";
+import type { Currency } from "@/lib/valuta";
 import { AgeGate } from "./AgeGate";
 import { LogoShine } from "./LogoShine";
-import { PrenotaForm } from "./PrenotaForm";
 
 export type Lang = "it" | "en";
+
+// Il font "premium" della scritta Provare per credere.
+const serif = Bodoni_Moda({ subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"] });
 
 // Il sito vetrina di Tipflow in tre slide, dal disegno di fede:
 // 1. il logo con un riflesso (un solo passaggio), "Better tip. Better flow.", il brand in due righe, il filtro;
@@ -26,23 +29,16 @@ const T = {
     howTitle: "Semplice.\nCome deve essere.",
     rollLabel: "Chiudi qui",
     rollTip: "Bocchino",
-    rollMix: "Miscela",
     how: [
       ["Chiudi all'altezza del bocchino.", "La cartina termina all'altezza del bocchino."],
       ["Monouso.", "Non riutilizzare."],
     ],
     best: "Preferibilmente per",
-    tryTitle: "Provare\nper credere.",
-    pack: (n: string) => `Busta da ${n} filtri`,
+    tryTitle: ["Provare", "per", "credere."],
     wa: "Ordina su WhatsApp",
     waSoon: "WhatsApp in arrivo",
     card: "Paga con carta",
-    pay: "Paghi con Satispay o Revolut.",
-    ship: "Consegna Milano centro e Lugano 1,50 €, resto d'Italia 3,99 €.",
-    shipCh: "Consegna a Lugano e Milano centro CHF 1.50.",
-    soonText: "Il numero WhatsApp arriva a breve. Lasciaci il tuo e ti scriviamo noi.",
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute. Nessun filtro rende sicuro il fumo.",
-    privacy: "Usiamo il tuo contatto solo per risponderti. Per farlo cancellare basta chiedercelo.",
     next: "Scorri",
   },
   en: {
@@ -57,23 +53,16 @@ const T = {
     howTitle: "Simple.\nAs it should be.",
     rollLabel: "Close here",
     rollTip: "Tip",
-    rollMix: "Blend",
     how: [
       ["Close it where the tip begins.", "The paper ends where the tip begins."],
       ["Single use.", "Do not reuse."],
     ],
     best: "Best with",
-    tryTitle: "Try it\nto believe it.",
-    pack: (n: string) => `Pouch of ${n} filters`,
+    tryTitle: ["Try it", "to", "believe it."],
     wa: "Order on WhatsApp",
     waSoon: "WhatsApp coming soon",
     card: "Pay by card",
-    pay: "Pay with Satispay or Revolut.",
-    ship: "Delivery to central Milan and Lugano €1.50, rest of Italy €3.99.",
-    shipCh: "Delivery to Lugano and central Milan CHF 1.50.",
-    soonText: "Our WhatsApp number is coming soon. Leave yours and we'll message you.",
     adults: "Adults only (18+). Smoking seriously harms your health. No filter makes smoking safe.",
-    privacy: "We only use your contact to reply to you. Just ask and we'll delete it.",
     next: "Scroll",
   },
 } as const;
@@ -95,15 +84,12 @@ function Choco() {
   );
 }
 
-export async function Sito({ lang, currency }: { lang: Lang; currency: Currency }) {
+export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
   const t = T[lang];
   const settings = await getSettings(await getDb());
   const hasWhatsapp = Boolean(linkTarget("whatsapp", settings));
   const instagram = linkTarget("instagram", settings);
   const stripe = /^https:\/\//i.test(settings.stripe.trim()) ? settings.stripe.trim() : null;
-  const price = bagPrice(settings, currency);
-  const pieces = Number(settings.pezzi) || 100;
-  const ship = currency === "CHF" ? t.shipCh : t.ship;
 
   return (
     <div className="sx">
@@ -143,7 +129,6 @@ export async function Sito({ lang, currency }: { lang: Lang; currency: Currency 
           <img src="/prova/filtro.png" alt="" width={934} height={156} className="s-roll-filter" />
           <span className="s-roll-paper" />
           <span className="s-roll-cap s-roll-cap-tip">{t.rollTip}</span>
-          <span className="s-roll-cap s-roll-cap-mix">{t.rollMix}</span>
         </figure>
         <ol className="sx-how">
           {t.how.map(([title, text], i) => (
@@ -162,31 +147,22 @@ export async function Sito({ lang, currency }: { lang: Lang; currency: Currency 
 
       {/* 3 · Provare per credere */}
       <section id="prova" className="sx-slide sx-try">
-        <h2 className="sx-try-title">{t.tryTitle}</h2>
-        <p className="sx-offer">
-          {t.pack(String(pieces))} · <b>{formatPrice(price, currency, lang, false)}</b>
-        </p>
+        <h2 className={`sx-try-title ${serif.className}`}>
+          <span>{t.tryTitle[0]}</span>
+          <em>{t.tryTitle[1]}</em>
+          <span>{t.tryTitle[2]}</span>
+        </h2>
         <div className="sx-ctas">
           {hasWhatsapp ? (
             <a href="/vai/whatsapp?da=sito" className="sx-btn sx-wa">{t.wa}</a>
           ) : (
-            <a href="#avvisami" className="sx-btn sx-soon">{t.waSoon}</a>
+            <span className="sx-btn sx-soon">{t.waSoon}</span>
           )}
           {stripe && <a href={stripe} className="sx-btn sx-card" rel="noopener">{t.card}</a>}
         </div>
-        <p className="sx-small">{stripe ? ship : `${t.pay} ${ship}`}</p>
-
-        {!hasWhatsapp && (
-          <div id="avvisami" className="p-card p-book sx-book">
-            <PrenotaForm lang={lang} code={null} compact>
-              <p className="p-hint">{t.soonText}</p>
-            </PrenotaForm>
-          </div>
-        )}
 
         <footer className="sx-foot">
           <p className="sx-adults">{t.adults}</p>
-          {!hasWhatsapp && <p>{t.privacy}</p>}
           <p>
             {hasWhatsapp && <><a href="/vai/whatsapp?da=sito">WhatsApp</a> · </>}
             {instagram && <><a href="/vai/instagram?da=sito">Instagram</a> · </>}
