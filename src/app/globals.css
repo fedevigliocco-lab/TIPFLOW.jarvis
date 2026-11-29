@@ -431,3 +431,5 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .sx-logo.go, .sx-logo.go .sx-logo-mark, .sx-logo.go + .sx-tagline { animation: none; }
   .sx-logo-mark { opacity: 1; background-image: none; }
 }
+.sx-best { display: flex !important; align-items: center; gap: 12px; }
+.sx-choco { flex: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
