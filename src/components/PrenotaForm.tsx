@@ -17,6 +17,8 @@ const T = {
     error: "Qualcosa non è andato. Riprova tra un attimo.",
     booked: (n: string) => `Sei dentro, ${n}.`,
     bookedText: "Ti scriviamo per primo appena apriamo. Niente spam, promesso.",
+    notify: "Avvisami",
+    notifyNote: "Confermi di avere 18 anni o più e che possiamo scriverti per il lancio.",
   },
   en: {
     name: "Name",
@@ -30,6 +32,8 @@ const T = {
     error: "Something went wrong. Try again in a moment.",
     booked: (n: string) => `You're in, ${n}.`,
     bookedText: "You'll hear from us first when we open. No spam, promise.",
+    notify: "Notify me",
+    notifyNote: "You confirm you're 18 or over and that we can message you about the launch.",
   },
 } as const;
 
@@ -37,7 +41,8 @@ const BAGS = [1, 2, 3, 5, 10];
 
 // Il modulo "Prenota il lancio": nome, contatto, quante buste. Finisce in Jarvis > Campioni.
 // Lo usano la pagina del QR e il sito. Le intestazioni (titolo, prezzo) le mette chi lo usa.
-export function PrenotaForm({ lang, code, children }: { lang: Lang; code: string | null; children?: React.ReactNode }) {
+// compact: solo nome e contatto (il sito, dove il 18+ è già confermato all'ingresso).
+export function PrenotaForm({ lang, code, children, compact = false }: { lang: Lang; code: string | null; children?: React.ReactNode; compact?: boolean }) {
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [bags, setBags] = useState(1);
@@ -52,7 +57,7 @@ export function PrenotaForm({ lang, code, children }: { lang: Lang; code: string
       const res = await fetch("/api/prova", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ type: "prenota", code, lang, name, contact, bags, adult }),
+        body: JSON.stringify({ type: "prenota", code, lang, name, contact, bags, adult: compact || adult }),
       });
       if (res.ok) setStatus("done");
       else setStatus((await res.json().catch(() => ({}))).error === "contatto" ? "bad" : "error");
@@ -91,7 +96,7 @@ export function PrenotaForm({ lang, code, children }: { lang: Lang; code: string
             autoCapitalize="none"
           />
         </label>
-        <fieldset>
+        {!compact && <fieldset>
           <legend>{t.bags}</legend>
           <div className="p-bags">
             {BAGS.map((n) => (
@@ -100,16 +105,19 @@ export function PrenotaForm({ lang, code, children }: { lang: Lang; code: string
               </button>
             ))}
           </div>
-        </fieldset>
-        <label className="p-check">
-          <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} required />
-          <span>{t.adult}</span>
-        </label>
+        </fieldset>}
+        {!compact && (
+          <label className="p-check">
+            <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} required />
+            <span>{t.adult}</span>
+          </label>
+        )}
         {status === "bad" && <p className="p-err">{t.badContact}</p>}
         {status === "error" && <p className="p-err">{t.error}</p>}
         <button className="p-btn p-primary" disabled={status === "sending"}>
-          {status === "sending" ? t.booking : t.book}
+          {status === "sending" ? t.booking : compact ? t.notify : t.book}
         </button>
+        {compact && <p className="p-hint s-note">{t.notifyNote}</p>}
       </form>
     </>
   );
