@@ -20,8 +20,8 @@ const T = {
   it: {
     other: { href: "/en", label: "EN" },
     tagline: "Better tip. Better flow.",
-    brandTitle: "Partiamo da uno.",
-    brandText: "Un solo prodotto, per iniziare. Il migliore sul mercato: carbone attivo di cocco, bocchino integrato, il nostro tag su ogni filtro.",
+    brandTitle: "Filtro a carbone attivo con bocchino integrato.",
+    brandText: "Il carbone trattiene, il bocchino allunga il percorso del fumo: arriva più fresco e più pulito. Monouso, preciso, sempre nuovo. Un solo prodotto, fatto per essere il migliore.",
     stay: "Stay tuned…",
     filterAlt: "Il filtro Tipflow che gira",
     specs: "6 × 39 mm · carbone attivo di cocco",
@@ -44,8 +44,8 @@ const T = {
   en: {
     other: { href: "/", label: "IT" },
     tagline: "Better tip. Better flow.",
-    brandTitle: "We start with one.",
-    brandText: "One product, to begin with. The best on the market: coconut activated carbon, built-in tip, our tag on every filter.",
+    brandTitle: "Activated carbon filter with a built-in tip.",
+    brandText: "The carbon holds back, the tip lengthens the smoke's path: it reaches you cooler and cleaner. Single use, precise, always fresh. One product, made to be the best.",
     stay: "Stay tuned…",
     filterAlt: "The Tipflow filter spinning",
     specs: "6 × 39 mm · coconut activated carbon",
