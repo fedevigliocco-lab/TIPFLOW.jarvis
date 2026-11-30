@@ -26,7 +26,6 @@ const T = {
       "Monouso, preciso e comodo.",
       "Un solo prodotto, fatto per essere il migliore.",
     ],
-    stay: "Stay tuned…",
     howKicker: "Come si usa",
     howTitle: "Semplice.\nCome deve essere.",
     rollLabel: "Chiudi qui",
@@ -53,7 +52,6 @@ const T = {
       "Single use, precise and handy.",
       "One product, made to be the best.",
     ],
-    stay: "Stay tuned…",
     howKicker: "How to use",
     howTitle: "Simple.\nAs it should be.",
     rollLabel: "Close here",
@@ -112,7 +110,6 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
           <h2>{t.brandTitle}</h2>
           {t.brandText.map((line) => <p key={line}>{line}</p>)}
           <p className="sx-tagline">{t.tagline}</p>
-          <p className="sx-stay">{t.stay}</p>
         </div>
         <a href="#come" className="sx-next" aria-label={t.next}>↓</a>
       </section>
