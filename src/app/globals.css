@@ -397,16 +397,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   display: grid; place-items: center; text-decoration: none; color: var(--muted) !important; font-size: 16px; }
 
 /* 2 · Come si usa */
-.sx-kicker { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; margin: 0 0 14px; }
 .sx-slide h2 { white-space: pre-line; }
-#come h2 { font-family: var(--font-titoli), sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(44px, 12vw, 68px); line-height: .95; letter-spacing: .005em; margin: 0 0 8px; }
 #come .s-roll-mark { border-left-color: #f1f0ec; }
 #come .s-roll-mark span { color: #f1f0ec; }
-.sx-how { list-style: none; padding: 0; margin: 0 0 32px; display: grid; gap: 0; }
-.sx-how li { display: grid; grid-template-columns: 44px 1fr; gap: 8px; padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
-.sx-how li > span { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .08em; padding-top: 3px; }
-.sx-how p { margin: 0; color: #b3b2ac; font-size: 17px; line-height: 1.5; }
-.sx-how b { display: block; color: var(--text); font-size: 19px; letter-spacing: -0.01em; margin-bottom: 2px; }
 
 /* 3 · Provare per credere */
 .sx-try { text-align: center; align-items: center; }
@@ -436,15 +429,24 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .sx-logo.go, .sx-logo.go .sx-logo-mark, .sx:has(.sx-logo.go) .sx-tagline { animation: none; opacity: 1; }
   .sx-logo-mark { opacity: 1; background-image: none; }
 }
-.sx-best { display: flex !important; align-items: center; gap: 12px; }
-.sx-choco { flex: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
+/* 2 · Come si usa: centrata, sobria, un titolo piccolo e due righe. */
+.sx-use { align-items: center; text-align: center; }
+.sx-use h2 { margin: 0; font-size: clamp(36px, 10vw, 52px); font-weight: 700; letter-spacing: -0.035em; line-height: 1; color: var(--text); }
+.sx-use h2::after { content: ""; display: block; width: 36px; height: 2px; margin: 20px auto 0; background: #d8bf8c; border-radius: 2px; }
+.sx-use .sx-fig { width: 100%; margin: 48px 0 36px; }
+.sx-use-list { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 12px; text-align: left; }
+.sx-use-list li { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .02)); border: 1px solid rgba(255, 255, 255, .08);
+  font-size: 18px; font-weight: 500; line-height: 1.35; color: var(--text); }
+.sx-use-list svg { flex: none; color: #d8bf8c; }
+.sx-doubt { margin-top: 56px; display: inline-flex; flex-direction: column; align-items: center; gap: 14px; text-decoration: none;
+  color: var(--text) !important; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.sx-doubt span { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); font-size: 16px; }
 /* Come si usa: la foto pulita del filtro con il punto dove chiudere la cartina. */
 .sx-fig { position: relative; margin: 34px 0 30px; padding: 34px 0 30px; }
 .sx-fig img { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55)); }
-.sx-fig-mark { position: absolute; left: 33.9%; top: 0; bottom: 18px; border-left: 2px dashed #f1f0ec; }
-.sx-fig-mark span { position: absolute; top: -2px; left: 10px; white-space: nowrap; color: #f1f0ec; font-weight: 700; font-size: 14px; }
-.sx-fig-mark span::before { content: "↓ "; }
-.sx-fig-cap { position: absolute; left: 0; width: 33.9%; bottom: 0; text-align: center; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
+.sx-fig-mark { position: absolute; left: 33.9%; top: 0; bottom: 18px; border-left: 1px dashed rgba(241, 240, 236, .8); }
+.sx-fig-mark span { position: absolute; top: -2px; left: 10px; white-space: nowrap; color: #f1f0ec; font-weight: 600; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; }
 .sx-pack { position: relative; margin: 0 0 24px; width: min(250px, 62vw); }
 .sx-pack::before { content: ""; position: absolute; inset: 10% -20% 0; z-index: -1; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0)); }
