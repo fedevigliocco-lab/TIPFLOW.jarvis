@@ -28,7 +28,7 @@ const T = {
     ],
     howTitle: "Come si usa",
     rollLabel: "Chiudi qui",
-    how: ["Chiudere la cartina all'inizio del bocchino ergonomico", "Monouso"],
+    how: ["Chiudi la cartina all'inizio del bocchino ergonomico", "Monouso"],
     doubt: "Interessato?",
     tryTitle: ["Provare", "per", "credere."],
     packAlt: "La busta Tipflow da 100 filtri",
