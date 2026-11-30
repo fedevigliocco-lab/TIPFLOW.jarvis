@@ -144,7 +144,7 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
         </h2>
         <figure className="sx-pack">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/sito/bustina-3d.webp" alt={t.packAlt} width={1128} height={1728} />
+          <img src="/sito/bustina-3d.webp" alt={t.packAlt} width={1128} height={1689} />
         </figure>
         <div className="sx-ctas">
           {hasWhatsapp ? (
