@@ -431,12 +431,16 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 }
 /* 2 · Come si usa: centrata, sobria, un titolo piccolo e due righe. */
 .sx-use { align-items: center; text-align: center; }
-.sx-use h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .42em; text-transform: uppercase; color: #d9d8d3; padding-left: .42em; }
-.sx-use .sx-fig { width: 100%; margin: 56px 0 44px; }
-.sx-use-text { margin: 0; display: grid; gap: 6px; font-size: 22px; line-height: 1.35; letter-spacing: -0.01em; color: #b3b2ac; text-wrap: balance; }
-.sx-use-text b { color: var(--text); font-weight: 600; }
-.sx-doubt { margin-top: 72px; display: inline-flex; flex-direction: column; align-items: center; gap: 14px; text-decoration: none;
-  color: var(--text) !important; font-size: 15px; font-weight: 500; letter-spacing: .02em; }
+.sx-use h2 { margin: 0; font-size: clamp(36px, 10vw, 52px); font-weight: 700; letter-spacing: -0.035em; line-height: 1; color: var(--text); }
+.sx-use h2::after { content: ""; display: block; width: 36px; height: 2px; margin: 20px auto 0; background: #d8bf8c; border-radius: 2px; }
+.sx-use .sx-fig { width: 100%; margin: 48px 0 36px; }
+.sx-use-list { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 12px; text-align: left; }
+.sx-use-list li { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .02)); border: 1px solid rgba(255, 255, 255, .08);
+  font-size: 18px; font-weight: 500; line-height: 1.35; color: var(--text); }
+.sx-use-list svg { flex: none; color: #d8bf8c; }
+.sx-doubt { margin-top: 56px; display: inline-flex; flex-direction: column; align-items: center; gap: 14px; text-decoration: none;
+  color: var(--text) !important; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 .sx-doubt span { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); font-size: 16px; }
 /* Come si usa: la foto pulita del filtro con il punto dove chiudere la cartina. */
 .sx-fig { position: relative; margin: 34px 0 30px; padding: 34px 0 30px; }

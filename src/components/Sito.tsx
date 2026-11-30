@@ -99,10 +99,16 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
           <img src="/sito/filtro-pulito.webp" alt="" width={880} height={147} />
           <span className="sx-fig-cap">{t.rollTip}</span>
         </figure>
-        <p className="sx-use-text">
-          <b>{t.how[0]}</b>
-          <span>{t.how[1]}</span>
-        </p>
+        <ul className="sx-use-list">
+          <li>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M4 20 20 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+            <span>{t.how[0]}</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="2 3" /><path d="M5 9h5v6H5zM14 8h6v8h-6z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+            <span>{t.how[1]}</span>
+          </li>
+        </ul>
         <a href="#prova" className="sx-doubt">{t.doubt} <span aria-hidden="true">↓</span></a>
       </section>
 
