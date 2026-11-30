@@ -13,7 +13,7 @@ const titoli = Anton({ subsets: ["latin"], weight: "400", variable: "--font-tito
 
 // Il sito vetrina di Tipflow in tre slide, dal disegno di fede:
 // 1. il logo con un riflesso (un solo passaggio), la descrizione e in fondo "Better tip. Better flow.";
-// 2. come si usa (monouso, chiudi qui) e "Non ti fidi?" che porta alla 3;
+// 2. come si usa (chiudi all'inizio del bocchino, monouso) e "Interessato?" che porta alla 3;
 // 3. "Provare per credere" con il pulsante WhatsApp (e "Paga con carta" se in Jarvis c'è un link Stripe).
 // Finché in Jarvis (Test QR) non c'è il numero WhatsApp, il pulsante dice "in arrivo" e sotto c'è "Avvisami".
 const T = {
@@ -28,9 +28,8 @@ const T = {
     ],
     howTitle: "Come si usa",
     rollLabel: "Chiudi qui",
-    rollTip: "Bocchino",
-    how: ["Monouso.", "Chiudi la cartina qui e goditela."],
-    doubt: "Non ti fidi?",
+    how: ["Chiudere la cartina all'inizio del bocchino ergonomico", "Monouso"],
+    doubt: "Interessato?",
     tryTitle: ["Provare", "per", "credere."],
     packAlt: "La busta Tipflow da 100 filtri",
     wa: "Ordina su WhatsApp",
@@ -50,9 +49,8 @@ const T = {
     ],
     howTitle: "How to use",
     rollLabel: "Close here",
-    rollTip: "Tip",
-    how: ["Single use.", "Close the paper here and enjoy it."],
-    doubt: "Not convinced?",
+    how: ["Close the paper where the ergonomic tip begins", "Single use"],
+    doubt: "Interested?",
     tryTitle: ["Try it", "to", "believe it."],
     packAlt: "The Tipflow pouch of 100 filters",
     wa: "Order on WhatsApp",
@@ -97,15 +95,14 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
           <span className="sx-fig-mark"><span>{t.rollLabel}</span></span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/sito/filtro-pulito.webp" alt="" width={880} height={147} />
-          <span className="sx-fig-cap">{t.rollTip}</span>
         </figure>
         <ul className="sx-use-list">
           <li>
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M4 20 20 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="2 3" /><path d="M5 9h5v6H5zM14 8h6v8h-6z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
             <span>{t.how[0]}</span>
           </li>
           <li>
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="2 3" /><path d="M5 9h5v6H5zM14 8h6v8h-6z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M4 20 20 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
             <span>{t.how[1]}</span>
           </li>
         </ul>
