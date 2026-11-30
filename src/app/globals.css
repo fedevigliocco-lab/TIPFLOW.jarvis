@@ -386,7 +386,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sx-x h2 { font-family: var(--font-titoli), sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(34px, 9.5vw, 54px); line-height: 1; letter-spacing: .005em; margin: 0 0 16px; }
 .sx-x p { color: #b3b2ac; font-size: 18px; line-height: 1.5; margin: 0; max-width: 520px; }
 .sx-x p + p { margin-top: 10px; }
-.sx-x .sx-stay { margin-top: 16px; color: var(--text); font-style: italic; letter-spacing: .02em; }
 
 /* 1 · Y: il filtro */
 .sx-y { margin: 0; border-radius: 22px; border: 1px solid rgba(255, 255, 255, .07); aspect-ratio: 1 / .78;
