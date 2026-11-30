@@ -12,7 +12,7 @@ export type Lang = "it" | "en";
 const titoli = Anton({ subsets: ["latin"], weight: "400", variable: "--font-titoli" });
 
 // Il sito vetrina di Tipflow in tre slide, dal disegno di fede:
-// 1. il logo con un riflesso (un solo passaggio), "Better tip. Better flow.", il brand in due righe, il filtro;
+// 1. il logo con un riflesso (un solo passaggio), la descrizione e in fondo "Better tip. Better flow.";
 // 2. come si usa;
 // 3. "Provare per credere" con il pulsante WhatsApp (e "Paga con carta" se in Jarvis c'è un link Stripe).
 // Finché in Jarvis (Test QR) non c'è il numero WhatsApp, il pulsante dice "in arrivo" e sotto c'è "Avvisami".
@@ -21,7 +21,11 @@ const T = {
     other: { href: "/en", label: "EN" },
     tagline: "Better tip. Better flow.",
     brandTitle: "Filtro a carbone attivo con bocchino integrato.",
-    brandText: "Il carbone trattiene, il bocchino allunga il percorso del fumo: arriva più fresco e più pulito. Monouso, preciso, sempre nuovo. Un solo prodotto, fatto per essere il migliore.",
+    brandText: [
+      "Il carbone trattiene, il bocchino allunga il percorso del fumo: arriva più fresco e più pulito.",
+      "Monouso, preciso e comodo.",
+      "Un solo prodotto, fatto per essere il migliore.",
+    ],
     stay: "Stay tuned…",
     howKicker: "Come si usa",
     howTitle: "Semplice.\nCome deve essere.",
@@ -44,7 +48,11 @@ const T = {
     other: { href: "/", label: "IT" },
     tagline: "Better tip. Better flow.",
     brandTitle: "Activated carbon filter with a built-in tip.",
-    brandText: "The carbon holds back, the tip lengthens the smoke's path: it reaches you cooler and cleaner. Single use, precise, always fresh. One product, made to be the best.",
+    brandText: [
+      "The carbon holds back, the tip lengthens the smoke's path: it reaches you cooler and cleaner.",
+      "Single use, precise and handy.",
+      "One product, made to be the best.",
+    ],
     stay: "Stay tuned…",
     howKicker: "How to use",
     howTitle: "Simple.\nAs it should be.",
@@ -99,11 +107,11 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
       <section className="sx-slide sx-open">
         <div className="sx-a">
           <LogoShine />
-          <p className="sx-tagline">{t.tagline}</p>
         </div>
         <div className="sx-x">
           <h2>{t.brandTitle}</h2>
-          <p>{t.brandText}</p>
+          {t.brandText.map((line) => <p key={line}>{line}</p>)}
+          <p className="sx-tagline">{t.tagline}</p>
           <p className="sx-stay">{t.stay}</p>
         </div>
         <a href="#come" className="sx-next" aria-label={t.next}>↓</a>
