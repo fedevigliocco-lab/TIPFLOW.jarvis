@@ -1,4 +1,4 @@
-import { Bodoni_Moda } from "next/font/google";
+import { Anton } from "next/font/google";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { getSettings, linkTarget } from "@/lib/qr";
@@ -8,8 +8,8 @@ import { LogoShine } from "./LogoShine";
 
 export type Lang = "it" | "en";
 
-// Il font "premium" della scritta Provare per credere.
-const serif = Bodoni_Moda({ subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"] });
+// Il font dei titoli (scelta di fede: "Street premium"), esposto come variabile CSS --font-titoli.
+const titoli = Anton({ subsets: ["latin"], weight: "400", variable: "--font-titoli" });
 
 // Il sito vetrina di Tipflow in tre slide, dal disegno di fede:
 // 1. il logo con un riflesso (un solo passaggio), "Better tip. Better flow.", il brand in due righe, il filtro;
@@ -90,7 +90,7 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
   const stripe = /^https:\/\//i.test(settings.stripe.trim()) ? settings.stripe.trim() : null;
 
   return (
-    <div className="sx">
+    <div className={`sx ${titoli.variable}`}>
       <header className="sx-top">
         <Link href={t.other.href} className="sx-lang">{t.other.label}</Link>
       </header>
@@ -137,7 +137,7 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
 
       {/* 3 · Provare per credere */}
       <section id="prova" className="sx-slide sx-try">
-        <h2 className={`sx-try-title ${serif.className}`}>
+        <h2 className="sx-try-title">
           <span>{t.tryTitle[0]}</span>
           <em>{t.tryTitle[1]}</em>
           <span>{t.tryTitle[2]}</span>
