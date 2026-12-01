@@ -14,7 +14,7 @@ const titoli = Anton({ subsets: ["latin"], weight: "400", variable: "--font-tito
 // Il sito vetrina di Tipflow in tre slide, dal disegno di fede:
 // 1. il logo con un riflesso (un solo passaggio), la descrizione e in fondo "Better tip. Better flow.";
 // 2. come si usa (chiudi all'inizio del bocchino, monouso) e "Interessato?" che porta alla 3;
-// 3. "Provare per credere" con il pulsante WhatsApp (e "Paga con carta" se in Jarvis c'è un link Stripe).
+// 3. La frase finale (tryTitle) con il pulsante WhatsApp (e "Paga con carta" se in Jarvis c'è un link Stripe).
 // Finché in Jarvis (Test QR) non c'è il numero WhatsApp, il pulsante dice "in arrivo" e sotto c'è "Avvisami".
 const T = {
   it: {
@@ -30,7 +30,8 @@ const T = {
     rollLabel: "Chiudi qui",
     how: ["Chiudi la cartina all'inizio del bocchino ergonomico", "Monouso"],
     doubt: "Interessato?",
-    tryTitle: ["Provare", "per", "credere."],
+    // Frase della slide 3: una o più righe grandi in Anton.
+    tryTitle: ["Provalo.", "Capirai."],
     packAlt: "La busta Tipflow da 100 filtri",
     wa: "Ordina su WhatsApp",
     waSoon: "WhatsApp in arrivo",
@@ -51,7 +52,7 @@ const T = {
     rollLabel: "Close here",
     how: ["Close the paper where the ergonomic tip begins", "Single use"],
     doubt: "Interested?",
-    tryTitle: ["Try it", "to", "believe it."],
+    tryTitle: ["Try it.", "You'll see."],
     packAlt: "The Tipflow pouch of 100 filters",
     wa: "Order on WhatsApp",
     waSoon: "WhatsApp coming soon",
@@ -109,16 +110,14 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
         <a href="#prova" className="sx-doubt">{t.doubt} <span aria-hidden="true">↓</span></a>
       </section>
 
-      {/* 3 · Provare per credere */}
+      {/* 3 · Frase finale, bustina e WhatsApp */}
       <section id="prova" className="sx-slide sx-try">
         <h2 className="sx-try-title">
-          <span>{t.tryTitle[0]}</span>
-          <em>{t.tryTitle[1]}</em>
-          <span>{t.tryTitle[2]}</span>
+          {t.tryTitle.map((riga) => <span key={riga}>{riga}</span>)}
         </h2>
         <figure className="sx-pack">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/sito/bustina-3d.webp" alt={t.packAlt} width={1128} height={1689} />
+          <img src="/sito/bustina-3d.webp" alt={t.packAlt} width={1021} height={1644} />
         </figure>
         <div className="sx-ctas">
           {hasWhatsapp ? (

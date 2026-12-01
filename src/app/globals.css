@@ -406,7 +406,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sx-try { justify-content: center; }
 .sx-try-title { font-family: var(--font-titoli), sans-serif; font-weight: 400; text-transform: uppercase; margin: 0 0 8px; line-height: .92; letter-spacing: .01em; color: #f1f0ec; }
 .sx-try-title span, .sx-try-title em { display: block; }
-.sx-try-title span { font-size: clamp(72px, 21vw, 128px); }
+.sx-try-title span { font-size: clamp(64px, 18vw, 120px); }
+.sx-try-title { margin-bottom: 28px; }
 .sx-try-title em { font-family: ui-sans-serif, system-ui, sans-serif; font-style: normal; font-weight: 500; text-transform: uppercase; font-size: 15px; letter-spacing: .5em; padding-left: .5em; margin: 12px 0 14px; color: #a9a8a3; }
 .sx-offer { color: #b3b2ac; font-size: 17px; margin: 0 0 22px; }
 .sx-offer b { color: var(--text); font-size: 22px; }
