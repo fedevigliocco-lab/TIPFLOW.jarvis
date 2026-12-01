@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 import { getDb } from "@/lib/db";
 import { number } from "@/lib/format";
 import { provaStats } from "@/lib/prova";
-import { dailyStats, getSettings, linkTarget, publicOrigin, qrStats, totalStats } from "@/lib/qr";
+import { DEFAULT_WA_MESSAGE, dailyStats, getSettings, linkTarget, publicOrigin, qrStats, totalStats, whatsappWriters } from "@/lib/qr";
 import { addQr, savePage } from "./actions";
 
 // L'indirizzo dentro i QR: il dominio di Tipflow (JARVIS_PUBLIC_URL), oppure quello da cui si apre il pannello.
@@ -21,7 +21,10 @@ const percent = (part: number, whole: number) => (whole === 0 ? "–" : `${Math.
 export default async function TestQr({ searchParams }: { searchParams: Promise<{ salvato?: string; errore?: string }> }) {
   const { salvato, errore } = await searchParams;
   const db = await getDb();
-  const [settings, codes, totals, days, prova] = await Promise.all([getSettings(db), qrStats(db), totalStats(db), dailyStats(db), provaStats(db)]);
+  const [settings, codes, totals, days, prova, wrote] = await Promise.all([
+    getSettings(db), qrStats(db), totalStats(db), dailyStats(db), provaStats(db), whatsappWriters(db),
+  ]);
+  const stopped = Math.max(0, totals.whatsapp - wrote);
   const base = await publicBase();
   const provisional = !publicOrigin(process.env.JARVIS_PUBLIC_URL);
   const images = await Promise.all(
@@ -54,10 +57,17 @@ export default async function TestQr({ searchParams }: { searchParams: Promise<{
           <div className="hint">telefoni diversi che hanno scansionato</div>
         </div>
         <div className="tile">
-          <div className="label">Ti hanno scritto</div>
+          <div className="label">Hanno toccato WhatsApp</div>
           <div className="value">{number(totals.whatsapp)}</div>
-          <div className="hint">persone che hanno toccato WhatsApp</div>
+          <div className="hint">persone diverse, dal sito e dalla pagina del QR</div>
         </div>
+        <a href="/clienti" className="tile" style={{ textDecoration: "none" }}>
+          <div className="label">Ti hanno scritto davvero</div>
+          <div className="value">{number(wrote)}</div>
+          <div className="hint">
+            {totals.whatsapp > 0 ? <>circa {number(stopped)} si sono fermati prima di scrivere</> : "numeri diversi nella chat WhatsApp"}
+          </div>
+        </a>
         <a href="/campioni" className="tile" style={{ textDecoration: "none" }}>
           <div className="label">Indice di apprezzamento</div>
           <div className="value">{percent(prova.booked, prova.people)}</div>
@@ -146,8 +156,12 @@ export default async function TestQr({ searchParams }: { searchParams: Promise<{
           <input className="field" name="whatsapp" defaultValue={settings.whatsapp} placeholder="+39 333 1234567" inputMode="tel" />
         </label>
         <label>
-          Messaggio già scritto su WhatsApp
-          <textarea name="messaggio_whatsapp" defaultValue={settings.messaggio_whatsapp} />
+          Messaggio già scritto su WhatsApp (basta premere invio)
+          <textarea name="messaggio_whatsapp" defaultValue={settings.messaggio_whatsapp} placeholder={DEFAULT_WA_MESSAGE.it} />
+        </label>
+        <label>
+          Lo stesso messaggio in inglese, per chi visita in inglese
+          <textarea name="messaggio_whatsapp_en" defaultValue={settings.messaggio_whatsapp_en} placeholder={DEFAULT_WA_MESSAGE.en} />
         </label>
         <label>
           Instagram

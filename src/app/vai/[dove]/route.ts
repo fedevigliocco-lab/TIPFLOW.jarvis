@@ -13,7 +13,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const db = await getDb();
   // Se in Jarvis non c'è un sito diverso, "Sito" porta al sito di Tipflow stesso.
-  const target = linkTarget(dove as LinkKind, await getSettings(db)) ?? (dove === "sito" ? new URL("/", request.url).toString() : null);
+  const lang = request.nextUrl.searchParams.get("lang") === "en" ? "en" : "it";
+  const target = linkTarget(dove as LinkKind, await getSettings(db), lang) ?? (dove === "sito" ? new URL("/", request.url).toString() : null);
   if (!target) return NextResponse.redirect(back, 303);
 
   const visitor = await visitorFrom(request.headers);

@@ -66,6 +66,8 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
   const t = T[lang];
   const settings = await getSettings(await getDb());
   const hasWhatsapp = Boolean(linkTarget("whatsapp", settings));
+  // Il messaggio già pronto su WhatsApp segue la lingua del sito.
+  const waHref = `/vai/whatsapp?da=sito${lang === "en" ? "&lang=en" : ""}`;
   const instagram = linkTarget("instagram", settings);
   const stripe = /^https:\/\//i.test(settings.stripe.trim()) ? settings.stripe.trim() : null;
 
@@ -121,7 +123,7 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
         </figure>
         <div className="sx-ctas">
           {hasWhatsapp ? (
-            <a href="/vai/whatsapp?da=sito" className="sx-btn sx-wa">{t.wa}</a>
+            <a href={waHref} className="sx-btn sx-wa">{t.wa}</a>
           ) : (
             <span className="sx-btn sx-soon">{t.waSoon}</span>
           )}
@@ -131,7 +133,7 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
         <footer className="sx-foot">
           <p className="sx-adults">{t.adults}</p>
           <p>
-            {hasWhatsapp && <><a href="/vai/whatsapp?da=sito">WhatsApp</a> · </>}
+            {hasWhatsapp && <><a href={waHref}>WhatsApp</a> · </>}
             {instagram && <><a href="/vai/instagram?da=sito">Instagram</a> · </>}
             © {new Date().getFullYear()} Tipflow
           </p>

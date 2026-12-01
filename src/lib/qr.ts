@@ -3,13 +3,25 @@ import type { Db } from "./db";
 // Il test di mercato: QR sui pacchi → pagina pubblica → WhatsApp, Instagram o sito.
 // Le stesse impostazioni (numero, prezzo) servono anche al sito vetrina.
 
-export const SETTING_KEYS = ["titolo", "testo", "whatsapp", "messaggio_whatsapp", "instagram", "sito", "prezzo", "prezzo_chf", "pezzi", "stripe"] as const;
+export const SETTING_KEYS = ["titolo", "testo", "whatsapp", "messaggio_whatsapp", "messaggio_whatsapp_en", "instagram", "sito", "prezzo", "prezzo_chf", "pezzi", "stripe"] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 export type Settings = Record<SettingKey, string>;
 
 export const LINK_KINDS = ["whatsapp", "instagram", "sito"] as const;
 export type LinkKind = (typeof LINK_KINDS)[number];
 export type VisitKind = "scansione" | LinkKind;
+export type WaLang = "it" | "en";
+
+// Il messaggio già scritto quando si apre WhatsApp: basta premere invio. fede lo cambia in Jarvis > Test QR.
+export const DEFAULT_WA_MESSAGE: Record<WaLang, string> = {
+  it: "Ciao, vorrei provare TIPFLOW",
+  en: "Hi, I'd like to try TIPFLOW",
+};
+
+export function whatsappMessage(settings: Settings, lang: WaLang = "it"): string {
+  const own = (lang === "en" ? settings.messaggio_whatsapp_en : settings.messaggio_whatsapp).trim();
+  return own || DEFAULT_WA_MESSAGE[lang];
+}
 
 export interface QrCode {
   code: string;
@@ -103,6 +115,17 @@ export async function qrStats(db: Db): Promise<QrStats[]> {
   }));
 }
 
+// Quante persone ti hanno scritto davvero su WhatsApp (numeri diversi, senza la chat di prova).
+// Si conta solo il numero, già nella tua chat: chi tocca il pulsante e non scrive resta anonimo.
+export async function whatsappWriters(db: Db, since?: string): Promise<number> {
+  const [r] = await db.query<{ n: unknown }>(
+    `select count(distinct phone) as n from chat_messages
+     where author = 'cliente' and phone <> 'prova' and ($1::timestamptz is null or created_at >= $1::timestamptz)`,
+    [since ?? null],
+  );
+  return num(r?.n);
+}
+
 // Totali di tutte le visite (anche chi arriva sulla pagina senza QR), per i riquadri in alto.
 export async function totalStats(db: Db): Promise<Omit<QrStats, "code" | "label">> {
   const [r] = await db.query<Record<string, unknown>>(
@@ -146,15 +169,14 @@ export function isBot(userAgent: string): boolean {
 }
 
 // Dove porta ogni pulsante, a partire da quello che fede scrive in Jarvis.
-export function linkTarget(kind: LinkKind, settings: Settings): string | null {
+export function linkTarget(kind: LinkKind, settings: Settings, lang: WaLang = "it"): string | null {
   if (kind === "whatsapp") {
     let digits = settings.whatsapp.replace(/\D/g, "");
     if (!digits) return null;
     if (digits.startsWith("00")) digits = digits.slice(2);
     // Numero italiano scritto senza prefisso (es. 333 1234567).
     if (digits.length === 10 && digits.startsWith("3")) digits = `39${digits}`;
-    const text = settings.messaggio_whatsapp ? `?text=${encodeURIComponent(settings.messaggio_whatsapp)}` : "";
-    return `https://wa.me/${digits}${text}`;
+    return `https://wa.me/${digits}?text=${encodeURIComponent(whatsappMessage(settings, lang))}`;
   }
   if (kind === "instagram") {
     const ig = settings.instagram.trim();
