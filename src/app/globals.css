@@ -448,7 +448,28 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sx-fig img { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55)); }
 .sx-fig-mark { position: absolute; left: 33.9%; top: 0; bottom: 18px; border-left: 1px dashed rgba(241, 240, 236, .8); }
 .sx-fig-mark span { position: absolute; top: -2px; left: 10px; white-space: nowrap; color: #f1f0ec; font-weight: 600; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; }
-.sx-pack { position: relative; margin: 0 0 24px; width: min(250px, 62vw); }
-.sx-pack::before { content: ""; position: absolute; inset: 10% -20% 0; z-index: -1; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0)); }
+/* Bustina 3D: piccola, già in prospettiva con il soffietto (nell'immagine); entra con UN solo giro, poi ferma. */
+.sx-pack { position: relative; margin: 6px 0 38px; width: min(176px, 46vw); perspective: 900px; }
+.sx-pack::before { content: ""; position: absolute; inset: 0 -45% 10%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .08), rgba(255, 255, 255, 0)); }
+.sx-pack-3d { position: relative; }
 .sx-pack img { display: block; width: 100%; height: auto; }
+.sx-pack-shine { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  -webkit-mask: url(/sito/bustina-3d.webp) center / 100% 100% no-repeat; mask: url(/sito/bustina-3d.webp) center / 100% 100% no-repeat;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .25) 48%, transparent 60%) no-repeat;
+  background-size: 250% 100%; background-position: 130% 0; }
+.sx-pack-floor { position: absolute; left: -4%; right: -8%; bottom: -16px; height: 30px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .85), rgba(0, 0, 0, 0)); filter: blur(4px); z-index: -1; }
+.sx-pack:not(.go):not(.done) .sx-pack-3d { opacity: 0; transform: rotateY(-50deg) rotateX(10deg) translateY(16px); }
+.sx-pack.go .sx-pack-3d { animation: sx-pack-in 1.6s cubic-bezier(.2, .7, .2, 1) both; }
+.sx-pack.go .sx-pack-shine, .sx-pack.done .sx-pack-shine { animation: sx-pack-shine 1.3s .9s ease-out both; }
+@keyframes sx-pack-in {
+  from { opacity: 0; transform: rotateY(-50deg) rotateX(10deg) translateY(16px); }
+  35% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sx-pack-shine { 0% { opacity: 1; background-position: 130% 0; } 99% { opacity: 1; } 100% { opacity: 0; background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sx-pack .sx-pack-3d, .sx-pack:not(.go):not(.done) .sx-pack-3d { animation: none; opacity: 1; transform: none; }
+  .sx-pack .sx-pack-shine { display: none; }
+}

@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { getSettings, linkTarget } from "@/lib/qr";
 import type { Currency } from "@/lib/valuta";
 import { AgeGate } from "./AgeGate";
+import { Bustina4D } from "./Bustina4D";
 import { LogoShine } from "./LogoShine";
 
 export type Lang = "it" | "en";
@@ -115,10 +116,7 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
         <h2 className="sx-try-title">
           {t.tryTitle.map((riga) => <span key={riga}>{riga}</span>)}
         </h2>
-        <figure className="sx-pack">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/sito/bustina-3d.webp" alt={t.packAlt} width={1021} height={1644} />
-        </figure>
+        <Bustina4D alt={t.packAlt} />
         <div className="sx-ctas">
           {hasWhatsapp ? (
             <a href="/vai/whatsapp?da=sito" className="sx-btn sx-wa">{t.wa}</a>
