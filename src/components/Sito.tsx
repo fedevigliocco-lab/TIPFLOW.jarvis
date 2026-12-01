@@ -16,7 +16,7 @@ const titoli = Anton({ subsets: ["latin"], weight: "400", variable: "--font-tito
 // 1. il logo con un riflesso (un solo passaggio), la descrizione e in fondo "Better tip. Better flow.";
 // 2. come si usa (chiudi all'inizio del bocchino, monouso) e "Interessato?" che porta alla 3;
 // 3. La frase finale (tryTitle) con il pulsante WhatsApp (e "Paga con carta" se in Jarvis c'è un link Stripe).
-// Finché in Jarvis (Test QR) non c'è il numero WhatsApp, il pulsante dice "in arrivo" e sotto c'è "Avvisami".
+// Finché in Jarvis (Impostazioni) non c'è il numero WhatsApp, il pulsante dice "in arrivo" e sotto c'è "Avvisami".
 const T = {
   it: {
     other: { href: "/en", label: "EN" },

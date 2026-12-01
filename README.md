@@ -8,13 +8,14 @@ Il pannello è protetto da una password (`JARVIS_PASSWORD`). In locale, se non l
 
 | Pagina | Cosa mostra |
 | --- | --- |
-| Sito (`/`, `/en`) | Il sito vetrina pubblico di Tipflow, in italiano e inglese: si ordina su WhatsApp. Numero, prezzo e pezzi si cambiano da Test QR |
-| Jarvis (`/jarvis`) | Saluto, cose da decidere, agenti accesi, spesa di Claude oggi, filtri in magazzino |
-| I tuoi da fare | Le bozze degli agenti, con Approva / Rifiuta e una nota per l'agente |
+| Sito (`/`, `/en`) | Il sito vetrina pubblico di Tipflow, in italiano e inglese: si ordina su WhatsApp. Numero, prezzo e pezzi si cambiano da Impostazioni |
+| Oggi (`/jarvis`) | Saluto, numeri del giorno e I tuoi da fare: le bozze degli agenti con Approva / Rifiuta e una nota per l'agente |
 | Clienti | Le chat WhatsApp con i clienti, gli ordini, la chat di prova dell'agente e cosa sa (spedizione, pagamento) |
-| La squadra | Tutti gli agenti per reparto, il loro stato, l'ultimo giro e il pulsante "Fai girare ora" |
+| Test mercato (`/test`) | Scansioni del QR, chi tocca WhatsApp e chi scrive davvero, voti e commenti, lista d'attesa, i QR da stampare |
 | Magazzino | Filtri in casa, pacchi possibili e incasso massimo per formato |
-| Test QR | Scansioni del QR sui pacchi, chi tocca WhatsApp (indice di apprezzamento), i QR da stampare e i testi della pagina pubblica |
+| Impostazioni | Prezzi, WhatsApp, Instagram, sito e Stripe; la squadra degli agenti con "Fai girare ora"; backup e azzeramento dei dati del test |
+
+I vecchi indirizzi (`/da-fare`, `/qr`, `/campioni`, `/squadra`) portano alle pagine nuove. Le visite fatte da un telefono già entrato in Jarvis non si contano nel test.
 
 Agenti:
 
@@ -27,7 +28,7 @@ Ogni giro finisce nel registro attività con modello, token usati e costo stimat
 
 ## Il QR sui pacchi
 
-Il QR porta a `/q/<codice>`: conta la scansione e apre la pagina pubblica `/tipflow`, con i pulsanti WhatsApp, Instagram e sito. Testi, numero e link si cambiano da Test QR: il QR stampato resta sempre lo stesso. Le pagine `/q`, `/tipflow` e `/vai` sono pubbliche, tutto il resto chiede la password.
+Il QR porta a `/q/<codice>`: conta la scansione e apre la pagina pubblica `/tipflow`, con i pulsanti WhatsApp, Instagram e sito. Testi, numero e link si cambiano da Impostazioni: il QR stampato resta sempre lo stesso. Le pagine `/q`, `/tipflow` e `/vai` sono pubbliche, tutto il resto chiede la password.
 
 Prima di stampare imposta `JARVIS_PUBLIC_URL` con il dominio di Tipflow: è l'indirizzo che finisce dentro i QR.
 
@@ -40,7 +41,7 @@ L'agente si prova subito da Clienti > Prova l'agente. Per farlo rispondere ai cl
 3. Crea un utente di sistema in Meta Business con un token permanente (permessi `whatsapp_business_messaging` e `whatsapp_business_management`).
 4. Su Vercel imposta: `WHATSAPP_TOKEN` (il token), `WHATSAPP_PHONE_NUMBER_ID` (l'id del numero, lo trovi in Configurazione API), `WHATSAPP_APP_SECRET` (Impostazioni app > Di base > Chiave segreta), `WHATSAPP_VERIFY_TOKEN` (una parola a piacere), `WHATSAPP_TITOLARE` (il tuo numero personale, per gli avvisi). Rifai il deploy.
 5. In WhatsApp > Configurazione, webhook: URL `https://tipflowfilters.com/api/whatsapp`, token di verifica = la parola di `WHATSAPP_VERIFY_TOKEN`. Iscriviti al campo `messages`.
-6. Metti il numero anche in Test QR, così compare sul sito e sulla pagina del QR.
+6. Metti il numero anche in Impostazioni, così compare sul sito e sulla pagina del QR.
 
 Gli avvisi sul tuo numero arrivano solo se hai scritto al numero di Tipflow nelle ultime 24 ore (regola di WhatsApp): per questo ogni avviso è anche in I tuoi da fare.
 

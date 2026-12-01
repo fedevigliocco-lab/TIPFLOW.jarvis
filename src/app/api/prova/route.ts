@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { joinWaitlist, recordShare, saveVote } from "@/lib/prova";
 import { visitorId } from "@/lib/qr";
+import { isOwner } from "@/lib/visitor";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,8 @@ export async function POST(request: NextRequest) {
   const body = parsed.data;
 
   const h = request.headers;
+  // Le prove di fede (entrato in Jarvis da questo telefono) non finiscono nei numeri del test.
+  if (await isOwner(h)) return NextResponse.json({ ok: true });
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "";
   const visitor = await visitorId(ip, h.get("user-agent") ?? "");
   const db = await getDb();

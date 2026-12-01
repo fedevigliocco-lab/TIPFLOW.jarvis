@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   },
 };
 
-// Dove porta il QR stampato sui campioni: 18+, poi il voto (finisce in Jarvis > Campioni), poi Sito, WhatsApp e Instagram.
+// Dove porta il QR stampato sui campioni: 18+, poi il voto (finisce in Jarvis > Test mercato), poi Sito, WhatsApp e Instagram.
 export default async function Pubblica({ searchParams }: { searchParams: Promise<{ da?: string; lang?: string }> }) {
   const { da, lang } = await searchParams;
   const settings = await getSettings(await getDb());

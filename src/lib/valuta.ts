@@ -18,7 +18,7 @@ function amount(value: string, fallback: number): number {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
-// Il prezzo della busta nella valuta giusta. Il prezzo in franchi lo decide fede in Test QR (di base CHF 25): non è una conversione.
+// Il prezzo della busta nella valuta giusta. Il prezzo in franchi lo decide fede in Impostazioni (di base CHF 25): non è una conversione.
 export function bagPrice(settings: Pick<Settings, "prezzo" | "prezzo_chf">, currency: Currency): number {
   return currency === "CHF" ? amount(settings.prezzo_chf, 25) : amount(settings.prezzo, 20);
 }
