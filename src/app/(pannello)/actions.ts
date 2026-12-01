@@ -26,5 +26,5 @@ export async function runNow(formData: FormData) {
   const result = await runAgent(await getDb(), id);
   revalidatePath("/", "layout");
   const params = new URLSearchParams({ agente: id, esito: result.status, messaggio: result.summary });
-  redirect(`/squadra?${params}`);
+  redirect(`/impostazioni?${params}#squadra`);
 }

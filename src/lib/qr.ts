@@ -12,7 +12,7 @@ export type LinkKind = (typeof LINK_KINDS)[number];
 export type VisitKind = "scansione" | LinkKind;
 export type WaLang = "it" | "en";
 
-// Il messaggio già scritto quando si apre WhatsApp: basta premere invio. fede lo cambia in Jarvis > Test QR.
+// Il messaggio già scritto quando si apre WhatsApp: basta premere invio. fede lo cambia in Jarvis > Impostazioni.
 export const DEFAULT_WA_MESSAGE: Record<WaLang, string> = {
   it: "Ciao, vorrei provare TIPFLOW",
   en: "Hi, I'd like to try TIPFLOW",

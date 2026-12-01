@@ -4,13 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
-  { href: "/jarvis", label: "Jarvis" },
-  { href: "/da-fare", label: "I tuoi da fare" },
+  { href: "/jarvis", label: "Oggi" },
   { href: "/clienti", label: "Clienti" },
-  { href: "/squadra", label: "La squadra" },
+  { href: "/test", label: "Test mercato" },
   { href: "/magazzino", label: "Magazzino" },
-  { href: "/campioni", label: "Campioni" },
-  { href: "/qr", label: "Test QR" },
+  { href: "/impostazioni", label: "Impostazioni" },
 ];
 
 export function Nav({ pending }: { pending: number }) {
@@ -20,7 +18,7 @@ export function Nav({ pending }: { pending: number }) {
       {LINKS.map((l) => (
         <Link key={l.href} href={l.href} className={path === l.href ? "on" : undefined}>
           {l.label}
-          {l.href === "/da-fare" && pending > 0 && <span className="badge">{pending}</span>}
+          {l.href === "/jarvis" && pending > 0 && <span className="badge">{pending}</span>}
         </Link>
       ))}
     </nav>

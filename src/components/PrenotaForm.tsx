@@ -39,7 +39,7 @@ const T = {
 
 const BAGS = [1, 2, 3, 5, 10];
 
-// Il modulo "Prenota il lancio": nome, contatto, quante buste. Finisce in Jarvis > Campioni.
+// Il modulo "Prenota il lancio": nome, contatto, quante buste. Finisce in Jarvis > Test mercato.
 // Lo usano la pagina del QR e il sito. Le intestazioni (titolo, prezzo) le mette chi lo usa.
 // compact: solo nome e contatto (il sito, dove il 18+ è già confermato all'ingresso).
 export function PrenotaForm({ lang, code, children, compact = false }: { lang: Lang; code: string | null; children?: React.ReactNode; compact?: boolean }) {

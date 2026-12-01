@@ -155,3 +155,10 @@ create table if not exists shares (
   channel text not null,
   created_at timestamptz not null default now()
 );
+
+-- Copie dei dati del test prese prima di azzerarli (Jarvis > Impostazioni): niente si perde davvero.
+create table if not exists data_backups (
+  id bigserial primary key,
+  created_at timestamptz not null default now(),
+  data jsonb not null
+);
