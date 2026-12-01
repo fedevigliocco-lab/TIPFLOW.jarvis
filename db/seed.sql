@@ -30,12 +30,16 @@ insert into settings (key, value) values
   ('titolo', 'Ti è piaciuto il filtro?'),
   ('testo', 'Carbone attivo e beccuccio integrato: fumo più pulito e più fresco. Scrivici su WhatsApp per averne altri.'),
   ('whatsapp', ''),
-  ('messaggio_whatsapp', 'Ciao! Ho provato i filtri Tipflow e vorrei ordinarne altri.'),
+  ('messaggio_whatsapp', 'Ciao, vorrei provare TIPFLOW'),
   ('instagram', ''),
   ('sito', ''),
   ('prezzo', '20'),
   ('pezzi', '100')
 on conflict (key) do nothing;
+
+-- Il vecchio messaggio di partenza era per chi aveva già provato i campioni: se fede non l'ha cambiato, passa al nuovo.
+update settings set value = 'Ciao, vorrei provare TIPFLOW'
+where key = 'messaggio_whatsapp' and value = 'Ciao! Ho provato i filtri Tipflow e vorrei ordinarne altri.';
 
 insert into qr_codes (code, label) values
   ('p1', 'Primi pacchi (giro dell''amico)')

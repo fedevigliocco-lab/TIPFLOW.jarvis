@@ -135,7 +135,7 @@ export function Prova(props: ProvaProps) {
 
   const links: { key: string; label: string; sub?: string; href: string | null; className?: string }[] = [
     { key: "sito", label: t.site, href: `/vai/sito${from}` },
-    { key: "whatsapp", label: t.whatsapp, sub: t.whatsappSub, href: props.hasWhatsapp ? `/vai/whatsapp${from}` : null, className: "p-wa" },
+    { key: "whatsapp", label: t.whatsapp, sub: t.whatsappSub, href: props.hasWhatsapp ? `/vai/whatsapp${from}${lang === "en" ? `${from ? "&" : "?"}lang=en` : ""}` : null, className: "p-wa" },
     { key: "instagram", label: t.instagram, href: props.hasInstagram ? `/vai/instagram${from}` : null, className: "p-ig" },
   ];
 

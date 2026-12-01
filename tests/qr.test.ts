@@ -6,6 +6,7 @@ import {
   getSettings,
   isBot,
   linkTarget,
+  whatsappWriters,
   publicOrigin,
   qrStats,
   recordVisit,
@@ -64,8 +65,19 @@ describe("test di mercato con QR", () => {
 
     await saveSettings(db, { whatsapp: "+39 333 1234567", instagram: "https://instagram.com/tipflow.it", messaggio_whatsapp: "" });
     settings = await getSettings(db);
-    expect(linkTarget("whatsapp", settings)).toBe("https://wa.me/393331234567");
+    // Senza messaggio scritto da fede si usa quello pronto, in italiano o in inglese.
+    expect(linkTarget("whatsapp", settings)).toBe("https://wa.me/393331234567?text=Ciao%2C%20vorrei%20provare%20TIPFLOW");
+    expect(linkTarget("whatsapp", settings, "en")).toBe("https://wa.me/393331234567?text=Hi%2C%20I'd%20like%20to%20try%20TIPFLOW");
     expect(linkTarget("instagram", settings)).toBe("https://instagram.com/tipflow.it");
+  });
+
+  it("chi ti ha scritto davvero si conta dai numeri in chat, senza la chat di prova", async () => {
+    expect(await whatsappWriters(db)).toBe(0);
+    await db.query("insert into conversations (phone) values ('393331112222'), ('prova') on conflict do nothing");
+    await db.query(
+      "insert into chat_messages (phone, author, text) values ('393331112222', 'cliente', 'Ciao'), ('393331112222', 'cliente', 'Ci sei?'), ('prova', 'cliente', 'test')",
+    );
+    expect(await whatsappWriters(db)).toBe(1);
   });
 
   it("l'impronta di chi visita è stabile e non contiene l'IP", async () => {
