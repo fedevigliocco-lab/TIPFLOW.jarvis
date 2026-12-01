@@ -15,7 +15,7 @@ const titoli = Anton({ subsets: ["latin"], weight: "400", variable: "--font-tito
 // Il sito vetrina di Tipflow in tre slide, dal disegno di fede:
 // 1. il logo con un riflesso (un solo passaggio), la descrizione e in fondo "Better tip. Better flow.";
 // 2. come si usa (chiudi all'inizio del bocchino, monouso) e "Interessato?" che porta alla 3;
-// 3. La frase finale (tryTitle) con il pulsante WhatsApp (e "Paga con carta" se in Jarvis c'è un link Stripe).
+// 3. Lo slogan (tryTitle), la frase provocatoria (tryDare) e "facci sapere" (tryAsk) con il pulsante WhatsApp (e "Paga con carta" se in Jarvis c'è un link Stripe).
 // Finché in Jarvis (Test QR) non c'è il numero WhatsApp, il pulsante dice "in arrivo" e sotto c'è "Avvisami".
 const T = {
   it: {
@@ -31,8 +31,10 @@ const T = {
     rollLabel: "Chiudi qui",
     how: ["Chiudi la cartina all'inizio del bocchino ergonomico", "Monouso"],
     doubt: "Interessato?",
-    // Frase della slide 3: una o più righe grandi in Anton.
-    tryTitle: ["Provalo.", "Capirai."],
+    // Slide 3: lo slogan in grande (Anton), sotto la frase provocatoria e l'invito.
+    tryTitle: ["Better tip.", "Better flow."],
+    tryDare: "Scommettiamo che non torni indietro?",
+    tryAsk: "Provalo e facci sapere.",
     packAlt: "La busta Tipflow da 100 filtri",
     wa: "Ordina su WhatsApp",
     waSoon: "WhatsApp in arrivo",
@@ -53,7 +55,9 @@ const T = {
     rollLabel: "Close here",
     how: ["Close the paper where the ergonomic tip begins", "Single use"],
     doubt: "Interested?",
-    tryTitle: ["Try it.", "You'll see."],
+    tryTitle: ["Better tip.", "Better flow."],
+    tryDare: "Bet you won't go back?",
+    tryAsk: "Try it and let us know.",
     packAlt: "The Tipflow pouch of 100 filters",
     wa: "Order on WhatsApp",
     waSoon: "WhatsApp coming soon",
@@ -118,7 +122,9 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
         <h2 className="sx-try-title">
           {t.tryTitle.map((riga) => <span key={riga}>{riga}</span>)}
         </h2>
+        <p className="sx-try-dare">{t.tryDare}</p>
         <Bustina4D alt={t.packAlt} />
+        <p className="sx-try-ask">{t.tryAsk}</p>
         <div className="sx-ctas">
           {hasWhatsapp ? (
             <a href={waHref} className="sx-btn sx-wa">{t.wa}</a>

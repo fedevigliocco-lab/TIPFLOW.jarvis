@@ -406,8 +406,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sx-try { justify-content: center; }
 .sx-try-title { font-family: var(--font-titoli), sans-serif; font-weight: 400; text-transform: uppercase; margin: 0 0 8px; line-height: .92; letter-spacing: .01em; color: #f1f0ec; }
 .sx-try-title span, .sx-try-title em { display: block; }
-.sx-try-title span { font-size: clamp(64px, 18vw, 120px); }
-.sx-try-title { margin-bottom: 28px; }
+.sx-try-title span { font-size: clamp(56px, 16.5vw, 112px); }
+.sx-try-title { margin-bottom: 0; }
+.sx-try-dare { margin: 22px 0 30px; max-width: 320px; font-size: 21px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: #f1f0ec; }
+.sx-try-ask { margin: 0 0 16px; color: #d8bf8c; font-size: 13px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
 .sx-try-title em { font-family: ui-sans-serif, system-ui, sans-serif; font-style: normal; font-weight: 500; text-transform: uppercase; font-size: 15px; letter-spacing: .5em; padding-left: .5em; margin: 12px 0 14px; color: #a9a8a3; }
 .sx-offer { color: #b3b2ac; font-size: 17px; margin: 0 0 22px; }
 .sx-offer b { color: var(--text); font-size: 22px; }
@@ -455,7 +457,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sx-pack-3d { position: relative; }
 .sx-pack img { display: block; width: 100%; height: auto; }
 .sx-pack-shine { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
-  -webkit-mask: url(/sito/bustina-3d.webp) center / 100% 100% no-repeat; mask: url(/sito/bustina-3d.webp) center / 100% 100% no-repeat;
+  -webkit-mask: url(/sito/bustina-4d.webp) center / 100% 100% no-repeat; mask: url(/sito/bustina-4d.webp) center / 100% 100% no-repeat;
   background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .25) 48%, transparent 60%) no-repeat;
   background-size: 250% 100%; background-position: 130% 0; }
 .sx-pack-floor { position: absolute; left: -4%; right: -8%; bottom: -16px; height: 30px; border-radius: 50%;

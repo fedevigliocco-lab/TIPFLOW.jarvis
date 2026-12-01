@@ -25,7 +25,7 @@ export function Bustina4D({ alt }: { alt: string }) {
       {/* La prospettiva finale è già nell'immagine: a fine movimento resta senza trasformazioni, quindi nitida. */}
       <div className="sx-pack-3d" onAnimationEnd={(e) => { if (e.animationName === "sx-pack-in") setDone(true); }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/sito/bustina-3d.webp" alt={alt} width={620} height={1101} />
+        <img src="/sito/bustina-4d.webp" alt={alt} width={620} height={1101} />
         <span className="sx-pack-shine" aria-hidden="true" />
       </div>
       <span className="sx-pack-floor" aria-hidden="true" />
