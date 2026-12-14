@@ -3,7 +3,7 @@ import type { Db } from "./db";
 // Il test di mercato: QR sui pacchi → pagina pubblica → WhatsApp, Instagram o sito.
 // Le stesse impostazioni (numero, prezzo) servono anche al sito vetrina.
 
-export const SETTING_KEYS = ["titolo", "testo", "whatsapp", "messaggio_whatsapp", "messaggio_whatsapp_en", "instagram", "sito", "prezzo", "prezzo_chf", "pezzi", "stripe", "stripe_chf"] as const;
+export const SETTING_KEYS = ["titolo", "testo", "whatsapp", "messaggio_whatsapp", "messaggio_whatsapp_en", "instagram", "sito", "prezzo", "prezzo_chf", "pezzi", "satispay", "revolut", "revolut_chf", "paypal", "paypal_chf", "stripe", "stripe_chf"] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 export type Settings = Record<SettingKey, string>;
 
@@ -190,23 +190,44 @@ export function linkTarget(kind: LinkKind, settings: Settings, lang: WaLang = "i
   return /^https?:\/\//i.test(site) ? site : `https://${site}`;
 }
 
-// Il link di pagamento per il pulsante "Acquista" del sito (Revolut, Stripe o altro: le chiavi "stripe" restano
-// per non perdere quanto già salvato). Chi visita dalla Svizzera usa quello in franchi,
-// se fede l'ha messo; altrimenti quello in euro. null se manca (il pulsante non compare).
-// Restituisce anche la valuta del link, così il prezzo sul pulsante è quello che si paga davvero.
-export function paymentLink(
-  settings: Pick<Settings, "stripe" | "stripe_chf">,
+// I metodi di pagamento della slide 3 del sito: un pulsante per ogni link che fede incolla in Jarvis > Impostazioni.
+// Chi visita dalla Svizzera vede i link in franchi, se fede ne ha messo almeno uno; altrimenti quelli in euro.
+// Così il prezzo scritto sopra i pulsanti è sempre quello che si paga davvero. Satispay esiste solo in euro.
+// "stripe"/"stripe_chf" sono il link della carta (per più avanti, con la partita IVA).
+export type PayMethod = "satispay" | "revolut" | "paypal" | "carta";
+export const PAY_LABELS: Record<PayMethod, string> = { satispay: "Satispay", revolut: "Revolut", paypal: "PayPal", carta: "Carta" };
+
+const PAY_KEYS: Record<"EUR" | "CHF", [PayMethod, SettingKey][]> = {
+  EUR: [["satispay", "satispay"], ["revolut", "revolut"], ["paypal", "paypal"], ["carta", "stripe"]],
+  CHF: [["revolut", "revolut_chf"], ["paypal", "paypal_chf"], ["carta", "stripe_chf"]],
+};
+
+// Accetta anche "paypal.me/nome" scritto senza https://. null se non è un link.
+export function payHref(value: string): string | null {
+  const v = value.trim();
+  if (!v || /\s/.test(v)) return null;
+  try {
+    const url = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`);
+    return url.protocol === "https:" && url.hostname.includes(".") ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function paymentMethods(
+  settings: Settings,
   currency: "EUR" | "CHF",
-  lang: WaLang = "it",
-): { href: string; currency: "EUR" | "CHF" } | null {
-  const valid = (v: string) => (/^https:\/\/\S+$/i.test(v.trim()) ? v.trim() : null);
-  const chf = currency === "CHF" ? valid(settings.stripe_chf) : null;
-  const href = chf ?? valid(settings.stripe);
-  if (!href) return null;
-  // Solo Stripe accetta la lingua nell'indirizzo; gli altri link restano come sono.
-  const url = new URL(href);
-  if (/(^|\.)stripe\.com$/i.test(url.hostname) && !url.searchParams.has("locale")) url.searchParams.set("locale", lang);
-  return { href: url.toString(), currency: chf ? "CHF" : "EUR" };
+): { currency: "EUR" | "CHF"; methods: { id: PayMethod; label: string; href: string }[] } {
+  const pick = (c: "EUR" | "CHF") =>
+    PAY_KEYS[c].flatMap(([id, key]) => {
+      const href = payHref(settings[key]);
+      return href ? [{ id, label: PAY_LABELS[id], href }] : [];
+    });
+  if (currency === "CHF") {
+    const chf = pick("CHF");
+    if (chf.length) return { currency: "CHF", methods: chf };
+  }
+  return { currency: "EUR", methods: pick("EUR") };
 }
 
 // Il dominio scritto in JARVIS_PUBLIC_URL, ripulito: tiene solo "https://dominio", senza virgole,

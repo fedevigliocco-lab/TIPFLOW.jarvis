@@ -64,13 +64,37 @@ export default async function Impostazioni({
           Filtri nella busta
           <input className="field" name="pezzi" defaultValue={settings.pezzi} inputMode="numeric" placeholder="100" />
         </label>
+        <p className="meta">
+          Pagamenti: sul sito, sotto WhatsApp, compare un pulsante per ogni link che compili. Chi visita dalla Svizzera vede i link in
+          franchi, se ne metti almeno uno; altrimenti quelli in euro.
+        </p>
         <label>
-          Link di pagamento in euro (Revolut, Stripe...), facoltativo: sul sito compare il pulsante &quot;Acquista&quot;
-          <input className="field" name="stripe" defaultValue={settings.stripe} placeholder="https://revolut.me/..." inputMode="url" />
+          Satispay (link con l&apos;importo, solo euro)
+          <input className="field" name="satispay" defaultValue={settings.satispay} placeholder="link da Satispay > Condividi importo" inputMode="url" />
         </label>
         <label>
-          Link di pagamento in franchi, per chi visita dalla Svizzera (se vuoto usa quello in euro)
-          <input className="field" name="stripe_chf" defaultValue={settings.stripe_chf} placeholder="https://revolut.me/..." inputMode="url" />
+          Revolut in euro
+          <input className="field" name="revolut" defaultValue={settings.revolut} placeholder="https://revolut.me/..." inputMode="url" />
+        </label>
+        <label>
+          PayPal in euro
+          <input className="field" name="paypal" defaultValue={settings.paypal} placeholder="https://paypal.me/nome/20EUR" inputMode="url" />
+        </label>
+        <label>
+          Revolut in franchi (Svizzera)
+          <input className="field" name="revolut_chf" defaultValue={settings.revolut_chf} placeholder="https://revolut.me/..." inputMode="url" />
+        </label>
+        <label>
+          PayPal in franchi (Svizzera)
+          <input className="field" name="paypal_chf" defaultValue={settings.paypal_chf} placeholder="https://paypal.me/nome/25CHF" inputMode="url" />
+        </label>
+        <label>
+          Carta (Stripe), per più avanti: euro
+          <input className="field" name="stripe" defaultValue={settings.stripe} placeholder="https://buy.stripe.com/..." inputMode="url" />
+        </label>
+        <label>
+          Carta (Stripe), per più avanti: franchi
+          <input className="field" name="stripe_chf" defaultValue={settings.stripe_chf} placeholder="https://buy.stripe.com/..." inputMode="url" />
         </label>
         <div className="actions">
           <button className="btn primary">Salva</button>
