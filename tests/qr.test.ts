@@ -11,6 +11,7 @@ import {
   qrStats,
   recordVisit,
   saveSettings,
+  stripeLink,
   totalStats,
   visitorId,
 } from "@/lib/qr";
@@ -98,5 +99,25 @@ describe("test di mercato con QR", () => {
     expect(publicOrigin("")).toBeNull();
     expect(publicOrigin(undefined)).toBeNull();
     expect(publicOrigin("ciao")).toBeNull();
+  });
+});
+
+describe("stripeLink", () => {
+  const base = { stripe: "", stripe_chf: "" };
+  it("senza link il pulsante non compare", () => {
+    expect(stripeLink(base, "EUR")).toBeNull();
+    expect(stripeLink({ ...base, stripe: "non un link" }, "EUR")).toBeNull();
+  });
+  it("usa il link in euro con la lingua del sito", () => {
+    expect(stripeLink({ ...base, stripe: " https://buy.stripe.com/abc " }, "EUR", "en")).toEqual({
+      href: "https://buy.stripe.com/abc?locale=en",
+      currency: "EUR",
+    });
+  });
+  it("dalla Svizzera usa il link in franchi, se c'è", () => {
+    const s = { stripe: "https://buy.stripe.com/eur", stripe_chf: "https://buy.stripe.com/chf" };
+    expect(stripeLink(s, "CHF")).toEqual({ href: "https://buy.stripe.com/chf?locale=it", currency: "CHF" });
+    expect(stripeLink({ ...s, stripe_chf: "" }, "CHF")).toEqual({ href: "https://buy.stripe.com/eur?locale=it", currency: "EUR" });
+    expect(stripeLink(s, "EUR")?.currency).toBe("EUR");
   });
 });

@@ -65,8 +65,12 @@ export default async function Impostazioni({
           <input className="field" name="pezzi" defaultValue={settings.pezzi} inputMode="numeric" placeholder="100" />
         </label>
         <label>
-          Link di pagamento con carta (Stripe), facoltativo: sul sito compare il pulsante &quot;Paga con carta&quot;
+          Link di pagamento Stripe in euro, facoltativo: sul sito compare il pulsante &quot;Acquista&quot;
           <input className="field" name="stripe" defaultValue={settings.stripe} placeholder="https://buy.stripe.com/..." inputMode="url" />
+        </label>
+        <label>
+          Link Stripe in franchi, per chi visita dalla Svizzera (se vuoto usa quello in euro)
+          <input className="field" name="stripe_chf" defaultValue={settings.stripe_chf} placeholder="https://buy.stripe.com/..." inputMode="url" />
         </label>
         <div className="actions">
           <button className="btn primary">Salva</button>
