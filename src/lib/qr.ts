@@ -190,10 +190,11 @@ export function linkTarget(kind: LinkKind, settings: Settings, lang: WaLang = "i
   return /^https?:\/\//i.test(site) ? site : `https://${site}`;
 }
 
-// Il Payment Link di Stripe per il pulsante "Acquista" del sito: chi visita dalla Svizzera usa quello in franchi,
+// Il link di pagamento per il pulsante "Acquista" del sito (Revolut, Stripe o altro: le chiavi "stripe" restano
+// per non perdere quanto già salvato). Chi visita dalla Svizzera usa quello in franchi,
 // se fede l'ha messo; altrimenti quello in euro. null se manca (il pulsante non compare).
 // Restituisce anche la valuta del link, così il prezzo sul pulsante è quello che si paga davvero.
-export function stripeLink(
+export function paymentLink(
   settings: Pick<Settings, "stripe" | "stripe_chf">,
   currency: "EUR" | "CHF",
   lang: WaLang = "it",
@@ -202,9 +203,9 @@ export function stripeLink(
   const chf = currency === "CHF" ? valid(settings.stripe_chf) : null;
   const href = chf ?? valid(settings.stripe);
   if (!href) return null;
-  // La pagina di pagamento nella lingua del sito.
+  // Solo Stripe accetta la lingua nell'indirizzo; gli altri link restano come sono.
   const url = new URL(href);
-  if (!url.searchParams.has("locale")) url.searchParams.set("locale", lang);
+  if (/(^|\.)stripe\.com$/i.test(url.hostname) && !url.searchParams.has("locale")) url.searchParams.set("locale", lang);
   return { href: url.toString(), currency: chf ? "CHF" : "EUR" };
 }
 

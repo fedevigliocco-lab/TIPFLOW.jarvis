@@ -11,7 +11,7 @@ import {
   qrStats,
   recordVisit,
   saveSettings,
-  stripeLink,
+  paymentLink,
   totalStats,
   visitorId,
 } from "@/lib/qr";
@@ -102,22 +102,25 @@ describe("test di mercato con QR", () => {
   });
 });
 
-describe("stripeLink", () => {
+describe("paymentLink", () => {
   const base = { stripe: "", stripe_chf: "" };
   it("senza link il pulsante non compare", () => {
-    expect(stripeLink(base, "EUR")).toBeNull();
-    expect(stripeLink({ ...base, stripe: "non un link" }, "EUR")).toBeNull();
+    expect(paymentLink(base, "EUR")).toBeNull();
+    expect(paymentLink({ ...base, stripe: "non un link" }, "EUR")).toBeNull();
   });
   it("usa il link in euro con la lingua del sito", () => {
-    expect(stripeLink({ ...base, stripe: " https://buy.stripe.com/abc " }, "EUR", "en")).toEqual({
+    expect(paymentLink({ ...base, stripe: " https://buy.stripe.com/abc " }, "EUR", "en")).toEqual({
       href: "https://buy.stripe.com/abc?locale=en",
       currency: "EUR",
     });
   });
   it("dalla Svizzera usa il link in franchi, se c'è", () => {
     const s = { stripe: "https://buy.stripe.com/eur", stripe_chf: "https://buy.stripe.com/chf" };
-    expect(stripeLink(s, "CHF")).toEqual({ href: "https://buy.stripe.com/chf?locale=it", currency: "CHF" });
-    expect(stripeLink({ ...s, stripe_chf: "" }, "CHF")).toEqual({ href: "https://buy.stripe.com/eur?locale=it", currency: "EUR" });
-    expect(stripeLink(s, "EUR")?.currency).toBe("EUR");
+    expect(paymentLink(s, "CHF")).toEqual({ href: "https://buy.stripe.com/chf?locale=it", currency: "CHF" });
+    expect(paymentLink({ ...s, stripe_chf: "" }, "CHF")).toEqual({ href: "https://buy.stripe.com/eur?locale=it", currency: "EUR" });
+    expect(paymentLink(s, "EUR")?.currency).toBe("EUR");
+  });
+  it("un link Revolut resta com'è", () => {
+    expect(paymentLink({ ...base, stripe: "https://revolut.me/tipflow" }, "EUR", "en")?.href).toBe("https://revolut.me/tipflow");
   });
 });
