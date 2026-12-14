@@ -1,8 +1,8 @@
 import { Anton } from "next/font/google";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
-import { getSettings, linkTarget } from "@/lib/qr";
-import type { Currency } from "@/lib/valuta";
+import { getSettings, linkTarget, paymentLink } from "@/lib/qr";
+import { bagPrice, formatPrice, type Currency } from "@/lib/valuta";
 import { AgeGate } from "./AgeGate";
 import { Bustina4D } from "./Bustina4D";
 import { LogoShine } from "./LogoShine";
@@ -15,7 +15,7 @@ const titoli = Anton({ subsets: ["latin"], weight: "400", variable: "--font-tito
 // Il sito vetrina di Tipflow in tre slide, dal disegno di fede:
 // 1. il logo con un riflesso (un solo passaggio), la descrizione e in fondo "Better tip. Better flow.";
 // 2. come si usa (chiudi all'inizio del bocchino, monouso) e "Interessato?" che porta alla 3;
-// 3. La frase finale (tryTitle) con il pulsante WhatsApp (e "Paga con carta" se in Jarvis c'è un link Stripe).
+// 3. La frase finale (tryTitle) con il pulsante WhatsApp (e "Acquista" se in Jarvis c'è un link di pagamento: in franchi per la Svizzera).
 // Finché in Jarvis (Impostazioni) non c'è il numero WhatsApp, il pulsante dice "in arrivo" e sotto c'è "Avvisami".
 const T = {
   it: {
@@ -36,7 +36,9 @@ const T = {
     packAlt: "La busta Tipflow da 100 filtri",
     wa: "Ordina su WhatsApp",
     waSoon: "WhatsApp in arrivo",
-    card: "Paga con carta",
+    card: "Acquista",
+    cardNote: "Paghi con carta, Apple Pay o Google Pay.",
+    cardWa: "Poi scrivici su WhatsApp l'indirizzo per la consegna.",
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute. Nessun filtro rende sicuro il fumo.",
     next: "Scorri",
   },
@@ -57,20 +59,24 @@ const T = {
     packAlt: "The Tipflow pouch of 100 filters",
     wa: "Order on WhatsApp",
     waSoon: "WhatsApp coming soon",
-    card: "Pay by card",
+    card: "Buy now",
+    cardNote: "Pay by card, Apple Pay or Google Pay.",
+    cardWa: "Then send us your delivery address on WhatsApp.",
     adults: "Adults only (18+). Smoking seriously harms your health. No filter makes smoking safe.",
     next: "Scroll",
   },
 } as const;
 
-export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
+export async function Sito({ lang, currency }: { lang: Lang; currency: Currency }) {
   const t = T[lang];
   const settings = await getSettings(await getDb());
   const hasWhatsapp = Boolean(linkTarget("whatsapp", settings));
   // Il messaggio già pronto su WhatsApp segue la lingua del sito.
   const waHref = `/vai/whatsapp?da=sito${lang === "en" ? "&lang=en" : ""}`;
   const instagram = linkTarget("instagram", settings);
-  const stripe = /^https:\/\//i.test(settings.stripe.trim()) ? settings.stripe.trim() : null;
+  const stripe = paymentLink(settings, currency, lang);
+  const pezzi = Number(settings.pezzi) || 100;
+  const price = stripe ? formatPrice(bagPrice(settings, stripe.currency), stripe.currency, lang, false) : "";
 
   return (
     <div className={`sx ${titoli.variable}`}>
@@ -125,8 +131,13 @@ export async function Sito({ lang }: { lang: Lang; currency: Currency }) {
           ) : (
             <span className="sx-btn sx-soon">{t.waSoon}</span>
           )}
-          {stripe && <a href={stripe} className="sx-btn sx-card" rel="noopener">{t.card}</a>}
+          {stripe && (
+            <a href={stripe.href} className="sx-btn sx-card" rel="noopener">
+              {t.card} <span className="sx-card-price">· {pezzi} pz · {price}</span>
+            </a>
+          )}
         </div>
+        {stripe && <p className="sx-card-note">{t.cardNote}{hasWhatsapp && <> {t.cardWa}</>}</p>}
 
         <footer className="sx-foot">
           <p className="sx-adults">{t.adults}</p>

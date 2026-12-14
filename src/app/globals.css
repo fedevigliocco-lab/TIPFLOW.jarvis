@@ -415,6 +415,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sx-btn { display: block; text-align: center; text-decoration: none; font-weight: 700; font-size: 17px; padding: 17px 22px; border-radius: 999px; }
 .sx-wa { background: #25d366; color: #062b14 !important; box-shadow: 0 10px 30px rgba(37, 211, 102, .22); }
 .sx-card { background: #f1f0ec; color: #0c0c0e !important; }
+.sx-card-price { font-weight: 500; color: #55544f; }
+.sx-card-note { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 12px 0 0; text-align: center; }
 .sx-soon { border: 1px dashed #3a3a44; color: var(--muted) !important; }
 .sx-small { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 16px 0 0; max-width: 380px; }
 .sx-book { width: 100%; max-width: 380px; text-align: left; margin-top: 26px; }

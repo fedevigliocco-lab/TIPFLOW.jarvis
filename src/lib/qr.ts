@@ -3,7 +3,7 @@ import type { Db } from "./db";
 // Il test di mercato: QR sui pacchi → pagina pubblica → WhatsApp, Instagram o sito.
 // Le stesse impostazioni (numero, prezzo) servono anche al sito vetrina.
 
-export const SETTING_KEYS = ["titolo", "testo", "whatsapp", "messaggio_whatsapp", "messaggio_whatsapp_en", "instagram", "sito", "prezzo", "prezzo_chf", "pezzi", "stripe"] as const;
+export const SETTING_KEYS = ["titolo", "testo", "whatsapp", "messaggio_whatsapp", "messaggio_whatsapp_en", "instagram", "sito", "prezzo", "prezzo_chf", "pezzi", "stripe", "stripe_chf"] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 export type Settings = Record<SettingKey, string>;
 
@@ -188,6 +188,25 @@ export function linkTarget(kind: LinkKind, settings: Settings, lang: WaLang = "i
   const site = settings.sito.trim();
   if (!site) return null;
   return /^https?:\/\//i.test(site) ? site : `https://${site}`;
+}
+
+// Il link di pagamento per il pulsante "Acquista" del sito (Revolut, Stripe o altro: le chiavi "stripe" restano
+// per non perdere quanto già salvato). Chi visita dalla Svizzera usa quello in franchi,
+// se fede l'ha messo; altrimenti quello in euro. null se manca (il pulsante non compare).
+// Restituisce anche la valuta del link, così il prezzo sul pulsante è quello che si paga davvero.
+export function paymentLink(
+  settings: Pick<Settings, "stripe" | "stripe_chf">,
+  currency: "EUR" | "CHF",
+  lang: WaLang = "it",
+): { href: string; currency: "EUR" | "CHF" } | null {
+  const valid = (v: string) => (/^https:\/\/\S+$/i.test(v.trim()) ? v.trim() : null);
+  const chf = currency === "CHF" ? valid(settings.stripe_chf) : null;
+  const href = chf ?? valid(settings.stripe);
+  if (!href) return null;
+  // Solo Stripe accetta la lingua nell'indirizzo; gli altri link restano come sono.
+  const url = new URL(href);
+  if (/(^|\.)stripe\.com$/i.test(url.hostname) && !url.searchParams.has("locale")) url.searchParams.set("locale", lang);
+  return { href: url.toString(), currency: chf ? "CHF" : "EUR" };
 }
 
 // Il dominio scritto in JARVIS_PUBLIC_URL, ripulito: tiene solo "https://dominio", senza virgole,
