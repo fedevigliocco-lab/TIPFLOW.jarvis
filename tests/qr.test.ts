@@ -11,9 +11,7 @@ import {
   qrStats,
   recordVisit,
   saveSettings,
-  paymentMethods,
-  SETTING_KEYS,
-  type Settings,
+  stripeLink,
   totalStats,
   visitorId,
 } from "@/lib/qr";
@@ -104,22 +102,22 @@ describe("test di mercato con QR", () => {
   });
 });
 
-describe("paymentMethods", () => {
-  const base = Object.fromEntries(SETTING_KEYS.map((k) => [k, ""])) as Settings;
-  it("nessun link, nessun pulsante", () => {
-    expect(paymentMethods({ ...base, revolut: "non un link" }, "EUR").methods).toEqual([]);
+describe("stripeLink", () => {
+  const base = { stripe: "", stripe_chf: "" };
+  it("senza link il pulsante non compare", () => {
+    expect(stripeLink(base, "EUR")).toBeNull();
+    expect(stripeLink({ ...base, stripe: "non un link" }, "EUR")).toBeNull();
   });
-  it("un pulsante per ogni link, nell'ordine Satispay, Revolut, PayPal", () => {
-    const s = { ...base, paypal: "paypal.me/tipflow/20EUR", satispay: "https://web.satispay.com/x", revolut: " https://revolut.me/tip " };
-    expect(paymentMethods(s, "EUR").methods.map((m) => [m.label, m.href])).toEqual([
-      ["Satispay", "https://web.satispay.com/x"],
-      ["Revolut", "https://revolut.me/tip"],
-      ["PayPal", "https://paypal.me/tipflow/20EUR"],
-    ]);
+  it("usa il link in euro con la lingua del sito, anche scritto senza https", () => {
+    expect(stripeLink({ ...base, stripe: " buy.stripe.com/abc " }, "EUR", "en")).toEqual({
+      href: "https://buy.stripe.com/abc?locale=en",
+      currency: "EUR",
+    });
   });
-  it("dalla Svizzera i link in franchi, se ce n'è almeno uno", () => {
-    const s = { ...base, revolut: "https://revolut.me/eur", paypal: "https://paypal.me/a/20EUR", paypal_chf: "https://paypal.me/a/25CHF" };
-    expect(paymentMethods(s, "CHF")).toEqual({ currency: "CHF", methods: [{ id: "paypal", label: "PayPal", href: "https://paypal.me/a/25CHF" }] });
-    expect(paymentMethods({ ...s, paypal_chf: "" }, "CHF").currency).toBe("EUR");
+  it("dalla Svizzera usa il link in franchi, se c'è", () => {
+    const s = { stripe: "https://buy.stripe.com/eur", stripe_chf: "https://buy.stripe.com/chf" };
+    expect(stripeLink(s, "CHF")).toEqual({ href: "https://buy.stripe.com/chf?locale=it", currency: "CHF" });
+    expect(stripeLink({ ...s, stripe_chf: "" }, "CHF")).toEqual({ href: "https://buy.stripe.com/eur?locale=it", currency: "EUR" });
+    expect(stripeLink(s, "EUR")?.currency).toBe("EUR");
   });
 });

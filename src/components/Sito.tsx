@@ -1,7 +1,7 @@
 import { Anton } from "next/font/google";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
-import { getSettings, linkTarget, paymentMethods } from "@/lib/qr";
+import { getSettings, linkTarget, stripeLink } from "@/lib/qr";
 import { bagPrice, formatPrice, type Currency } from "@/lib/valuta";
 import { AgeGate } from "./AgeGate";
 import { Bustina4D } from "./Bustina4D";
@@ -15,7 +15,7 @@ const titoli = Anton({ subsets: ["latin"], weight: "400", variable: "--font-tito
 // Il sito vetrina di Tipflow in tre slide, dal disegno di fede:
 // 1. il logo con un riflesso (un solo passaggio), la descrizione e in fondo "Better tip. Better flow.";
 // 2. come si usa (chiudi all'inizio del bocchino, monouso) e "Interessato?" che porta alla 3;
-// 3. La frase finale (tryTitle) con il pulsante WhatsApp e sotto "Acquista" con un pulsante per ogni link di pagamento messo in Jarvis (Satispay, Revolut, PayPal; in franchi per la Svizzera).
+// 3. La frase finale (tryTitle) con il pulsante WhatsApp e sopra "Acquista" se in Jarvis c'è il link Stripe (in franchi per la Svizzera).
 // Finché in Jarvis (Impostazioni) non c'è il numero WhatsApp, il pulsante dice "in arrivo" e sotto c'è "Avvisami".
 const T = {
   it: {
@@ -36,8 +36,8 @@ const T = {
     packAlt: "La busta Tipflow da 100 filtri",
     wa: "Ordina su WhatsApp",
     waSoon: "WhatsApp in arrivo",
-    buy: "Acquista subito",
-    buyWa: "Dopo il pagamento scrivici su WhatsApp l'indirizzo per la consegna.",
+    buy: "Acquista",
+    buyNote: "Pagamento sicuro con carta, Apple Pay o Google Pay. Consegna in 5 giorni lavorativi.",
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute. Nessun filtro rende sicuro il fumo.",
     next: "Scorri",
   },
@@ -59,7 +59,7 @@ const T = {
     wa: "Order on WhatsApp",
     waSoon: "WhatsApp coming soon",
     buy: "Buy now",
-    buyWa: "After paying, send us your delivery address on WhatsApp.",
+    buyNote: "Secure payment by card, Apple Pay or Google Pay. Delivery within 5 working days.",
     adults: "Adults only (18+). Smoking seriously harms your health. No filter makes smoking safe.",
     next: "Scroll",
   },
@@ -72,9 +72,9 @@ export async function Sito({ lang, currency }: { lang: Lang; currency: Currency 
   // Il messaggio già pronto su WhatsApp segue la lingua del sito.
   const waHref = `/vai/whatsapp?da=sito${lang === "en" ? "&lang=en" : ""}`;
   const instagram = linkTarget("instagram", settings);
-  const pay = paymentMethods(settings, currency);
+  const buy = stripeLink(settings, currency, lang);
   const pezzi = Number(settings.pezzi) || 100;
-  const price = formatPrice(bagPrice(settings, pay.currency), pay.currency, lang, false);
+  const price = buy ? formatPrice(bagPrice(settings, buy.currency), buy.currency, lang, false) : "";
 
   return (
     <div className={`sx ${titoli.variable}`}>
@@ -124,25 +124,18 @@ export async function Sito({ lang, currency }: { lang: Lang; currency: Currency 
         </h2>
         <Bustina4D alt={t.packAlt} />
         <div className="sx-ctas">
+          {buy && (
+            <a href={buy.href} className="sx-btn sx-buy" rel="noopener">
+              {t.buy} <span>· {pezzi} pz · {price}</span>
+            </a>
+          )}
           {hasWhatsapp ? (
             <a href={waHref} className="sx-btn sx-wa">{t.wa}</a>
           ) : (
             <span className="sx-btn sx-soon">{t.waSoon}</span>
           )}
         </div>
-        {pay.methods.length > 0 && (
-          <div className="sx-buy">
-            <p className="sx-buy-title">
-              {t.buy} <span>· {pezzi} pz · {price}</span>
-            </p>
-            <div className="sx-buy-row">
-              {pay.methods.map((m) => (
-                <a key={m.id} href={m.href} className="sx-btn sx-pay" rel="noopener" target="_blank">{m.label}</a>
-              ))}
-            </div>
-            {hasWhatsapp && <p className="sx-buy-note">{t.buyWa}</p>}
-          </div>
-        )}
+        {buy && <p className="sx-buy-note">{t.buyNote}</p>}
 
         <footer className="sx-foot">
           <p className="sx-adults">{t.adults}</p>
