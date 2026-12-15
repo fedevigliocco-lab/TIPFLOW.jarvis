@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { isRunnable } from "@/agents";
 import { runNow } from "@/app/(pannello)/actions";
 import { RunButton } from "@/components/RunButton";
@@ -85,6 +86,10 @@ export default async function Impostazioni({
           {!linkTarget("whatsapp", settings) && <span className="working">Manca il numero WhatsApp: sul sito e sulla pagina del QR non c&apos;è ancora il contatto.</span>}
         </div>
       </form>
+
+      <h2 id="font">Font del sito</h2>
+      <p className="meta">Prova i font di titoli, menu e testo con l&apos;anteprima del sito accanto, poi salva: va online subito.</p>
+      <p><Link href="/impostazioni/font" className="btn">Cambia i font</Link></p>
 
       <h2 id="squadra">La squadra</h2>
       <p className="meta">Ogni agente al suo posto. Quelli del lancio partono subito, quelli della gestione si accendono con i primi ordini.</p>

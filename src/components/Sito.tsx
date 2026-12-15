@@ -1,6 +1,6 @@
-import { Anton, Bebas_Neue } from "next/font/google";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
+import { FONT_KEYS, FONT_VARIABLES, fontStyle, type FontRole } from "@/lib/fonts";
 import { emailHref, getSettings, linkTarget, stripeLink } from "@/lib/qr";
 import { bagPrice, formatPrice, type Zone } from "@/lib/valuta";
 import { AgeGate } from "./AgeGate";
@@ -20,10 +20,7 @@ const PATH: Record<Pagina, Record<Lang, string>> = {
 };
 
 
-// Il font dei titoli (scelta di fede: "Street premium"), esposto come variabile CSS --font-titoli.
-const titoli = Anton({ subsets: ["latin"], weight: "400", variable: "--font-titoli" });
-// Menu, etichette e pulsanti: Bebas Neue, stessa famiglia "street premium" di Anton ma più sottile e sobria.
-const etichette = Bebas_Neue({ subsets: ["latin"], weight: "400", variable: "--font-etichette" });
+// I font (titoli, etichette, testo) si scelgono in Jarvis > Impostazioni > Font del sito: vedi lib/fonts.ts.
 
 // Il sito vetrina di Tipflow. Menu in alto: Home (le tre slide) e Parla con noi (chat 24/7, WhatsApp, email).
 // Home, dal disegno di fede:
@@ -122,9 +119,22 @@ const T = {
   },
 } as const;
 
-export async function Sito({ lang, zone, pagina = "home" }: { lang: Lang; zone: Zone; pagina?: Pagina }) {
+export async function Sito({
+  lang,
+  zone,
+  pagina = "home",
+  fonti,
+}: {
+  lang: Lang;
+  zone: Zone;
+  pagina?: Pagina;
+  // Anteprima dal vivo da Jarvis: font da provare senza salvarli.
+  fonti?: Partial<Record<FontRole, string>>;
+}) {
   const t = T[lang];
   const settings = await getSettings(await getDb());
+  const font = (role: FontRole) => fonti?.[role] ?? settings[FONT_KEYS[role]];
+  const fontVars = fontStyle({ titoli: font("titoli"), etichette: font("etichette"), testo: font("testo") });
   const instagram = linkTarget("instagram", settings);
   const whatsapp = linkTarget("whatsapp", settings, lang);
   const email = emailHref(settings.email);
@@ -136,7 +146,7 @@ export async function Sito({ lang, zone, pagina = "home" }: { lang: Lang; zone: 
   const consegna = buy ? formatPrice(buy.shipping, buy.currency, lang) : "";
 
   return (
-    <div className={`sx ${titoli.variable} ${etichette.variable}`}>
+    <div className={`sx ${FONT_VARIABLES}`} style={fontVars as React.CSSProperties}>
       <header className="sx-top">
         <span aria-hidden="true" />
         <nav className="sx-menu" aria-label="Menu">
@@ -232,10 +242,15 @@ export async function Sito({ lang, zone, pagina = "home" }: { lang: Lang; zone: 
         </h2>
         <p className="sx-try-sub">{t.trySub}</p>
         <Bustina3D alt={t.packAlt} />
-        <p className="sx-spin" aria-hidden="true">{t.spin}</p>
+        <p className="sx-spin" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          {t.spin}
+        </p>
         <div className="sx-offer">
-          <p className="sx-offer-name">{t.product}</p>
-          <p className="sx-offer-price">{price}</p>
+          <p className="sx-offer-name">
+            {t.product.split(" · ").map((parte, i) => <span key={parte}>{i > 0 && <i aria-hidden="true" />}{parte}</span>)}
+            <span className="sx-offer-price"><i aria-hidden="true" />{price}</span>
+          </p>
           {buy && <p className="sx-offer-ship">{t.delivery(consegna)}</p>}
         </div>
         {buy ? (

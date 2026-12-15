@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// La bustina 15x25 in 3D vero (WebGL), come l'anteprima di Pixartprinting: gira piano su se stessa
+// La bustina in 3D vero (WebGL), modellata sul pacchetto vero: ondeggia piano a destra e sinistra
 // e si può girare col dito o col mouse. Fronte = file di stampa Pixart (con i filtri nella finestrella),
 // retro = file di stampa del retro. Il film è opaco, la finestrella lucida.
 // three.js si carica solo quando la bustina sta per entrare nello schermo; senza WebGL resta l'immagine.
@@ -45,19 +45,36 @@ export function Bustina3D({ alt }: { alt: string }) {
 const W = 1.6;
 const H = 2.5;
 const NU = 56;
-const NV = 110;
+const NV = 160;
 
 const smooth = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 
-// Quanto si gonfia la busta in quel punto (metà spessore): massimo in basso dove si apre il soffietto,
-// zero ai lati saldati e in alto sulla saldatura sopra la zip.
+// Quanto si gonfia la busta in quel punto (metà spessore), come il pacchetto vero (video di fede, 15 dic 2026):
+// busta piatta con saldature piatte sui lati, sopra e sotto, leggermente imbottita al centro dai filtri,
+// e la zip che fa un piccolo rilievo a circa il 18% dall'alto.
+const SIDE = 0.052;
+const TOP = 0.035;
+const BOTTOM = 0.03;
+const ZIP = 1 - 0.181;
+// Finestrella (coordinate u,v della texture del fronte).
+const WIN = { u0: 0.176, u1: 0.82, v0: 0.2, v1: 0.405 };
+
 function depth(u: number, v: number): number {
-  const side = Math.pow(Math.sin(Math.PI * u), 0.55);
-  // Di profilo è un cuneo un po' bombato: largo sul soffietto, piatto in alto.
-  const t = Math.min(1, Math.max(0, v / 0.92));
-  const body = 0.4 * Math.pow(1 - t, 0.8) * (1 - 0.25 * Math.pow(1 - t, 6));
-  const seal = 1 - smooth((v - 0.9) / 0.04);
-  return side * body * seal;
+  const iu = (u - SIDE) / (1 - 2 * SIDE);
+  const iv = (v - BOTTOM) / (1 - BOTTOM - TOP);
+  let z = 0.0015;
+  if (iu > 0 && iu < 1 && iv > 0 && iv < 1) {
+    // Imbottitura: piena sotto la zip, quasi piatta sopra.
+    const below = 1 - smooth((v - (ZIP - 0.06)) / 0.08) * 0.82;
+    z += 0.095 * Math.pow(Math.sin(Math.PI * iu), 0.7) * Math.pow(Math.sin(Math.PI * iv), 0.55) * below;
+    // Il binario della zip.
+    z += 0.012 * Math.exp(-Math.pow((v - ZIP) / 0.006, 2)) * Math.pow(Math.sin(Math.PI * iu), 0.15);
+    // Leggere ondulazioni del film.
+    z += 0.0035 * Math.sin(u * 19 + v * 7) * Math.sin(v * 23) * Math.sin(Math.PI * iu);
+  }
+  // Base con volume: il soffietto sul fondo apre la busta, che così sta in piedi.
+  if (iu > 0 && iu < 1) z += 0.17 * Math.pow(1 - smooth(v / 0.42), 1.6) * Math.pow(Math.sin(Math.PI * iu), 0.45);
+  return z;
 }
 
 async function start(el: HTMLElement, alive: () => boolean, onReady: () => void): Promise<() => void> {
@@ -76,11 +93,11 @@ async function start(el: HTMLElement, alive: () => boolean, onReady: () => void)
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = env;
-  scene.environmentIntensity = 0.32;
+  scene.environmentIntensity = 0.42;
 
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
-  camera.position.set(0, 1.1, 7.1);
-  camera.lookAt(0, -0.05, 0);
+  camera.position.set(0, 0.35, 7.1);
+  camera.lookAt(0, 0, 0);
 
   const key = new THREE.DirectionalLight(0xffffff, 1.25);
   key.position.set(-3, 4, 5);
@@ -98,10 +115,12 @@ async function start(el: HTMLElement, alive: () => boolean, onReady: () => void)
         ok(t);
       }, undefined, ko),
     );
-  const [front, back, win] = await Promise.all([
+  const [front, back, win, alpha, filtri] = await Promise.all([
     load("/sito/bustina-fronte.webp"),
     load("/sito/bustina-retro.webp"),
     load("/sito/bustina-finestra.webp", false),
+    load("/sito/bustina-alpha.webp", false),
+    load("/sito/bustina-filtri.webp"),
   ]);
   if (!alive()) { renderer.dispose(); return () => {}; }
 
@@ -134,6 +153,7 @@ async function start(el: HTMLElement, alive: () => boolean, onReady: () => void)
     return g;
   }
 
+  // Film nero opaco satinato (riflessi morbidi come nel video), finestrella trasparente lucida.
   // Il fondo (soffietto aperto): chiude lo spazio tra fronte e retro.
   function bottom() {
     const pos: number[] = [];
@@ -158,11 +178,40 @@ async function start(el: HTMLElement, alive: () => boolean, onReady: () => void)
     return g;
   }
 
-  const film = { roughness: 0.58, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, clearcoatMap: win, sheen: 0.18, sheenRoughness: 0.7, sheenColor: new THREE.Color(0x8a8a90) };
+  // I filtri veri dietro la finestrella (fotogramma del video del pacchetto), un po' più indietro del film:
+  // girando la busta si muovono rispetto al bordo della finestrella, come nella realtà.
+  function inside() {
+    const ww = (WIN.u1 - WIN.u0) * W * 1.04;
+    const img = filtri.image as { width: number; height: number };
+    const hh = ww / (img.width / img.height);
+    const cu = (WIN.u0 + WIN.u1) / 2;
+    const cv = (WIN.v0 + WIN.v1) / 2;
+    const g = new THREE.PlaneGeometry(ww, hh, 24, 12);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const u = cu + p.getX(i) / W;
+      const v = cv + p.getY(i) / H;
+      p.setXYZ(i, p.getX(i) + (cu - 0.5) * W, p.getY(i) + cv * H - H / 2, depth(u, v) * 0.45);
+    }
+    g.computeVertexNormals();
+    return g;
+  }
+
+  const film = { roughness: 0.4, metalness: 0, sheen: 0.32, sheenRoughness: 0.55, sheenColor: new THREE.Color(0x9a9aa2) };
   const pouch = new THREE.Group();
-  pouch.add(new THREE.Mesh(panel(1), new THREE.MeshPhysicalMaterial({ ...film, map: front })));
-  pouch.add(new THREE.Mesh(panel(-1), new THREE.MeshPhysicalMaterial({ ...film, map: back, clearcoat: 0 })));
-  pouch.add(new THREE.Mesh(bottom(), new THREE.MeshPhysicalMaterial({ color: 0x161618, roughness: 0.7 })));
+  const frontGeo = panel(1);
+  // Fronte: film nero opaco, trasparente solo nella finestrella (velatura leggera).
+  pouch.add(new THREE.Mesh(frontGeo, new THREE.MeshPhysicalMaterial({ ...film, map: front, alphaMap: alpha, transparent: true })));
+  // Il film lucido della finestrella: solo riflessi, sommati sopra (blending additivo).
+  const gloss = new THREE.Mesh(frontGeo, new THREE.MeshPhysicalMaterial({
+    color: 0x000000, roughness: 0.14, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.85,
+    alphaMap: win, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
+  gloss.renderOrder = 2;
+  pouch.add(gloss);
+  pouch.add(new THREE.Mesh(inside(), new THREE.MeshStandardMaterial({ map: filtri, roughness: 0.85 })));
+  pouch.add(new THREE.Mesh(panel(-1), new THREE.MeshPhysicalMaterial({ ...film, map: back })));
+  pouch.add(new THREE.Mesh(bottom(), new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.5 })));
   
   scene.add(pouch);
 
@@ -178,26 +227,21 @@ async function start(el: HTMLElement, alive: () => boolean, onReady: () => void)
   const ro = new ResizeObserver(fit);
   ro.observe(el);
 
-  // Gira piano da sola; col dito o col mouse la giri tu, poi riparte con calma.
+  // Ondeggia piano a destra e sinistra (come girarla in mano, mai di taglio); col dito o col mouse
+  // la giri tu anche sul retro, poi torna con calma all'ondeggio.
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let angle = -0.5;
-  let speed = still ? 0 : 0.45;
-  let drag: { x: number; last: number; t: number } | null = null;
-  let vel = 0;
-  let idleAt = 0;
+  const sway = (t: number) => (still ? -0.25 : Math.sin(t / 2600) * 0.5 - 0.12);
+  let angle = sway(performance.now());
+  let drag: { last: number } | null = null;
+  let idleAt = -1e9;
   const down = (e: PointerEvent) => {
-    drag = { x: e.clientX, last: e.clientX, t: performance.now() };
-    vel = 0;
+    drag = { last: e.clientX };
     el.setPointerCapture(e.pointerId);
   };
   const move = (e: PointerEvent) => {
     if (!drag) return;
-    const now = performance.now();
-    const dx = e.clientX - drag.last;
-    angle += dx * 0.012;
-    vel = (dx * 0.012) / Math.max(1, now - drag.t) * 1000;
+    angle += (e.clientX - drag.last) * 0.012;
     drag.last = e.clientX;
-    drag.t = now;
   };
   const up = () => { drag = null; idleAt = performance.now(); };
   el.addEventListener("pointerdown", down);
@@ -218,10 +262,13 @@ async function start(el: HTMLElement, alive: () => boolean, onReady: () => void)
     last = now;
     if (!visible) return;
     if (!drag) {
-      vel *= Math.pow(0.04, dt);
-      const back = still ? 0 : smooth((now - idleAt - 900) / 1500) * 0.45;
-      speed = Math.abs(vel) > 0.05 ? vel : back;
-      angle += speed * dt;
+      // Torna all'ondeggio per la via più corta.
+      const target = sway(now);
+      let diff = (target - angle) % (Math.PI * 2);
+      if (diff > Math.PI) diff -= Math.PI * 2;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      const pull = now - idleAt < 1200 ? 0.6 : 2.2;
+      angle += diff * Math.min(1, pull * dt);
     }
     pouch.rotation.y = angle;
     pouch.position.y = still ? 0 : Math.sin(now / 1600) * 0.03;
@@ -243,7 +290,7 @@ async function start(el: HTMLElement, alive: () => boolean, onReady: () => void)
       m.geometry?.dispose();
       (m.material as import("three").Material | undefined)?.dispose?.();
     });
-    [front, back, win, env].forEach((t) => t.dispose());
+    [front, back, win, alpha, filtri, env].forEach((t) => t.dispose());
     pmrem.dispose();
     renderer.dispose();
     renderer.domElement.remove();
