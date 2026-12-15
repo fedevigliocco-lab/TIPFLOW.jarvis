@@ -17,6 +17,8 @@ export async function savePage(formData: FormData) {
   revalidatePath("/tipflow");
   revalidatePath("/");
   revalidatePath("/en");
+  revalidatePath("/parla-con-noi");
+  revalidatePath("/en/contact");
   redirect("/impostazioni?salvato=1");
 }
 

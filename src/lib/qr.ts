@@ -3,7 +3,7 @@ import type { Db } from "./db";
 // Il test di mercato: QR sui pacchi → pagina pubblica → WhatsApp, Instagram o sito.
 // Le stesse impostazioni (numero, prezzo) servono anche al sito vetrina.
 
-export const SETTING_KEYS = ["titolo", "testo", "whatsapp", "messaggio_whatsapp", "messaggio_whatsapp_en", "instagram", "sito", "prezzo", "prezzo_chf", "pezzi", "stripe", "stripe_eu", "stripe_chf"] as const;
+export const SETTING_KEYS = ["titolo", "testo", "whatsapp", "messaggio_whatsapp", "messaggio_whatsapp_en", "instagram", "sito", "prezzo", "prezzo_chf", "pezzi", "stripe", "stripe_eu", "stripe_chf", "email"] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 export type Settings = Record<SettingKey, string>;
 
@@ -188,6 +188,12 @@ export function linkTarget(kind: LinkKind, settings: Settings, lang: WaLang = "i
   const site = settings.sito.trim();
   if (!site) return null;
   return /^https?:\/\//i.test(site) ? site : `https://${site}`;
+}
+
+// L'indirizzo email di "Parla con noi": un mailto se sembra un'email, altrimenti null (il pulsante resta "In arrivo").
+export function emailHref(value: string): string | null {
+  const v = value.trim().replace(/^mailto:/i, "");
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? `mailto:${v}` : null;
 }
 
 // Il Payment Link di Stripe per il pulsante "Acquista" del sito (Stripe raccoglie indirizzo, telefono e consegna).

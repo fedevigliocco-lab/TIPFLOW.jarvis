@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createDb, setupDb, type Db } from "@/lib/db";
 import {
+  emailHref,
   createQrCode,
   dailyStats,
   getSettings,
@@ -121,5 +122,14 @@ describe("stripeLink", () => {
     expect(stripeLink(s, "CH")).toEqual({ href: "https://buy.stripe.com/ch?locale=it", currency: "CHF", shipping: 3.99 });
     expect(stripeLink({ ...s, stripe_eu: "" }, "EU")).toBeNull();
     expect(stripeLink({ ...s, stripe_chf: "" }, "CH")).toBeNull();
+  });
+});
+
+describe("emailHref", () => {
+  it("fa un mailto solo da un indirizzo valido", () => {
+    expect(emailHref(" ciao@tipflowfilters.com ")).toBe("mailto:ciao@tipflowfilters.com");
+    expect(emailHref("mailto:ciao@tipflowfilters.com")).toBe("mailto:ciao@tipflowfilters.com");
+    expect(emailHref("")).toBeNull();
+    expect(emailHref("ciao tipflow")).toBeNull();
   });
 });

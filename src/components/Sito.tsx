@@ -1,7 +1,7 @@
 import { Anton } from "next/font/google";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
-import { getSettings, linkTarget, stripeLink } from "@/lib/qr";
+import { emailHref, getSettings, linkTarget, stripeLink } from "@/lib/qr";
 import { bagPrice, formatPrice, type Zone } from "@/lib/valuta";
 import { AgeGate } from "./AgeGate";
 import { Bustina4D } from "./Bustina4D";
@@ -9,19 +9,29 @@ import { LogoShine } from "./LogoShine";
 import { SitoChat } from "./SitoChat";
 
 export type Lang = "it" | "en";
+// Le voci del menu in alto (scelta di fede, 15 dic 2026): Home = le tre slide, Parla con noi = chat, WhatsApp, email.
+export type Pagina = "home" | "parla";
+
+// Gli indirizzi di ogni pagina nelle due lingue: il pulsante IT/EN resta sulla stessa pagina.
+const PATH: Record<Pagina, Record<Lang, string>> = {
+  home: { it: "/", en: "/en" },
+  parla: { it: "/parla-con-noi", en: "/en/contact" },
+};
 
 
 // Il font dei titoli (scelta di fede: "Street premium"), esposto come variabile CSS --font-titoli.
 const titoli = Anton({ subsets: ["latin"], weight: "400", variable: "--font-titoli" });
 
-// Il sito vetrina di Tipflow in tre slide, dal disegno di fede:
+// Il sito vetrina di Tipflow. Menu in alto: Home (le tre slide) e Parla con noi (chat 24/7, WhatsApp, email).
+// Home, dal disegno di fede:
 // 1. il logo con un riflesso (un solo passaggio), la descrizione e in fondo "Better tip. Better flow.";
-// 2. come si usa (chiudi all'inizio del bocchino, monouso) e "Interessato?" che porta alla 3;
+// 2. come si usa (chiudi all'inizio del bocchino, monouso), perché il carbone attivo e "Interessato?" che porta alla 3;
 // 3. La frase finale (tryTitle) con "Scrivici" (apre la chat del sito) e sopra "Acquista" se in Jarvis c'è il link Stripe (in franchi per la Svizzera).
 // La chat del sito (SitoChat) ha preso il posto di WhatsApp: Meta non permette l'API WhatsApp per accessori da fumo.
 const T = {
   it: {
-    other: { href: "/en", label: "EN" },
+    otherLabel: "EN",
+    menu: { home: "Home", parla: "Parla con noi" },
     tagline: "Better tip. Better flow.",
     brandTitle: "Filtro a carbone attivo con bocchino integrato.",
     brandText: [
@@ -32,6 +42,15 @@ const T = {
     howTitle: "Come si usa",
     rollLabel: "Chiudi qui",
     how: ["Chiudi la cartina all'inizio del bocchino ergonomico", "Monouso"],
+    // Testo approvato da fede (15 dic 2026): niente promesse sulla salute.
+    whyTitle: "Perché il carbone attivo",
+    why: [
+      "Immagina un labirinto minuscolo, fatto di milioni di corridoi invisibili a occhio nudo. Il carbone attivo è proprio questo.",
+      "Si ottiene scaldando il carbone ad altissima temperatura con il vapore, che lo riempie di milioni di micro-cavità. Se potessi aprire e stendere tutte le pareti di queste cavità, un solo grammo coprirebbe circa 1.000 m², quanto quattro campi da tennis.",
+      "Quando aspiri, il fumo attraversa il filtro. Le sostanze che lo rendono aspro, pesante e dall'odore forte restano attaccate alle pareti, come la polvere su un panno. Non c'è nessuna reazione chimica, è una semplice attrazione fisica, che si chiama adsorbimento.",
+      "A te arriva il resto: un fumo più leggero, più morbido e più pulito.",
+    ],
+    whyEnd: "È lo stesso principio delle caraffe filtranti per l'acqua e delle cappe da cucina.",
     doubt: "Interessato?",
     // Frase della slide 3: una o più righe grandi in Anton.
     tryTitle: ["Provalo.", "Capirai."],
@@ -42,9 +61,18 @@ const T = {
     buyNote: (consegna: string) => `Pagamento sicuro con carta, Apple Pay o Google Pay. Consegna ${consegna}, in 3-10 giorni lavorativi.`,
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute. Nessun filtro rende sicuro il fumo.",
     next: "Scorri",
+    talkTitle: "Parla con noi",
+    talkLead: "Scegli come preferisci: ti risponde una persona del team o il nostro assistente, a qualsiasi ora.",
+    talk: {
+      chat: { title: "Chat 24/7", note: "Rispondiamo subito, qui sul sito." },
+      whatsapp: { title: "WhatsApp", note: "Scrivici dall'app." },
+      email: { title: "Email", note: "Per ordini grandi, negozi e collaborazioni." },
+    },
+    soon: "In arrivo",
   },
   en: {
-    other: { href: "/", label: "IT" },
+    otherLabel: "IT",
+    menu: { home: "Home", parla: "Talk to us" },
     tagline: "Better tip. Better flow.",
     brandTitle: "Activated carbon filter with a built-in tip.",
     brandText: [
@@ -55,6 +83,14 @@ const T = {
     howTitle: "How to use",
     rollLabel: "Close here",
     how: ["Close the paper where the ergonomic tip begins", "Single use"],
+    whyTitle: "Why activated carbon",
+    why: [
+      "Picture a tiny maze, made of millions of corridors invisible to the naked eye. That is exactly what activated carbon is.",
+      "It is made by heating carbon to a very high temperature with steam, which fills it with millions of micro-cavities. If you could open up and lay flat all the walls of these cavities, a single gram would cover about 1,000 m², as much as four tennis courts.",
+      "When you draw, the smoke passes through the filter. The substances that make it harsh, heavy and strong-smelling stick to the walls, like dust on a cloth. There is no chemical reaction, just a simple physical attraction called adsorption.",
+      "What reaches you is the rest: lighter, smoother, cleaner smoke.",
+    ],
+    whyEnd: "It's the same principle behind water filter jugs and kitchen hoods.",
     doubt: "Interested?",
     tryTitle: ["Try it.", "You'll see."],
     packAlt: "The Tipflow pouch of 100 filters",
@@ -64,13 +100,23 @@ const T = {
     buyNote: (consegna: string) => `Secure payment by card, Apple Pay or Google Pay. Delivery ${consegna}, in 3-10 working days.`,
     adults: "Adults only (18+). Smoking seriously harms your health. No filter makes smoking safe.",
     next: "Scroll",
+    talkTitle: "Talk to us",
+    talkLead: "Pick the way you prefer: a member of the team or our assistant replies, at any hour.",
+    talk: {
+      chat: { title: "Chat 24/7", note: "We reply right away, here on the site." },
+      whatsapp: { title: "WhatsApp", note: "Message us from the app." },
+      email: { title: "Email", note: "For large orders, shops and partnerships." },
+    },
+    soon: "Coming soon",
   },
 } as const;
 
-export async function Sito({ lang, zone }: { lang: Lang; zone: Zone }) {
+export async function Sito({ lang, zone, pagina = "home" }: { lang: Lang; zone: Zone; pagina?: Pagina }) {
   const t = T[lang];
   const settings = await getSettings(await getDb());
   const instagram = linkTarget("instagram", settings);
+  const whatsapp = linkTarget("whatsapp", settings, lang);
+  const email = emailHref(settings.email);
   const buy = stripeLink(settings, zone, lang);
   const pezzi = Number(settings.pezzi) || 100;
   const price = buy ? formatPrice(bagPrice(settings, buy.currency), buy.currency, lang, false) : "";
@@ -80,8 +126,52 @@ export async function Sito({ lang, zone }: { lang: Lang; zone: Zone }) {
   return (
     <div className={`sx ${titoli.variable}`}>
       <header className="sx-top">
-        <Link href={t.other.href} className="sx-lang">{t.other.label}</Link>
+        <nav className="sx-menu" aria-label="Menu">
+          {(Object.keys(PATH) as Pagina[]).map((p) => (
+            <Link key={p} href={PATH[p][lang]} aria-current={p === pagina ? "page" : undefined}>{t.menu[p]}</Link>
+          ))}
+        </nav>
+        <Link href={PATH[pagina][lang === "it" ? "en" : "it"]} className="sx-lang">{t.otherLabel}</Link>
       </header>
+
+      {pagina === "parla" ? (
+        <section className="sx-slide sx-talk">
+          <h1>{t.talkTitle}</h1>
+          <p className="sx-talk-lead">{t.talkLead}</p>
+          <div className="sx-talk-list">
+            <button type="button" data-chat className="sx-talk-btn">
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
+              <span><b>{t.talk.chat.title}</b><small><i className="sx-online" aria-hidden="true" />{t.talk.chat.note}</small></span>
+            </button>
+            {whatsapp ? (
+              <a href={`/vai/whatsapp?da=sito&lang=${lang}`} className="sx-talk-btn" rel="noopener">
+                <WaIcon />
+                <span><b>{t.talk.whatsapp.title}</b><small>{t.talk.whatsapp.note}</small></span>
+              </a>
+            ) : (
+              <span className="sx-talk-btn sx-talk-soon" aria-disabled="true">
+                <WaIcon />
+                <span><b>{t.talk.whatsapp.title}</b><small>{t.soon}</small></span>
+              </span>
+            )}
+            {email ? (
+              <a href={email} className="sx-talk-btn">
+                <MailIcon />
+                <span><b>{t.talk.email.title}</b><small>{email.slice(7)}</small></span>
+              </a>
+            ) : (
+              <span className="sx-talk-btn sx-talk-soon" aria-disabled="true">
+                <MailIcon />
+                <span><b>{t.talk.email.title}</b><small>{t.soon}</small></span>
+              </span>
+            )}
+          </div>
+          <footer className="sx-foot">
+            <p className="sx-adults">{t.adults}</p>
+            <p>© {new Date().getFullYear()} Tipflow</p>
+          </footer>
+        </section>
+      ) : (<>
 
       {/* 1 · Apertura */}
       <section className="sx-slide sx-open">
@@ -115,6 +205,11 @@ export async function Sito({ lang, zone }: { lang: Lang; zone: Zone }) {
             <span>{t.how[1]}</span>
           </li>
         </ul>
+        <div className="sx-why">
+          <h3>{t.whyTitle}</h3>
+          {t.why.map((p) => <p key={p}>{p}</p>)}
+          <p className="sx-why-end">{t.whyEnd}</p>
+        </div>
         <a href="#prova" className="sx-doubt">{t.doubt} <span aria-hidden="true">↓</span></a>
       </section>
 
@@ -147,9 +242,28 @@ export async function Sito({ lang, zone }: { lang: Lang; zone: Zone }) {
           </p>
         </footer>
       </section>
+      </>)}
 
       <AgeGate lang={lang} />
       <SitoChat lang={lang} />
     </div>
+  );
+}
+
+function WaIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path d="M4.5 19.5l1.1-3.6A8 8 0 1 1 8.4 18.6z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M9.2 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.6 1.4c.1.2 0 .5-.1.6l-.4.5c.5 1 1.3 1.8 2.3 2.3l.5-.4c.2-.2.4-.2.6-.1l1.4.6c.3.1.4.3.4.5v.5c0 .2 0 .5-.4.7-.5.3-1.3.5-2.3.1a7.6 7.6 0 0 1-4.2-4.2c-.4-1-.2-1.8.1-2.3z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function MailIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M4 7.5l8 6 8-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
   );
 }

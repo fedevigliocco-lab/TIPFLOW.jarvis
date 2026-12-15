@@ -45,6 +45,10 @@ export default async function Impostazioni({
           <textarea name="messaggio_whatsapp_en" defaultValue={settings.messaggio_whatsapp_en} placeholder={DEFAULT_WA_MESSAGE.en} />
         </label>
         <label>
+          Email per &quot;Parla con noi&quot; (finché è vuota il pulsante Email sul sito dice &quot;In arrivo&quot;)
+          <input className="field" name="email" defaultValue={settings.email} placeholder="ciao@tipflowfilters.com" inputMode="email" />
+        </label>
+        <label>
           Instagram
           <input className="field" name="instagram" defaultValue={settings.instagram} placeholder="@tipflow" />
         </label>
