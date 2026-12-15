@@ -10,6 +10,9 @@ import { SitoChat } from "./SitoChat";
 
 export type Lang = "it" | "en";
 
+// Costo di consegna fisso, uguale in euro e in franchi.
+const SHIPPING = 2.99;
+
 // Il font dei titoli (scelta di fede: "Street premium"), esposto come variabile CSS --font-titoli.
 const titoli = Anton({ subsets: ["latin"], weight: "400", variable: "--font-titoli" });
 
@@ -38,7 +41,7 @@ const T = {
     chat: "Scrivici",
     chatNote: "Rispondiamo subito, 24 ore su 24.",
     buy: "Acquista",
-    buyNote: "Pagamento sicuro con carta, Apple Pay o Google Pay. Consegna in 5 giorni lavorativi.",
+    buyNote: (consegna: string) => `Pagamento sicuro con carta, Apple Pay o Google Pay. Consegna ${consegna}, in 3-10 giorni lavorativi.`,
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute. Nessun filtro rende sicuro il fumo.",
     next: "Scorri",
   },
@@ -60,7 +63,7 @@ const T = {
     chat: "Message us",
     chatNote: "We reply right away, 24/7.",
     buy: "Buy now",
-    buyNote: "Secure payment by card, Apple Pay or Google Pay. Delivery within 5 working days.",
+    buyNote: (consegna: string) => `Secure payment by card, Apple Pay or Google Pay. Delivery ${consegna}, in 3-10 working days.`,
     adults: "Adults only (18+). Smoking seriously harms your health. No filter makes smoking safe.",
     next: "Scroll",
   },
@@ -73,6 +76,8 @@ export async function Sito({ lang, currency }: { lang: Lang; currency: Currency 
   const buy = stripeLink(settings, currency, lang);
   const pezzi = Number(settings.pezzi) || 100;
   const price = buy ? formatPrice(bagPrice(settings, buy.currency), buy.currency, lang, false) : "";
+  // Consegna fissa (decisione di fede, 15 dic 2026): 2,99 nella valuta del link, da impostare uguale nel Payment Link di Stripe.
+  const consegna = buy ? formatPrice(SHIPPING, buy.currency, lang) : "";
 
   return (
     <div className={`sx ${titoli.variable}`}>
@@ -134,7 +139,7 @@ export async function Sito({ lang, currency }: { lang: Lang; currency: Currency 
             {t.chat}
           </button>
         </div>
-        <p className="sx-buy-note">{buy ? `${t.buyNote} ` : ""}{t.chatNote}</p>
+        <p className="sx-buy-note">{buy ? `${t.buyNote(consegna)} ` : ""}{t.chatNote}</p>
 
         <footer className="sx-foot">
           <p className="sx-adults">{t.adults}</p>
