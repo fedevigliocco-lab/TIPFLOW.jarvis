@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { RunButton } from "@/components/RunButton";
+import { emailConfigured } from "@/lib/avvisi";
 import {
   getAssistenzaSettings,
   getConversation,
   getMessages,
   listConversations,
   listOrders,
+  isWebChat,
   PROVA_PHONE,
   type ChatMessage,
+  type Conversation,
 } from "@/lib/clienti";
 import { getDb } from "@/lib/db";
 import { euro, when } from "@/lib/format";
@@ -18,6 +21,12 @@ import { replyAsFede, restartProva, saveAgentFacts, setHandover, tryAgent } from
 export const maxDuration = 120;
 
 const AUTHOR: Record<ChatMessage["author"], string> = { cliente: "Cliente", agente: "Agente", fede: "Tu" };
+
+// Il nome del cliente in Jarvis: sul sito non c'è un numero, si vede "Chat del sito" con un codice breve.
+function who(c: Pick<Conversation, "phone" | "name">): string {
+  if (c.name) return c.name;
+  return isWebChat(c.phone) ? `Chat del sito #${c.phone.slice(-6)}` : `+${c.phone}`;
+}
 
 function Chat({ messages }: { messages: ChatMessage[] }) {
   if (messages.length === 0) return <div className="empty">Ancora nessun messaggio.</div>;
@@ -49,33 +58,46 @@ export default async function Clienti({
   const selected = tel && tel !== PROVA_PHONE ? await getConversation(db, tel) : null;
   const selectedMessages = selected ? await getMessages(db, selected.phone, 200) : [];
   const connected = whatsappConfigured();
+  const email = emailConfigured();
+  const web = selected ? isWebChat(selected.phone) : false;
 
   return (
     <>
       <h1>Clienti</h1>
       <p className="lead">
-        L&apos;agente Assistenza risponde da solo a ogni messaggio su WhatsApp, prende gli ordini e ti chiama solo quando
-        serve. Qui vedi tutto e puoi intervenire.
+        L&apos;agente Assistenza risponde da solo, 24 ore su 24, a chi scrive nella chat del sito
+        {connected ? " e su WhatsApp" : ""}: risponde alle domande, manda il link di pagamento, prende gli ordini e ti chiama
+        solo quando serve. Qui vedi tutto e puoi intervenire.
       </p>
 
-      {!connected && (
+      {!email && (
         <div className="notice">
-          WhatsApp non è ancora collegato: l&apos;agente lo puoi già provare qui sotto. Quando hai il numero, segui i
-          passi nel README per collegarlo.
+          Gli avvisi (cliente che ha bisogno di te, nuovo ordine) arrivano in Oggi &gt; I tuoi da fare. Per riceverli anche
+          via email: crea un account gratis su resend.com e su Vercel aggiungi RESEND_API_KEY e AVVISI_EMAIL (passi nel
+          README).
         </div>
       )}
       {errore && <div className="notice bad">{errore}</div>}
 
       {selected && (
         <section className="card" id="chat">
-          <h3>{selected.name ?? "Cliente"} · +{selected.phone}</h3>
+          <h3>{web ? who(selected) : `${selected.name ?? "Cliente"} · +${selected.phone}`}</h3>
           <div className="meta">
+            {web && `Chat del sito${selected.lingua === "en" ? " (inglese)" : ""}${selected.paese ? ` · da ${selected.paese}` : ""} · `}
             {selected.in_mano_a_fede ? "La conversazione è in mano tua: l'agente non risponde." : "Risponde l'agente."}
           </div>
           <Chat messages={selectedMessages} />
           <form action={replyAsFede}>
             <input type="hidden" name="phone" value={selected.phone} />
-            <textarea name="text" placeholder="Scrivi tu al cliente (parte su WhatsApp, e da lì rispondi tu)" required />
+            <textarea
+              name="text"
+              placeholder={
+                web
+                  ? "Scrivi tu al cliente: compare nella sua chat sul sito (la vede se ha la pagina aperta o quando ci torna)"
+                  : "Scrivi tu al cliente (parte su WhatsApp, e da lì rispondi tu)"
+              }
+              required
+            />
             <div className="actions">
               <button className="btn primary">Manda</button>
             </div>
@@ -99,8 +121,9 @@ export default async function Clienti({
         <div className="grid">
           {conversations.map((c) => (
             <Link key={c.phone} href={`/clienti?tel=${c.phone}#chat`} className="card conv">
-              <h3>{c.name ?? `+${c.phone}`}</h3>
+              <h3>{who(c)}</h3>
               <div className="meta">
+                <span className="pill">{c.canale === "sito" ? "sito" : "WhatsApp"}</span>{" "}
                 {c.serve_fede && <span className="pill da-decidere">serve te</span>}{" "}
                 {c.in_mano_a_fede && <span className="pill">in mano tua</span>} {when(c.last_message_at)}
               </div>
@@ -142,8 +165,8 @@ export default async function Clienti({
 
       <h2 id="prova">Prova l&apos;agente</h2>
       <p className="meta">
-        Scrivi come se fossi un cliente. L&apos;agente risponde qui e niente parte su WhatsApp; gli ordini di prova non
-        toccano il magazzino.
+        Scrivi come se fossi un cliente. L&apos;agente risponde qui e niente parte ai clienti; gli ordini di prova non
+        toccano il magazzino. Puoi provare anche la chat vera sul sito: le tue conversazioni finiscono qui sopra.
       </p>
       <section className="card">
         <Chat messages={prova} />
@@ -172,8 +195,8 @@ export default async function Clienti({
           <textarea name="spedizione" defaultValue={facts.spedizione} placeholder="Se vuoto: Milano centro 1,50 €, Lugano CHF 1.50 (entro 5 giorni lavorativi), resto d&apos;Italia 3,99 €." />
         </label>
         <label>
-          Dati per pagare (Satispay, Revolut)
-          <textarea name="pagamento" defaultValue={facts.pagamento} placeholder="Satispay al 333 ... oppure Revolut @... Consegniamo appena arriva il pagamento." />
+          Altri modi di pagare, per gli ordini presi in chat (facoltativo: il link Stripe lo prende da Impostazioni)
+          <textarea name="pagamento" defaultValue={facts.pagamento} placeholder="Es. bonifico all'IBAN ... Consegniamo appena arriva il pagamento." />
         </label>
         <label>
           Altre istruzioni per l&apos;agente

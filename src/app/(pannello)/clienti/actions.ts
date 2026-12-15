@@ -7,6 +7,7 @@ import {
   addMessage,
   ASSISTENZA_KEYS,
   getConversation,
+  isWebChat,
   PROVA_PHONE,
   resetProva,
   saveAssistenzaSettings,
@@ -33,13 +34,14 @@ export async function restartProva() {
   redirect("/clienti#prova");
 }
 
-// fede risponde di persona: il messaggio parte su WhatsApp e la conversazione passa in mano sua.
+// fede risponde di persona: il messaggio parte su WhatsApp (o compare nella chat del sito) e la conversazione passa in mano sua.
 export async function replyAsFede(formData: FormData) {
   const phone = String(formData.get("phone") ?? "");
   const text = String(formData.get("text") ?? "").trim().slice(0, 4000);
   const db = await getDb();
   if (!text || !(await getConversation(db, phone))) redirect(`/clienti?tel=${encodeURIComponent(phone)}`);
-  const sent = phone === PROVA_PHONE ? { ok: true as const } : await sendText(phone, text);
+  // Sulla chat del sito il messaggio compare nella chat stessa: non c'è niente da mandare.
+  const sent = phone === PROVA_PHONE || isWebChat(phone) ? { ok: true as const } : await sendText(phone, text);
   if (sent.ok) {
     await addMessage(db, { phone, author: "fede", text });
     await setConversationFlags(db, phone, { inManoAFede: true, serveFede: false });

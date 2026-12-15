@@ -91,7 +91,7 @@ export async function sendText(to: string, text: string): Promise<{ ok: boolean;
 
 // Avviso a fede sul suo numero personale. WhatsApp lo consegna solo se fede ha scritto al numero
 // di Tipflow nelle ultime 24 ore: per questo ogni avviso finisce anche in "I tuoi da fare".
-export async function notifyOwner(text: string) {
+export async function notifyOwnerWhatsapp(text: string) {
   const owner = process.env.WHATSAPP_TITOLARE?.trim();
   if (!owner) return { ok: false, error: "Numero di fede non impostato." };
   return sendText(owner, text);

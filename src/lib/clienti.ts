@@ -1,8 +1,18 @@
 import type { Db } from "./db";
 
-// Il servizio clienti: conversazioni WhatsApp, messaggi e ordini.
+import crypto from "node:crypto";
+
+// Il servizio clienti: conversazioni (WhatsApp e chat del sito), messaggi e ordini.
 
 export const PROVA_PHONE = "prova";
+
+// Le conversazioni della chat del sito non hanno un numero: al posto del telefono c'è un codice casuale "web_...".
+// Il codice lo tiene solo il telefono del cliente (localStorage): chi non lo conosce non può leggere la chat.
+export const WEB_PREFIX = "web_";
+export const isWebChat = (phone: string) => phone.startsWith(WEB_PREFIX);
+export const isWebId = (id: string) => /^web_[a-f0-9]{32}$/.test(id);
+
+export type Canale = "whatsapp" | "sito";
 
 export const ASSISTENZA_KEYS = ["spedizione", "pagamento", "istruzioni_assistenza"] as const;
 export type AssistenzaKey = (typeof ASSISTENZA_KEYS)[number];
@@ -17,6 +27,9 @@ export interface Conversation {
   last_message_at: string;
   last_text: string | null;
   last_author: Author | null;
+  canale: Canale;
+  lingua: string | null;
+  paese: string | null;
 }
 
 export interface ChatMessage {
@@ -84,13 +97,55 @@ export async function getMessages(db: Db, phone: string, limit = 40): Promise<Ch
   return rows.map((r) => ({ ...r, id: num(r.id) }));
 }
 
+// I messaggi arrivati dopo un certo id: la chat del sito li chiede per mostrare le risposte nuove.
+export async function getMessagesAfter(db: Db, phone: string, afterId: number): Promise<ChatMessage[]> {
+  const rows = await db.query<ChatMessage>(
+    "select id, phone, author, text, created_at from chat_messages where phone = $1 and id > $2 order by id limit 100",
+    [phone, afterId],
+  );
+  return rows.map((r) => ({ ...r, id: num(r.id) }));
+}
+
+// Una nuova conversazione dalla chat del sito.
+export async function createWebConversation(
+  db: Db,
+  info: { lingua: string; paese: string | null; visitor: string | null },
+): Promise<string> {
+  const phone = `${WEB_PREFIX}${crypto.randomBytes(16).toString("hex")}`;
+  await db.query("insert into conversations (phone, canale, lingua, paese, visitor) values ($1, 'sito', $2, $3, $4)", [
+    phone,
+    info.lingua,
+    info.paese,
+    info.visitor,
+  ]);
+  return phone;
+}
+
+// Limiti anti-abuso della chat del sito: quante chat ha aperto questo visitatore e quanti messaggi ha scritto in un giorno.
+export async function webChatsToday(db: Db, visitor: string): Promise<number> {
+  const [row] = await db.query<{ n: unknown }>(
+    "select count(*) as n from conversations where visitor = $1 and created_at > now() - interval '1 day'",
+    [visitor],
+  );
+  return num(row?.n);
+}
+
+export async function customerMessagesToday(db: Db, phone: string): Promise<number> {
+  const [row] = await db.query<{ n: unknown }>(
+    "select count(*) as n from chat_messages where phone = $1 and author = 'cliente' and created_at > now() - interval '1 day'",
+    [phone],
+  );
+  return num(row?.n);
+}
+
 export async function getConversation(db: Db, phone: string): Promise<Conversation | null> {
   const [row] = await db.query<Conversation>(`${conversationSelect} where c.phone = $1`, [phone]);
   return row ?? null;
 }
 
 const conversationSelect = `
-  select c.phone, c.name, c.in_mano_a_fede, c.serve_fede, c.last_message_at, m.text as last_text, m.author as last_author
+  select c.phone, c.name, c.in_mano_a_fede, c.serve_fede, c.last_message_at, c.canale, c.lingua, c.paese,
+    m.text as last_text, m.author as last_author
   from conversations c
   left join lateral (select text, author from chat_messages where phone = c.phone order by id desc limit 1) m on true`;
 
