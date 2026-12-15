@@ -396,8 +396,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sx-open { justify-content: center; gap: 40px; }
 .sx-a { text-align: center; }
 .sx-logo { margin: 0 auto; width: min(520px, 100%); filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0)); }
-.sx-logo-mark { display: block; aspect-ratio: 2400 / 745; background-color: #f1f0ec;
-  -webkit-mask: url("/sito/logo-hd.webp") center / contain no-repeat; mask: url("/sito/logo-hd.webp") center / contain no-repeat;
+.sx-logo-mark { display: block; aspect-ratio: 3932 / 1256; background-color: #f1f0ec;
+  -webkit-mask: url("/sito/logo.svg") center / contain no-repeat; mask: url("/sito/logo.svg") center / contain no-repeat;
   /* Il riflesso: a sinistra della striscia il logo è già acceso, a destra ancora grigio. */
   background-image: linear-gradient(105deg, #f1f0ec 0%, #f1f0ec 41%, #ffffff 46%, #ffffff 49%, #9a9995 55%, #7d7c78 100%);
   background-size: 320% 100%; background-position: 0 0; background-repeat: no-repeat; opacity: 0; }
@@ -444,8 +444,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sx-ctas { display: grid; gap: 10px; width: 100%; max-width: 380px; }
 .sx-btn { display: block; text-align: center; text-decoration: none; font-weight: 700; font-size: 17px; padding: 17px 22px; border-radius: 999px; }
 .sx-wa { background: #25d366; color: #062b14 !important; box-shadow: 0 10px 30px rgba(37, 211, 102, .22); }
-.sx-buy { background: #f1f0ec; color: #0c0c0e !important; }
-.sx-buy span { font-weight: 500; color: #55544f; }
 .sx-buy-note { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 12px 0 0; text-align: center; }
 .sx-soon { border: 1px dashed #3a3a44; color: var(--muted) !important; }
 .sx-small { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 16px 0 0; max-width: 380px; }
@@ -563,3 +561,71 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .cx-send:disabled { opacity: .35; cursor: default; }
 .cx-ai { margin: 0; padding: 2px 16px calc(10px + env(safe-area-inset-bottom)); font-size: 10.5px; line-height: 1.4; color: #6f6e74; text-align: center; background: #0f0f12; }
 @media (prefers-reduced-motion: reduce) { .cx, .cx-launch, .cx-typing i { animation: none; } }
+
+/* ——— Dicembre 2026: menu centrato, font street premium, slide 2 e 3 nuove ——— */
+.sx-top { display: grid; grid-template-columns: 1fr auto 1fr; padding: 14px 16px; }
+.sx-top > .sx-lang { justify-self: end; }
+.sx-menu { gap: 34px; justify-content: center; }
+.sx-menu a { position: relative; font-family: var(--font-etichette), sans-serif; font-weight: 400; font-size: 19px; letter-spacing: .2em; padding: 6px 0 8px;
+  border: 0; color: #8e8d88 !important; transition: color .2s; }
+.sx-menu a:hover { color: #f1f0ec !important; }
+.sx-menu a[aria-current="page"] { color: #f1f0ec !important; }
+.sx-menu a[aria-current="page"]::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 18px; height: 2px; margin-left: -9px; border-radius: 2px; background: #d8bf8c; }
+.sx-lang { font-family: var(--font-etichette), sans-serif; font-weight: 400; font-size: 15px; letter-spacing: .16em; padding: 5px 12px 4px; }
+@media (max-width: 420px) { .sx-menu { gap: 22px; } .sx-menu a { font-size: 17px; letter-spacing: .16em; } .sx-top { padding: 12px 12px; } }
+
+/* Logo: vettoriale, nitido; il riflesso resta uguale. */
+.sx-logo { width: min(560px, 92%); }
+
+/* 2 · Come si usa: titoli Anton, etichette Bebas, filtro vettoriale più piccolo. */
+.sx-use h2 { font-family: var(--font-titoli), sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .01em; font-size: clamp(44px, 12vw, 68px); }
+.sx-use .sx-fig { width: 75%; margin: 52px auto 40px; }
+.sx-filtro { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 16px 18px rgba(0, 0, 0, .55)); }
+.sx-fig-mark span { font-family: var(--font-etichette), sans-serif; font-weight: 400; font-size: 15px; letter-spacing: .2em; top: -6px; }
+.sx-use-list li { font-family: var(--font-etichette), sans-serif; font-weight: 400; font-size: 23px; letter-spacing: .06em; line-height: 1.1; padding: 18px 20px 16px; }
+.sx-doubt { font-family: var(--font-etichette), sans-serif; font-weight: 400; font-size: 26px; letter-spacing: .08em; }
+
+/* 3 · Acquisto */
+.sx-try { padding-top: 96px; }
+.sx-try-title { margin: 0; line-height: .95; }
+.sx-try-title span { font-size: clamp(46px, 13vw, 92px); }
+.sx-try-sub { margin: 16px 0 0; font-family: var(--font-etichette), sans-serif; font-size: 22px; letter-spacing: .18em; color: #d8bf8c; }
+.sx-3d { position: relative; width: min(340px, 82vw); aspect-ratio: 4 / 5; margin: 10px auto 0; touch-action: pan-y; cursor: grab; }
+.sx-3d:active { cursor: grabbing; }
+.sx-3d canvas { position: relative; z-index: 1; display: block; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity .8s ease; }
+.sx-3d.on canvas { opacity: 1; }
+.sx-3d img { position: relative; z-index: 1; display: block; height: 100%; width: auto; margin: 0 auto; }
+.sx-3d::before { content: ""; position: absolute; inset: 8% -20% 12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(216, 191, 140, .12), rgba(216, 191, 140, 0)); }
+.sx-3d-floor { position: absolute; left: 22%; right: 22%; bottom: 7%; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .9), rgba(0, 0, 0, 0)); filter: blur(5px); }
+.sx-spin { margin: 4px 0 0; font-family: var(--font-etichette), sans-serif; font-size: 13px; letter-spacing: .24em; color: #5f5e5a; }
+.sx-offer { margin: 22px 0 18px; text-align: center; }
+.sx-offer p { margin: 0; }
+.sx-offer-name { font-family: var(--font-etichette), sans-serif; font-size: 17px; letter-spacing: .24em; color: #a9a8a3; }
+.sx-offer-price { font-family: var(--font-titoli), sans-serif; font-size: 64px; line-height: 1; margin-top: 6px !important; color: #f1f0ec; letter-spacing: .01em; }
+.sx-offer-ship { font-size: 13px; color: var(--muted); margin-top: 10px !important; }
+.sx-buy { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; max-width: 380px; height: 64px; box-sizing: border-box;
+  border: 0; border-radius: 999px; padding: 0 64px; cursor: pointer; text-decoration: none; background: #f4f3ef; color: #0b0b0c !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 18px 40px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .08);
+  transition: transform .2s ease, background .2s ease; }
+.sx-buy span { font-family: var(--font-etichette), sans-serif; font-weight: 400; font-size: 24px; letter-spacing: .22em; padding-left: .22em; color: inherit; }
+.sx-buy i { position: absolute; right: 7px; top: 7px; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: #0b0b0c; color: #f4f3ef; transition: transform .25s ease; }
+.sx-buy:hover { background: #ffffff; }
+.sx-buy:hover i { transform: translateX(3px); }
+.sx-buy:active { transform: scale(.985); }
+.sx-secure { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+.sx-ask { margin-top: 26px; background: none; border: 0; padding: 6px; font: inherit; font-size: 15px; color: #b3b2ac; cursor: pointer; }
+.sx-ask u { color: #f1f0ec; text-decoration-color: #d8bf8c; text-underline-offset: 4px; }
+.sx { overflow-x: clip; }
+.sx-use .sx-fig { width: min(75%, 460px); }
+@media (min-width: 900px) {
+  .sx-open { display: flex; max-width: 760px; }
+  .sx-x { text-align: center; }
+  .sx-x p { margin-left: auto; margin-right: auto; }
+  .sx-next { align-self: center; }
+}
+@media (min-width: 900px) { .sx-x .sx-tagline { margin: 22px auto 0; padding-left: .42em; } }
+.sx-try-title span { font-size: clamp(40px, 11vw, 72px); }
+.sx-try-sub { font-size: 20px; margin-top: 12px; }
+.sx-3d { width: min(290px, 70vw); margin-top: 4px; }
+.sx-offer { margin: 14px 0 16px; }
+.sx-offer-price { font-size: 56px; }
