@@ -192,7 +192,7 @@ export default async function Clienti({
       <form action={saveAgentFacts} className="card form-grid">
         <label>
           Costo della consegna
-          <textarea name="spedizione" defaultValue={facts.spedizione} placeholder="Se vuoto: 3,99 € fisso in tutta Italia (entro 5 giorni lavorativi); Svizzera da verificare." />
+          <textarea name="spedizione" defaultValue={facts.spedizione} placeholder="Se vuoto: 2,99 € fisso in tutta Italia (entro 5 giorni lavorativi); Svizzera da verificare." />
         </label>
         <label>
           Altri modi di pagare, per gli ordini presi in chat (facoltativo: il link Stripe lo prende da Impostazioni)
