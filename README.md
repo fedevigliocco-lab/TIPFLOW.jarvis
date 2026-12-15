@@ -32,6 +32,22 @@ Il QR porta a `/q/<codice>`: conta la scansione e apre la pagina pubblica `/tipf
 
 Prima di stampare imposta `JARVIS_PUBLIC_URL` con il dominio di Tipflow: è l'indirizzo che finisce dentro i QR.
 
+## La chat del sito
+
+Sul sito (in basso a destra e "Scrivici" nell'ultima slide) c'è la chat del customer care: risponde l'agente Assistenza, lo stesso pensato per WhatsApp, 24 ore su 24. Manda il link di pagamento Stripe (Impostazioni), risponde su prodotto e consegna e, se non sa rispondere, ti chiama. Le conversazioni sono in Jarvis > Clienti (con l'etichetta "sito"): da lì puoi rispondere tu, e il messaggio compare nella chat del cliente.
+
+La conversazione resta sul telefono del cliente: se torna sul sito ritrova la chat e le risposte arrivate nel frattempo. Limiti contro gli abusi: 8 chat nuove e 60 messaggi per chat al giorno per visitatore (non valgono per te quando sei entrato in Jarvis).
+
+### Avvisi via email
+
+Gli avvisi (cliente che ha bisogno di te, nuovo ordine, agente bloccato) arrivano sempre in Oggi > I tuoi da fare. Per riceverli anche via email:
+
+1. Crea un account gratis su [resend.com](https://resend.com) con la tua email.
+2. API Keys > Create API Key (permesso "Sending access").
+3. Su Vercel (Settings > Environment Variables) aggiungi `RESEND_API_KEY` (la chiave) e `AVVISI_EMAIL` (la stessa email dell'account Resend). Rifai il deploy.
+
+Senza dominio verificato Resend manda solo all'email del tuo account: per gli avvisi a te basta. Se un giorno verifichi tipflowfilters.com su Resend, `AVVISI_DA` cambia il mittente.
+
 ## Collegare WhatsApp
 
 L'agente si prova subito da Clienti > Prova l'agente. Per farlo rispondere ai clienti veri serve l'API Cloud di WhatsApp (Meta):

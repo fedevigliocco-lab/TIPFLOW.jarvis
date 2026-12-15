@@ -198,3 +198,47 @@ describe("tono da persona", () => {
     expect(cleanReply("Ciao [nome]!")).toBe("Ciao [nome]!");
   });
 });
+
+describe("chat del sito", () => {
+  it("apre una conversazione web e l'agente sa che è la chat del sito, con il link Stripe", async () => {
+    const { createWebConversation, getMessagesAfter, isWebChat, isWebId, listConversations } = await import("@/lib/clienti");
+    await db.query("insert into settings (key, value) values ('stripe', 'buy.stripe.com/test_abc') on conflict (key) do update set value = excluded.value");
+    const id = await createWebConversation(db, { lingua: "en", paese: "CH", visitor: "v1" });
+    expect(isWebId(id)).toBe(true);
+    expect(isWebChat(id)).toBe(true);
+    await addMessage(db, { phone: id, author: "cliente", text: "How much?" });
+    const { client, calls } = fakeClient([say("CHF 25 for 100 filters.")]);
+    const result = await replyToCustomer(db, id, { client, send: true });
+
+    expect(result.status).toBe("risposto");
+    const system = JSON.stringify(calls[0].system);
+    expect(system).toContain("chat del sito");
+    expect(system).toContain("https://buy.stripe.com/test_abc");
+    expect(system).toContain("Svizzera");
+    const msgs = await getMessagesAfter(db, id, 0);
+    expect(msgs.map((m) => m.author)).toEqual(["cliente", "agente"]);
+    const [conv] = await listConversations(db);
+    expect(conv).toMatchObject({ phone: id, canale: "sito", lingua: "en", paese: "CH" });
+  });
+
+  it("se l'agente si blocca risponde in inglese a chi usa il sito in inglese e crea il compito per fede", async () => {
+    const { createWebConversation } = await import("@/lib/clienti");
+    const id = await createWebConversation(db, { lingua: "en", paese: null, visitor: null });
+    await addMessage(db, { phone: id, author: "cliente", text: "Hello?" });
+    const { client } = fakeClient([]);
+    const result = await replyToCustomer(db, id, { client });
+    expect(result.reply).toBe("Hi! I'll get back to you as soon as I can 🙌");
+    const tasks = await listTasks(db);
+    expect(tasks.some((t) => t.title.includes("Chat del sito") || t.title.includes("chat del sito"))).toBe(true);
+  });
+
+  it("il prompt non usa le parole vietate", async () => {
+    await addMessage(db, { phone: PHONE, author: "cliente", text: "Ciao" });
+    const { client, calls } = fakeClient([say("Ciao!")]);
+    await replyToCustomer(db, PHONE, { client });
+    const system = JSON.stringify(calls[0].system).toLowerCase();
+    // Le parole compaiono solo nella regola che le vieta.
+    expect(system.split("miscela").length - 1).toBe(1);
+    expect(system.split("cioccolato").length - 1).toBe(1);
+  });
+});

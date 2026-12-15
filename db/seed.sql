@@ -61,18 +61,15 @@ insert into settings (key, value) values
   ('istruzioni_assistenza', '')
 on conflict (key) do nothing;
 
--- 11 novembre 2026, risposte di fede: consegna a mano in tutta Milano, spedizioni ovunque ma costo da fissare.
--- Si scrive solo se il campo è ancora vuoto: quello che fede cambia da Clienti non viene toccato.
-update settings set value = 'Consegna a mano gratis in tutta Milano: chiedi al cliente zona e quando gli va bene, mettilo nell''indirizzo e nelle note dell''ordine, e digli che gli scrivi per fissare luogo e orario.
-Spedizione in Italia e all''estero: si fa, ma il costo esatto non è ancora fissato (in Italia indicativamente intorno ai 7 €, spedizione tracciata). Prendi comunque l''ordine senza costo di spedizione e di'' che il costo esatto glielo confermi prima del pagamento.
-Non promettere tempi di consegna precisi: di'' che di solito parte in pochi giorni.'
-where key = 'spedizione' and value = '';
+-- 15 dicembre 2026: i testi di partenza di novembre (consegna a mano gratis, PayPal, Satispay, contanti a Milano) non valgono più.
+-- Regole di fede: consegna Milano centro e Lugano 1,50, altrove 3,99, garantita in 5 giorni lavorativi; si paga col link Stripe.
+-- Si tolgono solo se sono ancora i testi di partenza (quello che fede ha scritto lui da Clienti resta): vuoto = l'agente usa le regole fisse.
+update settings set value = ''
+where key = 'spedizione' and value like 'Consegna a mano gratis in tutta Milano%';
+update settings set value = ''
+where key = 'pagamento' and (value like 'PayPal:%' or value like 'Il cliente può pagare con carta, anche Apple Pay o Google Pay: dopo l''ordine%');
 
-update settings set value = 'PayPal: dopo l''ordine di'' al cliente che a breve gli mandi il link PayPal per pagare il totale (se qui sotto c''è un link paypal.me, mandalo tu con l''importo). La merce parte dopo il pagamento.
-Consegna a mano a Milano: si può pagare anche in contanti alla consegna.'
-where key = 'pagamento' and value = '';
-
--- fede non vuole PayPal: carta (link Stripe) come strada principale, Satispay in alternativa, contanti a Milano.
-update settings set value = 'Il cliente può pagare con carta, anche Apple Pay o Google Pay: dopo l''ordine di'' che a breve gli mandi il link di pagamento sicuro. In alternativa Satispay. Non nominare PayPal.
-Consegna a mano a Milano: si può pagare anche in contanti alla consegna. La merce parte dopo il pagamento.'
-where key = 'pagamento' and value like 'PayPal:%';
+-- 15 dicembre 2026: l'agente Assistenza risponde anche (per ora soprattutto) nella chat del sito.
+update agents set
+  description = 'Risponde da solo, 24 ore su 24, ai clienti nella chat del sito (e su WhatsApp quando sarà collegato): domande, link di pagamento, ordini, problemi. Ti chiama solo quando serve davvero.'
+where id = 'assistenza-ordini' and description like 'Risponde da solo ai clienti su WhatsApp%';

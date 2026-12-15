@@ -95,6 +95,14 @@ create table if not exists conversations (
   last_message_at timestamptz not null default now()
 );
 
+-- Le conversazioni arrivano anche dalla chat del sito: "canale" = whatsapp o sito; per il sito "phone" è un codice
+-- casuale (web_...), "lingua" e "paese" vengono dalla pagina, "visitor" è l'impronta anonima usata per i limiti anti-abuso.
+alter table conversations add column if not exists canale text not null default 'whatsapp';
+alter table conversations add column if not exists lingua text;
+alter table conversations add column if not exists paese text;
+alter table conversations add column if not exists visitor text;
+create index if not exists conversations_visitor_idx on conversations (visitor, created_at);
+
 -- Ogni messaggio, in entrata (cliente) e in uscita (agente o fede). wa_id evita di rispondere due volte allo stesso messaggio.
 create table if not exists chat_messages (
   id bigserial primary key,
