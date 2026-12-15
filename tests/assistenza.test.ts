@@ -242,3 +242,19 @@ describe("chat del sito", () => {
     expect(system.split("cioccolato").length - 1).toBe(1);
   });
 });
+
+describe("link per paese", () => {
+  it("l'agente riceve i link Italia, Svizzera ed Europa", async () => {
+    for (const [k, v] of [["stripe", "buy.stripe.com/it"], ["stripe_chf", "buy.stripe.com/ch"], ["stripe_eu", "buy.stripe.com/eu"]]) {
+      await db.query("insert into settings (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value", [k, v]);
+    }
+    await addMessage(db, { phone: PHONE, author: "cliente", text: "Ciao" });
+    const { client, calls } = fakeClient([say("Ciao!")]);
+    await replyToCustomer(db, PHONE, { client });
+    const system = JSON.stringify(calls[0].system);
+    expect(system).toContain("https://buy.stripe.com/it");
+    expect(system).toContain("https://buy.stripe.com/ch");
+    expect(system).toContain("https://buy.stripe.com/eu");
+    expect(system).toContain("7,99");
+  });
+});
