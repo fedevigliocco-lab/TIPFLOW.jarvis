@@ -242,9 +242,14 @@ export async function Sito({
         </h2>
         <p className="sx-try-sub">{t.trySub}</p>
         <Bustina3D alt={t.packAlt} />
-        <p className="sx-spin" aria-hidden="true">{t.spin}</p>
+        <p className="sx-spin" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          {t.spin}
+        </p>
         <div className="sx-offer">
-          <p className="sx-offer-name">{t.product}</p>
+          <p className="sx-offer-name">
+            {t.product.split(" · ").map((parte, i) => <span key={parte}>{i > 0 && <i aria-hidden="true" />}{parte}</span>)}
+          </p>
           <p className="sx-offer-price">{price}</p>
           {buy && <p className="sx-offer-ship">{t.delivery(consegna)}</p>}
         </div>
