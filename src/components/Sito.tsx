@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { FONT_KEYS, FONT_VARIABLES, fontStyle, type FontRole } from "@/lib/fonts";
 import { emailHref, getSettings, linkTarget, stripeLink } from "@/lib/qr";
+import Acquista from "./Acquista";
 import { bagPrice, formatPrice, type Zone } from "@/lib/valuta";
 import { AgeGate } from "./AgeGate";
 import { Bustina3D } from "./Bustina3D";
@@ -61,6 +62,10 @@ const T = {
     question: "Hai una domanda?",
     buy: "Acquista",
     delivery: (consegna: string) => `Consegna ${consegna} · 3-10 giorni lavorativi`,
+    deliveryFree: "Consegna gratuita · 3-10 giorni lavorativi",
+    one: "1 pacco",
+    more: "2+ pacchi",
+    freeShip: "Consegna gratis",
     secure: "Pagamento sicuro con Stripe",
     spin: "Trascina per girarla",
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute. Nessun filtro rende sicuro il fumo.",
@@ -104,6 +109,10 @@ const T = {
     question: "Got a question?",
     buy: "Buy now",
     delivery: (consegna: string) => `Delivery ${consegna} · 3-10 working days`,
+    deliveryFree: "Free delivery · 3-10 working days",
+    one: "1 pack",
+    more: "2+ packs",
+    freeShip: "Free delivery",
     secure: "Secure payment with Stripe",
     spin: "Drag to turn it",
     adults: "Adults only (18+). Smoking seriously harms your health. No filter makes smoking safe.",
@@ -139,6 +148,8 @@ export async function Sito({
   const whatsapp = linkTarget("whatsapp", settings, lang);
   const email = emailHref(settings.email);
   const buy = stripeLink(settings, zone, lang);
+  // Da 2 pacchi consegna gratis: compare solo se c'è anche il link "normale" della zona.
+  const buyMore = buy ? stripeLink(settings, zone, lang, true) : null;
   const pezzi = Number(settings.pezzi) || 100;
   const currency = buy?.currency ?? (zone === "CH" ? "CHF" : "EUR");
   const price = formatPrice(bagPrice(settings, currency), currency, lang, false);
@@ -251,16 +262,14 @@ export async function Sito({
             {t.product.split(" · ").map((parte, i) => <span key={parte}>{i > 0 && <i aria-hidden="true" />}{parte}</span>)}
             <span className="sx-offer-price"><i aria-hidden="true" />{price}</span>
           </p>
-          {buy && <p className="sx-offer-ship">{t.delivery(consegna)}</p>}
         </div>
         {buy ? (
           <>
-            <a href={buy.href} className="sx-buy" rel="noopener">
-              <span>{t.buy}</span>
-              <i aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </i>
-            </a>
+            <Acquista
+              one={{ href: buy.href, delivery: t.delivery(consegna) }}
+              more={buyMore && { href: buyMore.href, delivery: t.deliveryFree }}
+              t={{ buy: t.buy, one: t.one, onePrice: price, more: t.more, morePrice: t.freeShip }}
+            />
             <p className="sx-secure">
               <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
               {t.secure} · Apple Pay · Google Pay

@@ -3,7 +3,7 @@ import type { Db } from "./db";
 // Il test di mercato: QR sui pacchi → pagina pubblica → WhatsApp, Instagram o sito.
 // Le stesse impostazioni (numero, prezzo) servono anche al sito vetrina.
 
-export const SETTING_KEYS = ["titolo", "testo", "whatsapp", "messaggio_whatsapp", "messaggio_whatsapp_en", "instagram", "sito", "prezzo", "prezzo_chf", "pezzi", "stripe", "stripe_eu", "stripe_chf", "email", "font_titoli", "font_etichette", "font_testo"] as const;
+export const SETTING_KEYS = ["titolo", "testo", "whatsapp", "messaggio_whatsapp", "messaggio_whatsapp_en", "instagram", "sito", "prezzo", "prezzo_chf", "pezzi", "stripe", "stripe_eu", "stripe_chf", "stripe_2", "stripe_eu_2", "stripe_chf_2", "email", "font_titoli", "font_etichette", "font_testo"] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 export type Settings = Record<SettingKey, string>;
 
@@ -202,18 +202,21 @@ export function emailHref(value: string): string | null {
 // Se manca il link della zona il pulsante non compare: un link di un'altra zona non accetterebbe l'indirizzo.
 export const SHIPPING: Record<"IT" | "EU" | "CH", number> = { IT: 2.99, EU: 7.99, CH: 3.99 };
 const ZONE_KEY = { IT: "stripe", EU: "stripe_eu", CH: "stripe_chf" } as const;
+// Da 2 buste in su la consegna è gratis: un secondo Payment Link per zona, senza spedizione e con quantità minima 2.
+const ZONE_KEY_2 = { IT: "stripe_2", EU: "stripe_eu_2", CH: "stripe_chf_2" } as const;
 
 export function stripeLink(
-  settings: Pick<Settings, "stripe" | "stripe_eu" | "stripe_chf">,
+  settings: Partial<Pick<Settings, "stripe" | "stripe_eu" | "stripe_chf" | "stripe_2" | "stripe_eu_2" | "stripe_chf_2">>,
   zone: "IT" | "EU" | "CH",
   lang: WaLang = "it",
+  multi = false,
 ): { href: string; currency: "EUR" | "CHF"; shipping: number } | null {
-  const href = linkHref(settings[ZONE_KEY[zone]]);
+  const href = linkHref(settings[(multi ? ZONE_KEY_2 : ZONE_KEY)[zone]] ?? "");
   if (!href) return null;
   // La pagina di pagamento di Stripe nella lingua del sito.
   const url = new URL(href);
   if (/(^|\.)stripe\.com$/i.test(url.hostname) && !url.searchParams.has("locale")) url.searchParams.set("locale", lang);
-  return { href: url.toString(), currency: zone === "CH" ? "CHF" : "EUR", shipping: SHIPPING[zone] };
+  return { href: url.toString(), currency: zone === "CH" ? "CHF" : "EUR", shipping: multi ? 0 : SHIPPING[zone] };
 }
 
 // Accetta anche "buy.stripe.com/..." scritto senza https://. null se non è un link.

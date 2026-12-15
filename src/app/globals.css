@@ -666,3 +666,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   line-height: inherit; margin: 0 !important; color: #e6e5e0; }
 .sx-spin { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-testo), sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .16em;
   text-transform: uppercase; color: #55544f; margin-top: 2px; }
+/* Slide 3 (15 dic notte): scelta 1 pacco / 2 o più (consegna gratis) prima di Acquista. */
+.sx-offer { margin-bottom: 14px; }
+.sx-qty { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 380px; margin: 0 auto 12px; }
+.sx-qty button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 11px 8px; border-radius: 14px; cursor: pointer;
+  background: transparent; border: 1px solid #2c2c31; color: #8e8d88; font-family: var(--font-testo), sans-serif; transition: border-color .2s, color .2s, background .2s; }
+.sx-qty b { font-family: var(--font-etichette), sans-serif; font-weight: 400; font-size: 17px; letter-spacing: .14em; text-transform: uppercase; }
+.sx-qty small { font-size: 12px; letter-spacing: .04em; }
+.sx-qty button.on { border-color: #d9c39a; color: #f1f0ec; background: rgba(217, 195, 154, .06); }
+.sx-qty button.on small { color: #d9c39a; }
+.sx-offer-ship { margin: 0 0 14px !important; text-align: center; }
