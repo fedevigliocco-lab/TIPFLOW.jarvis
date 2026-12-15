@@ -81,6 +81,19 @@ export default async function Impostazioni({
           Link Stripe per la Svizzera, in franchi (consegna CHF 3.99)
           <input className="field" name="stripe_chf" defaultValue={settings.stripe_chf} placeholder="https://buy.stripe.com/..." inputMode="url" />
         </label>
+        <p className="meta">Da 2 buste in su la consegna è gratis: per ogni zona un Payment Link senza spedizione, con quantità minima 2. L&apos;agente della chat lo manda a chi ne prende 2 o più; se manca, manda il link normale (con spedizione).</p>
+        <label>
+          Link Stripe Italia da 2 buste in su (consegna gratis)
+          <input className="field" name="stripe_2" defaultValue={settings.stripe_2} placeholder="https://buy.stripe.com/..." inputMode="url" />
+        </label>
+        <label>
+          Link Stripe resto d&apos;Europa da 2 buste in su (consegna gratis)
+          <input className="field" name="stripe_eu_2" defaultValue={settings.stripe_eu_2} placeholder="https://buy.stripe.com/..." inputMode="url" />
+        </label>
+        <label>
+          Link Stripe Svizzera da 2 buste in su, in franchi (consegna gratis)
+          <input className="field" name="stripe_chf_2" defaultValue={settings.stripe_chf_2} placeholder="https://buy.stripe.com/..." inputMode="url" />
+        </label>
         <div className="actions">
           <button className="btn primary">Salva</button>
           {!linkTarget("whatsapp", settings) && <span className="working">Manca il numero WhatsApp: sul sito e sulla pagina del QR non c&apos;è ancora il contatto.</span>}

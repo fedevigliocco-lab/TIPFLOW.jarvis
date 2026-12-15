@@ -271,4 +271,15 @@ describe("link per paese", () => {
     expect(system).toContain("https://buy.stripe.com/eu");
     expect(system).toContain("7,99");
   });
+
+  it("da 2 buste consegna gratis solo dove c'è il link apposta", async () => {
+    await db.query("insert into settings (key, value) values ('stripe', 'buy.stripe.com/it'), ('stripe_2', 'buy.stripe.com/it2')");
+    await addMessage(db, { phone: PHONE, author: "cliente", text: "Ciao" });
+    const { client, calls } = fakeClient([say("Ciao!")]);
+    await replyToCustomer(db, PHONE, { client });
+    const system = JSON.stringify(calls[0].system);
+    expect(system).toContain("https://buy.stripe.com/it2");
+    expect(system).toContain("Consegna GRATIS da 2 buste in su per: Italia.");
+    expect(system).toContain("Per le altre zone la consegna si paga");
+  });
 });
