@@ -56,6 +56,9 @@ const SIDE = 0.052;
 const TOP = 0.035;
 const BOTTOM = 0.03;
 const ZIP = 1 - 0.181;
+// Finestrella (coordinate u,v della texture del fronte).
+const WIN = { u0: 0.176, u1: 0.82, v0: 0.2, v1: 0.405 };
+
 function depth(u: number, v: number): number {
   const iu = (u - SIDE) / (1 - 2 * SIDE);
   const iv = (v - BOTTOM) / (1 - BOTTOM - TOP);
@@ -69,6 +72,8 @@ function depth(u: number, v: number): number {
     // Leggere ondulazioni del film.
     z += 0.0035 * Math.sin(u * 19 + v * 7) * Math.sin(v * 23) * Math.sin(Math.PI * iu);
   }
+  // Base con volume: il soffietto sul fondo apre la busta, che così sta in piedi.
+  if (iu > 0 && iu < 1) z += 0.17 * Math.pow(1 - smooth(v / 0.42), 1.6) * Math.pow(Math.sin(Math.PI * iu), 0.45);
   return z;
 }
 
@@ -110,10 +115,12 @@ async function start(el: HTMLElement, alive: () => boolean, onReady: () => void)
         ok(t);
       }, undefined, ko),
     );
-  const [front, back, win] = await Promise.all([
+  const [front, back, win, alpha, filtri] = await Promise.all([
     load("/sito/bustina-fronte.webp"),
     load("/sito/bustina-retro.webp"),
     load("/sito/bustina-finestra.webp", false),
+    load("/sito/bustina-alpha.webp", false),
+    load("/sito/bustina-filtri.webp"),
   ]);
   if (!alive()) { renderer.dispose(); return () => {}; }
 
@@ -147,10 +154,64 @@ async function start(el: HTMLElement, alive: () => boolean, onReady: () => void)
   }
 
   // Film nero opaco satinato (riflessi morbidi come nel video), finestrella trasparente lucida.
-  const film = { roughness: 0.4, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, clearcoatMap: win, sheen: 0.45, sheenRoughness: 0.5, sheenColor: new THREE.Color(0x9a9aa2) };
+  // Il fondo (soffietto aperto): chiude lo spazio tra fronte e retro.
+  function bottom() {
+    const pos: number[] = [];
+    const idx: number[] = [];
+    const NT = 8;
+    for (let t = 0; t <= NT; t++) {
+      for (let i = 0; i <= NU; i++) {
+        const u = i / NU;
+        pos.push((u - 0.5) * W, -H / 2, depth(u, 0) * (1 - (2 * t) / NT));
+      }
+    }
+    for (let t = 0; t < NT; t++) {
+      for (let i = 0; i < NU; i++) {
+        const a = t * (NU + 1) + i, b = a + 1, c = a + NU + 1, d = c + 1;
+        idx.push(a, d, b, a, c, d);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  }
+
+  // I filtri veri dietro la finestrella (fotogramma del video del pacchetto), un po' più indietro del film:
+  // girando la busta si muovono rispetto al bordo della finestrella, come nella realtà.
+  function inside() {
+    const ww = (WIN.u1 - WIN.u0) * W * 1.04;
+    const img = filtri.image as { width: number; height: number };
+    const hh = ww / (img.width / img.height);
+    const cu = (WIN.u0 + WIN.u1) / 2;
+    const cv = (WIN.v0 + WIN.v1) / 2;
+    const g = new THREE.PlaneGeometry(ww, hh, 24, 12);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const u = cu + p.getX(i) / W;
+      const v = cv + p.getY(i) / H;
+      p.setXYZ(i, p.getX(i) + (cu - 0.5) * W, p.getY(i) + cv * H - H / 2, depth(u, v) * 0.45);
+    }
+    g.computeVertexNormals();
+    return g;
+  }
+
+  const film = { roughness: 0.4, metalness: 0, sheen: 0.32, sheenRoughness: 0.55, sheenColor: new THREE.Color(0x9a9aa2) };
   const pouch = new THREE.Group();
-  pouch.add(new THREE.Mesh(panel(1), new THREE.MeshPhysicalMaterial({ ...film, map: front })));
-  pouch.add(new THREE.Mesh(panel(-1), new THREE.MeshPhysicalMaterial({ ...film, map: back, clearcoat: 0 })));
+  const frontGeo = panel(1);
+  // Fronte: film nero opaco, trasparente solo nella finestrella (velatura leggera).
+  pouch.add(new THREE.Mesh(frontGeo, new THREE.MeshPhysicalMaterial({ ...film, map: front, alphaMap: alpha, transparent: true })));
+  // Il film lucido della finestrella: solo riflessi, sommati sopra (blending additivo).
+  const gloss = new THREE.Mesh(frontGeo, new THREE.MeshPhysicalMaterial({
+    color: 0x000000, roughness: 0.14, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.85,
+    alphaMap: win, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
+  gloss.renderOrder = 2;
+  pouch.add(gloss);
+  pouch.add(new THREE.Mesh(inside(), new THREE.MeshStandardMaterial({ map: filtri, roughness: 0.85 })));
+  pouch.add(new THREE.Mesh(panel(-1), new THREE.MeshPhysicalMaterial({ ...film, map: back })));
+  pouch.add(new THREE.Mesh(bottom(), new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.5 })));
   
   scene.add(pouch);
 
@@ -229,7 +290,7 @@ async function start(el: HTMLElement, alive: () => boolean, onReady: () => void)
       m.geometry?.dispose();
       (m.material as import("three").Material | undefined)?.dispose?.();
     });
-    [front, back, win, env].forEach((t) => t.dispose());
+    [front, back, win, alpha, filtri, env].forEach((t) => t.dispose());
     pmrem.dispose();
     renderer.dispose();
     renderer.domElement.remove();
