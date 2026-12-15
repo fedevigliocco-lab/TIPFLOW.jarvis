@@ -1,10 +1,11 @@
-import { Anton } from "next/font/google";
+import { Anton, Bebas_Neue } from "next/font/google";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { emailHref, getSettings, linkTarget, stripeLink } from "@/lib/qr";
 import { bagPrice, formatPrice, type Zone } from "@/lib/valuta";
 import { AgeGate } from "./AgeGate";
-import { Bustina4D } from "./Bustina4D";
+import { Bustina3D } from "./Bustina3D";
+import { Filtro } from "./Filtro";
 import { LogoShine } from "./LogoShine";
 import { SitoChat } from "./SitoChat";
 
@@ -21,6 +22,8 @@ const PATH: Record<Pagina, Record<Lang, string>> = {
 
 // Il font dei titoli (scelta di fede: "Street premium"), esposto come variabile CSS --font-titoli.
 const titoli = Anton({ subsets: ["latin"], weight: "400", variable: "--font-titoli" });
+// Menu, etichette e pulsanti: Bebas Neue, stessa famiglia "street premium" di Anton ma più sottile e sobria.
+const etichette = Bebas_Neue({ subsets: ["latin"], weight: "400", variable: "--font-etichette" });
 
 // Il sito vetrina di Tipflow. Menu in alto: Home (le tre slide) e Parla con noi (chat 24/7, WhatsApp, email).
 // Home, dal disegno di fede:
@@ -53,12 +56,16 @@ const T = {
     whyEnd: "È lo stesso principio delle caraffe filtranti per l'acqua e delle cappe da cucina.",
     doubt: "Interessato?",
     // Frase della slide 3: una o più righe grandi in Anton.
-    tryTitle: ["Provalo.", "Capirai."],
+    tryTitle: ["Il dettaglio", "che cambia tutto."],
+    trySub: "Provalo e facci sapere.",
+    product: "Tipflow · 100 filtri",
     packAlt: "La busta Tipflow da 100 filtri",
     chat: "Scrivici",
-    chatNote: "Rispondiamo subito, 24 ore su 24.",
+    question: "Hai una domanda?",
     buy: "Acquista",
-    buyNote: (consegna: string) => `Pagamento sicuro con carta, Apple Pay o Google Pay. Consegna ${consegna}, in 3-10 giorni lavorativi.`,
+    delivery: (consegna: string) => `Consegna ${consegna} · 3-10 giorni lavorativi`,
+    secure: "Pagamento sicuro con Stripe",
+    spin: "Trascina per girarla",
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute. Nessun filtro rende sicuro il fumo.",
     next: "Scorri",
     talkTitle: "Parla con noi",
@@ -92,12 +99,16 @@ const T = {
     ],
     whyEnd: "It's the same principle behind water filter jugs and kitchen hoods.",
     doubt: "Interested?",
-    tryTitle: ["Try it.", "You'll see."],
+    tryTitle: ["The detail", "that changes everything."],
+    trySub: "Try it and let us know.",
+    product: "Tipflow · 100 filters",
     packAlt: "The Tipflow pouch of 100 filters",
     chat: "Message us",
-    chatNote: "We reply right away, 24/7.",
+    question: "Got a question?",
     buy: "Buy now",
-    buyNote: (consegna: string) => `Secure payment by card, Apple Pay or Google Pay. Delivery ${consegna}, in 3-10 working days.`,
+    delivery: (consegna: string) => `Delivery ${consegna} · 3-10 working days`,
+    secure: "Secure payment with Stripe",
+    spin: "Drag to turn it",
     adults: "Adults only (18+). Smoking seriously harms your health. No filter makes smoking safe.",
     next: "Scroll",
     talkTitle: "Talk to us",
@@ -119,13 +130,15 @@ export async function Sito({ lang, zone, pagina = "home" }: { lang: Lang; zone: 
   const email = emailHref(settings.email);
   const buy = stripeLink(settings, zone, lang);
   const pezzi = Number(settings.pezzi) || 100;
-  const price = buy ? formatPrice(bagPrice(settings, buy.currency), buy.currency, lang, false) : "";
+  const currency = buy?.currency ?? (zone === "CH" ? "CHF" : "EUR");
+  const price = formatPrice(bagPrice(settings, currency), currency, lang, false);
   // La tariffa di consegna della zona, uguale a quella del Payment Link.
   const consegna = buy ? formatPrice(buy.shipping, buy.currency, lang) : "";
 
   return (
-    <div className={`sx ${titoli.variable}`}>
+    <div className={`sx ${titoli.variable} ${etichette.variable}`}>
       <header className="sx-top">
+        <span aria-hidden="true" />
         <nav className="sx-menu" aria-label="Menu">
           {(Object.keys(PATH) as Pagina[]).map((p) => (
             <Link key={p} href={PATH[p][lang]} aria-current={p === pagina ? "page" : undefined}>{t.menu[p]}</Link>
@@ -192,8 +205,7 @@ export async function Sito({ lang, zone, pagina = "home" }: { lang: Lang; zone: 
         {/* Dove chiudere: la cartina si ferma dove finisce il bocchino e inizia il tubo kraft (34% del filtro). */}
         <figure className="sx-fig" aria-hidden="true">
           <span className="sx-fig-mark"><span>{t.rollLabel}</span></span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/sito/filtro-pulito.webp" alt="" width={880} height={147} />
+          <Filtro />
         </figure>
         <ul className="sx-use-list">
           <li>
@@ -213,26 +225,41 @@ export async function Sito({ lang, zone, pagina = "home" }: { lang: Lang; zone: 
         <a href="#prova" className="sx-doubt">{t.doubt} <span aria-hidden="true">↓</span></a>
       </section>
 
-      {/* 3 · Frase finale, bustina e WhatsApp */}
+      {/* 3 · Acquisto: frase finale, bustina 3D che gira, prezzo e pulsante bianco */}
       <section id="prova" className="sx-slide sx-try">
         <h2 className="sx-try-title">
           {t.tryTitle.map((riga) => <span key={riga}>{riga}</span>)}
         </h2>
-        <Bustina4D alt={t.packAlt} />
-        <div className="sx-ctas">
-          {buy && (
-            <a href={buy.href} className="sx-btn sx-buy" rel="noopener">
-              {t.buy} <span>· {pezzi} pz · {price}</span>
-            </a>
-          )}
-          <button type="button" data-chat className="sx-btn sx-chat">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-            </svg>
-            {t.chat}
-          </button>
+        <p className="sx-try-sub">{t.trySub}</p>
+        <Bustina3D alt={t.packAlt} />
+        <p className="sx-spin" aria-hidden="true">{t.spin}</p>
+        <div className="sx-offer">
+          <p className="sx-offer-name">{t.product}</p>
+          <p className="sx-offer-price">{price}</p>
+          {buy && <p className="sx-offer-ship">{t.delivery(consegna)}</p>}
         </div>
-        <p className="sx-buy-note">{buy ? `${t.buyNote(consegna)} ` : ""}{t.chatNote}</p>
+        {buy ? (
+          <>
+            <a href={buy.href} className="sx-buy" rel="noopener">
+              <span>{t.buy}</span>
+              <i aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </i>
+            </a>
+            <p className="sx-secure">
+              <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+              {t.secure} · Apple Pay · Google Pay
+            </p>
+            <button type="button" data-chat className="sx-ask">{t.question} <u>{t.chat}</u></button>
+          </>
+        ) : (
+          <button type="button" data-chat className="sx-buy">
+            <span>{t.chat}</span>
+            <i aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </i>
+          </button>
+        )}
 
         <footer className="sx-foot">
           <p className="sx-adults">{t.adults}</p>
