@@ -103,21 +103,23 @@ describe("test di mercato con QR", () => {
 });
 
 describe("stripeLink", () => {
-  const base = { stripe: "", stripe_chf: "" };
+  const base = { stripe: "", stripe_eu: "", stripe_chf: "" };
   it("senza link il pulsante non compare", () => {
-    expect(stripeLink(base, "EUR")).toBeNull();
-    expect(stripeLink({ ...base, stripe: "non un link" }, "EUR")).toBeNull();
+    expect(stripeLink(base, "IT")).toBeNull();
+    expect(stripeLink({ ...base, stripe: "non un link" }, "IT")).toBeNull();
   });
-  it("usa il link in euro con la lingua del sito, anche scritto senza https", () => {
-    expect(stripeLink({ ...base, stripe: " buy.stripe.com/abc " }, "EUR", "en")).toEqual({
+  it("Italia: link italiano con la lingua del sito, anche scritto senza https", () => {
+    expect(stripeLink({ ...base, stripe: " buy.stripe.com/abc " }, "IT", "en")).toEqual({
       href: "https://buy.stripe.com/abc?locale=en",
       currency: "EUR",
+      shipping: 2.99,
     });
   });
-  it("dalla Svizzera usa il link in franchi, se c'è", () => {
-    const s = { stripe: "https://buy.stripe.com/eur", stripe_chf: "https://buy.stripe.com/chf" };
-    expect(stripeLink(s, "CHF")).toEqual({ href: "https://buy.stripe.com/chf?locale=it", currency: "CHF" });
-    expect(stripeLink({ ...s, stripe_chf: "" }, "CHF")).toEqual({ href: "https://buy.stripe.com/eur?locale=it", currency: "EUR" });
-    expect(stripeLink(s, "EUR")?.currency).toBe("EUR");
+  it("ogni zona usa solo il suo link e la sua tariffa", () => {
+    const s = { stripe: "https://buy.stripe.com/it", stripe_eu: "https://buy.stripe.com/eu", stripe_chf: "https://buy.stripe.com/ch" };
+    expect(stripeLink(s, "EU")).toEqual({ href: "https://buy.stripe.com/eu?locale=it", currency: "EUR", shipping: 7.99 });
+    expect(stripeLink(s, "CH")).toEqual({ href: "https://buy.stripe.com/ch?locale=it", currency: "CHF", shipping: 3.99 });
+    expect(stripeLink({ ...s, stripe_eu: "" }, "EU")).toBeNull();
+    expect(stripeLink({ ...s, stripe_chf: "" }, "CH")).toBeNull();
   });
 });

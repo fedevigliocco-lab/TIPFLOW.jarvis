@@ -2,7 +2,7 @@ import { Anton } from "next/font/google";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { getSettings, linkTarget, stripeLink } from "@/lib/qr";
-import { bagPrice, formatPrice, type Currency } from "@/lib/valuta";
+import { bagPrice, formatPrice, type Zone } from "@/lib/valuta";
 import { AgeGate } from "./AgeGate";
 import { Bustina4D } from "./Bustina4D";
 import { LogoShine } from "./LogoShine";
@@ -10,8 +10,6 @@ import { SitoChat } from "./SitoChat";
 
 export type Lang = "it" | "en";
 
-// Costo di consegna fisso, uguale in euro e in franchi.
-const SHIPPING = 2.99;
 
 // Il font dei titoli (scelta di fede: "Street premium"), esposto come variabile CSS --font-titoli.
 const titoli = Anton({ subsets: ["latin"], weight: "400", variable: "--font-titoli" });
@@ -69,15 +67,15 @@ const T = {
   },
 } as const;
 
-export async function Sito({ lang, currency }: { lang: Lang; currency: Currency }) {
+export async function Sito({ lang, zone }: { lang: Lang; zone: Zone }) {
   const t = T[lang];
   const settings = await getSettings(await getDb());
   const instagram = linkTarget("instagram", settings);
-  const buy = stripeLink(settings, currency, lang);
+  const buy = stripeLink(settings, zone, lang);
   const pezzi = Number(settings.pezzi) || 100;
   const price = buy ? formatPrice(bagPrice(settings, buy.currency), buy.currency, lang, false) : "";
-  // Consegna fissa (decisione di fede, 15 dic 2026): 2,99 nella valuta del link, da impostare uguale nel Payment Link di Stripe.
-  const consegna = buy ? formatPrice(SHIPPING, buy.currency, lang) : "";
+  // La tariffa di consegna della zona, uguale a quella del Payment Link.
+  const consegna = buy ? formatPrice(buy.shipping, buy.currency, lang) : "";
 
   return (
     <div className={`sx ${titoli.variable}`}>

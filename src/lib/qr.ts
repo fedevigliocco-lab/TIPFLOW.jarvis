@@ -3,7 +3,7 @@ import type { Db } from "./db";
 // Il test di mercato: QR sui pacchi → pagina pubblica → WhatsApp, Instagram o sito.
 // Le stesse impostazioni (numero, prezzo) servono anche al sito vetrina.
 
-export const SETTING_KEYS = ["titolo", "testo", "whatsapp", "messaggio_whatsapp", "messaggio_whatsapp_en", "instagram", "sito", "prezzo", "prezzo_chf", "pezzi", "stripe", "stripe_chf"] as const;
+export const SETTING_KEYS = ["titolo", "testo", "whatsapp", "messaggio_whatsapp", "messaggio_whatsapp_en", "instagram", "sito", "prezzo", "prezzo_chf", "pezzi", "stripe", "stripe_eu", "stripe_chf"] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 export type Settings = Record<SettingKey, string>;
 
@@ -191,20 +191,23 @@ export function linkTarget(kind: LinkKind, settings: Settings, lang: WaLang = "i
 }
 
 // Il Payment Link di Stripe per il pulsante "Acquista" del sito (Stripe raccoglie indirizzo, telefono e consegna).
-// Chi visita dalla Svizzera usa quello in franchi, se fede l'ha messo; altrimenti quello in euro.
-// Restituisce anche la valuta del link, così il prezzo sul pulsante è quello che si paga davvero. null = niente pulsante.
+// Un link per zona, perché in Stripe la tariffa di consegna vale per tutti i paesi del link:
+// Italia (stripe, 2,99 €), resto d'Europa (stripe_eu, 7,99 €), Svizzera (stripe_chf, CHF 3.99).
+// Se manca il link della zona il pulsante non compare: un link di un'altra zona non accetterebbe l'indirizzo.
+export const SHIPPING: Record<"IT" | "EU" | "CH", number> = { IT: 2.99, EU: 7.99, CH: 3.99 };
+const ZONE_KEY = { IT: "stripe", EU: "stripe_eu", CH: "stripe_chf" } as const;
+
 export function stripeLink(
-  settings: Pick<Settings, "stripe" | "stripe_chf">,
-  currency: "EUR" | "CHF",
+  settings: Pick<Settings, "stripe" | "stripe_eu" | "stripe_chf">,
+  zone: "IT" | "EU" | "CH",
   lang: WaLang = "it",
-): { href: string; currency: "EUR" | "CHF" } | null {
-  const chf = currency === "CHF" ? linkHref(settings.stripe_chf) : null;
-  const href = chf ?? linkHref(settings.stripe);
+): { href: string; currency: "EUR" | "CHF"; shipping: number } | null {
+  const href = linkHref(settings[ZONE_KEY[zone]]);
   if (!href) return null;
   // La pagina di pagamento di Stripe nella lingua del sito.
   const url = new URL(href);
   if (/(^|\.)stripe\.com$/i.test(url.hostname) && !url.searchParams.has("locale")) url.searchParams.set("locale", lang);
-  return { href: url.toString(), currency: chf ? "CHF" : "EUR" };
+  return { href: url.toString(), currency: zone === "CH" ? "CHF" : "EUR", shipping: SHIPPING[zone] };
 }
 
 // Accetta anche "buy.stripe.com/..." scritto senza https://. null se non è un link.
