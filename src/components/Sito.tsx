@@ -249,8 +249,8 @@ export async function Sito({
         <div className="sx-offer">
           <p className="sx-offer-name">
             {t.product.split(" · ").map((parte, i) => <span key={parte}>{i > 0 && <i aria-hidden="true" />}{parte}</span>)}
+            <span className="sx-offer-price"><i aria-hidden="true" />{price}</span>
           </p>
-          <p className="sx-offer-price">{price}</p>
           {buy && <p className="sx-offer-ship">{t.delivery(consegna)}</p>}
         </div>
         {buy ? (
