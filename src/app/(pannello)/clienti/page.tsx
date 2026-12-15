@@ -191,8 +191,8 @@ export default async function Clienti({
       {salvato && <div className="notice">Salvato: l&apos;agente lo usa dal prossimo messaggio.</div>}
       <form action={saveAgentFacts} className="card form-grid">
         <label>
-          Costo della consegna (Milano centro, Lugano)
-          <textarea name="spedizione" defaultValue={facts.spedizione} placeholder="Se vuoto: Milano centro 1,50 €, Lugano CHF 1.50 (entro 5 giorni lavorativi), resto d&apos;Italia 3,99 €." />
+          Costo della consegna
+          <textarea name="spedizione" defaultValue={facts.spedizione} placeholder="Se vuoto: 3,99 € fisso in tutta Italia (entro 5 giorni lavorativi); Svizzera da verificare." />
         </label>
         <label>
           Altri modi di pagare, per gli ordini presi in chat (facoltativo: il link Stripe lo prende da Impostazioni)
