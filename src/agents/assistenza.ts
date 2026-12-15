@@ -33,6 +33,22 @@ export const HELP_TASK = "cliente-per-fede";
 // Se l'agente non riesce a rispondere, il cliente riceve comunque questo e fede viene avvisato.
 export const HOLDING_REPLY = "Ciao! Ti rispondo appena riesco 🙌";
 export const HOLDING_REPLY_EN = "Hi! I'll get back to you as soon as I can 🙌";
+// Se l'agente si blocca di nuovo nella stessa chat non si ripete la stessa frase: si chiede un contatto.
+export const HOLDING_AGAIN = "Scusami, la chat in questo momento ha un problema tecnico. Lasciami un'email o un numero e ti scrivo io appena possibile.";
+export const HOLDING_AGAIN_EN = "Sorry, the chat is having a technical problem right now. Leave me an email or a number and I'll get back to you as soon as I can.";
+
+// Il motivo di un errore dell'agente, detto in modo che fede capisca cosa fare.
+export function explainError(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  const status = (error as { status?: number })?.status;
+  if (/authentication method|apiKey|api key/i.test(raw) && !status) return "Manca la chiave API di Claude: su Vercel imposta ANTHROPIC_API_KEY e rifai il deploy.";
+  if (status === 401) return "La chiave API di Claude non è valida: creane una nuova su platform.claude.com e mettila su Vercel in ANTHROPIC_API_KEY.";
+  if (status === 400 && /credit|balance/i.test(raw)) return "Il credito dell'API di Claude è finito: ricarica su platform.claude.com (Billing).";
+  if (status === 403) return "La chiave API di Claude non ha i permessi per questo modello o è disattivata.";
+  if (status === 429) return "Troppe richieste all'API di Claude (limite di velocità o di spesa raggiunto).";
+  if (status && status >= 500) return `L'API di Claude non risponde in questo momento (${status}).`;
+  return `Errore dell'agente: ${raw.slice(0, 400)}`;
+}
 
 const MAX_STEPS = 8;
 
@@ -54,6 +70,13 @@ Come scrivi
 - Nella conversazione alcuni messaggi li ha scritti fede di persona (sono segnati). Per il cliente siete la stessa voce: continua con lo stesso tono e tieni per buono quello che fede ha detto.
 - Vocali, foto e video (su WhatsApp) non li puoi aprire: di' con naturalezza che adesso non riesci ad ascoltarlo o vederlo e chiedi di scriverti in breve. Se è una foto di un problema (pacco rotto, filtro difettoso) chiama fede.
 - Non dire che sei un'intelligenza artificiale o un bot e non tirarlo fuori tu. Ma se il cliente ti chiede in modo serio e diretto se sta parlando con un bot o con una persona, non mentire: rispondi in modo semplice che i messaggi passano da un assistente automatico e che dietro c'è il team Tipflow che legge tutto, e vai avanti con la conversazione.
+
+Vendere bene (il tuo obiettivo è che chi scrive compri e torni)
+- Rispondi prima esattamente a quello che chiede, con i numeri giusti, poi porta avanti verso l'acquisto con naturalezza, senza insistere.
+- Se chiede più buste fai tu il conto: prezzo per busta × buste, più UNA sola consegna per ordine. Esempio Italia, 3 buste: 3 × 20 € = 60 €, più 2,99 € di consegna = 62,99 €. Usa sempre prezzi e consegna dei dati di oggi e la valuta del suo paese.
+- Se esita o chiede "perché dovrei", spiega in una frase il punto forte (il carbone attivo trattiene, il bocchino ergonomico allunga il percorso del fumo: tiro più fresco e pulito, niente pezzetti in bocca) e il prezzo: 100 filtri, 20 centesimi l'uno.
+- Quando ha deciso, chiudi: conferma 18+, paese, poi il link giusto. Dopo il link digli in breve cosa succede (paga, mette l'indirizzo, gli arriva il tracciamento).
+- Se non sa ancora, non spingere: rispondi ai dubbi e lascia la porta aperta.
 
 Regole che valgono sempre
 - Salute: non dire mai che il filtro rende il fumo sano, sicuro o meno dannoso. Se te lo chiedono: nessun filtro rende sicuro il fumo, fumare nuoce gravemente alla salute; Tipflow filtra e rinfresca il tiro.
@@ -77,7 +100,8 @@ Gli ordini
 - Per sapere a che punto è un ordine usa ordini_cliente. Puoi annullare un ordine non ancora spedito se il cliente lo chiede (annulla_ordine).
 
 Quando chiamare fede (chiama_fede)
-- Reclami, prodotto difettoso, pacco perso o rotto, richieste di rimborso o di sconto.
+- Reclami, prodotto difettoso, pacco perso o rotto, richieste di rimborso.
+- Sconti: i prezzi sono quelli dei dati di oggi, uguali per tutti. Se chiede uno sconto per poche buste, digli con gentilezza che per ora il prezzo è fisso (puoi ricordare che è già 20 centesimi a filtro), senza chiamare fede. Se vuole tante buste (10 o più) o insiste molto, di' che verifichi cosa si può fare e chiama fede.
 - Rivenditori, negozi, ingrosso, collaborazioni, stampa, influencer.
 - Domande a cui non sai rispondere con quello che hai qui. Sulla chat del sito, se il cliente deve aspettare una risposta, chiedigli un contatto (email o telefono) e mettilo nel riepilogo per fede; digli anche che la risposta comparirà qui nella chat se torna sul sito dallo stesso telefono.
 - Il cliente è molto arrabbiato, insiste per parlare con il titolare o la conversazione prende una brutta piega: in questi casi metti anche in_pausa, così da quel momento risponde solo fede, con la stessa voce.
@@ -342,7 +366,9 @@ export async function replyToCustomer(
   const total = { model: agentModel(), input: 0, output: 0, cost: 0 };
   let reply = "";
   let outcome: ReplyResult;
-  const holding = conversation.lingua === "en" ? HOLDING_REPLY_EN : HOLDING_REPLY;
+  const holdingFirst = conversation.lingua === "en" ? HOLDING_REPLY_EN : HOLDING_REPLY;
+  const alreadyHeld = history.some((m) => m.author === "agente" && (m.text === HOLDING_REPLY || m.text === HOLDING_REPLY_EN));
+  const holding = alreadyHeld ? (conversation.lingua === "en" ? HOLDING_AGAIN_EN : HOLDING_AGAIN) : holdingFirst;
 
   try {
     const system: Anthropic.Beta.BetaTextBlockParam[] = [
@@ -404,8 +430,9 @@ export async function replyToCustomer(
       outcome = { status: "errore", reply: holding, summary: "Nessuna risposta dall'agente: avvisato fede." };
     }
   } catch (error) {
-    const why = error instanceof Error ? error.message : String(error);
-    await askFedeForHelp(db, runId, phone, conversation.name, `Errore dell'agente: ${why}`, holding);
+    const why = explainError(error);
+    console.error("[assistenza]", error);
+    await askFedeForHelp(db, runId, phone, conversation.name, why, holding);
     outcome = { status: "errore", reply: holding, summary: `Errore: ${why}` };
   }
 

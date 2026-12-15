@@ -59,6 +59,11 @@ export default async function Clienti({
   const selectedMessages = selected ? await getMessages(db, selected.phone, 200) : [];
   const connected = whatsappConfigured();
   const email = emailConfigured();
+  // Se l'ultimo giro dell'agente è finito in errore, lo si dice subito in cima: i clienti stanno ricevendo solo la frase di riserva.
+  const [lastRun] = await db.query<{ status: string; summary: string | null; started_at: string }>(
+    "select status, summary, started_at from agent_runs where agent_id = 'assistenza-ordini' order by id desc limit 1",
+  );
+  const broken = lastRun?.status === "errore" ? lastRun : null;
   const web = selected ? isWebChat(selected.phone) : false;
 
   return (
@@ -70,6 +75,12 @@ export default async function Clienti({
         solo quando serve. Qui vedi tutto e puoi intervenire.
       </p>
 
+      {broken && (
+        <div className="notice bad">
+          <strong>L&apos;agente non sta rispondendo ai clienti</strong> (ultimo tentativo {when(broken.started_at)}).{" "}
+          {broken.summary?.replace(/^Errore: /, "")}
+        </div>
+      )}
       {!email && (
         <div className="notice">
           Gli avvisi (cliente che ha bisogno di te, nuovo ordine) arrivano in Oggi &gt; I tuoi da fare. Per riceverli anche
