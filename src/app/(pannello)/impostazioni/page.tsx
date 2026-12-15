@@ -58,18 +58,22 @@ export default async function Impostazioni({
         </label>
         <label>
           Prezzo in franchi, per chi visita dalla Svizzera
-          <input className="field" name="prezzo_chf" defaultValue={settings.prezzo_chf} inputMode="decimal" placeholder="25" />
+          <input className="field" name="prezzo_chf" defaultValue={settings.prezzo_chf} inputMode="decimal" placeholder="20" />
         </label>
         <label>
           Filtri nella busta
           <input className="field" name="pezzi" defaultValue={settings.pezzi} inputMode="numeric" placeholder="100" />
         </label>
         <label>
-          Link di pagamento Stripe in euro: sul sito compare il pulsante &quot;Acquista&quot;
+          Link Stripe per l&apos;Italia (consegna 2,99 €): sul sito compare il pulsante &quot;Acquista&quot;
           <input className="field" name="stripe" defaultValue={settings.stripe} placeholder="https://buy.stripe.com/..." inputMode="url" />
         </label>
         <label>
-          Link Stripe in franchi, per chi visita dalla Svizzera (se vuoto usa quello in euro)
+          Link Stripe per il resto d&apos;Europa, in euro (consegna 7,99 €)
+          <input className="field" name="stripe_eu" defaultValue={settings.stripe_eu} placeholder="https://buy.stripe.com/..." inputMode="url" />
+        </label>
+        <label>
+          Link Stripe per la Svizzera, in franchi (consegna CHF 3.99)
           <input className="field" name="stripe_chf" defaultValue={settings.stripe_chf} placeholder="https://buy.stripe.com/..." inputMode="url" />
         </label>
         <div className="actions">

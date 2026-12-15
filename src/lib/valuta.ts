@@ -13,14 +13,25 @@ export function currencyFor(headers: Headers, override?: string | null): Currenc
   return CHF_COUNTRIES.includes(country) ? "CHF" : "EUR";
 }
 
+// La zona di spedizione (decisione di fede, 15 dic 2026): Italia, resto d'Europa o Svizzera.
+// Ogni zona ha il suo Payment Link Stripe e la sua tariffa. Senza paese (es. in locale) vale l'Italia.
+export type Zone = "IT" | "EU" | "CH";
+
+export function zoneFor(headers: Headers, override?: string | null): Zone {
+  const country = (override || headers.get("x-vercel-ip-country") || "").trim().toUpperCase();
+  if (CHF_COUNTRIES.includes(country)) return "CH";
+  if (!country || ["IT", "SM", "VA"].includes(country)) return "IT";
+  return "EU";
+}
+
 function amount(value: string, fallback: number): number {
   const n = Number(value.replace(",", ".").replace(/[^\d.]/g, ""));
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
-// Il prezzo della busta nella valuta giusta. Il prezzo in franchi lo decide fede in Impostazioni (di base CHF 25): non è una conversione.
+// Il prezzo della busta nella valuta giusta. Il prezzo in franchi lo decide fede in Impostazioni (di base CHF 20, decisione di fede 15 dic 2026): non è una conversione.
 export function bagPrice(settings: Pick<Settings, "prezzo" | "prezzo_chf">, currency: Currency): number {
-  return currency === "CHF" ? amount(settings.prezzo_chf, 25) : amount(settings.prezzo, 20);
+  return currency === "CHF" ? amount(settings.prezzo_chf, 20) : amount(settings.prezzo, 20);
 }
 
 // "20,00 €" / "€20.00" in euro, "CHF 20.00" in franchi (come si scrive in Svizzera). decimals: false toglie ",00" sui tondi.

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Sito } from "@/components/Sito";
-import { currencyFor } from "@/lib/valuta";
+import { zoneFor } from "@/lib/valuta";
 
 export const dynamic = "force-dynamic";
 
@@ -13,5 +13,5 @@ export const metadata: Metadata = {
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ paese?: string }> }) {
   const { paese } = await searchParams;
-  return <Sito lang="it" currency={currencyFor(await headers(), paese)} />;
+  return <Sito lang="it" zone={zoneFor(await headers(), paese)} />;
 }
