@@ -62,7 +62,7 @@ insert into settings (key, value) values
 on conflict (key) do nothing;
 
 -- 15 dicembre 2026: i testi di partenza di novembre (consegna a mano gratis, PayPal, Satispay, contanti a Milano) non valgono più.
--- Regole di fede: consegna Milano centro e Lugano 1,50, altrove 3,99, garantita in 5 giorni lavorativi; si paga col link Stripe.
+-- Regole di fede: consegna 2,99 fissa in Italia (dal 15 dic sera), InPost locker tracciato, 3-10 giorni lavorativi; si paga col link Stripe.
 -- Si tolgono solo se sono ancora i testi di partenza (quello che fede ha scritto lui da Clienti resta): vuoto = l'agente usa le regole fisse.
 update settings set value = ''
 where key = 'spedizione' and value like 'Consegna a mano gratis in tutta Milano%';
