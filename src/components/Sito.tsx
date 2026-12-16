@@ -88,7 +88,6 @@ const T = {
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute. Nessun filtro rende sicuro il fumo.",
     next: "Scorri",
     talkTitle: "Parla con noi",
-    talkLead: "Scegli come preferisci: ti risponde una persona del team o il nostro assistente, a qualsiasi ora.",
     talk: {
       chat: { title: "Chat 24/7", note: "Rispondiamo subito, qui sul sito." },
       whatsapp: { title: "WhatsApp", note: "Scrivici dall'app." },
@@ -145,7 +144,6 @@ const T = {
     adults: "Adults only (18+). Smoking seriously harms your health. No filter makes smoking safe.",
     next: "Scroll",
     talkTitle: "Talk to us",
-    talkLead: "Pick the way you prefer: a member of the team or our assistant replies, at any hour.",
     talk: {
       chat: { title: "Chat 24/7", note: "We reply right away, here on the site." },
       whatsapp: { title: "WhatsApp", note: "Message us from the app." },
@@ -198,7 +196,6 @@ export async function Sito({
       {pagina === "parla" ? (
         <section className="sx-slide sx-talk">
           <h1>{t.talkTitle}</h1>
-          <p className="sx-talk-lead">{t.talkLead}</p>
           <div className="sx-talk-list">
             <button type="button" data-chat className="sx-talk-btn">
               <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
