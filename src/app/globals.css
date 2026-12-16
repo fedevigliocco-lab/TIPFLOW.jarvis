@@ -713,3 +713,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* Pulsanti (Provalo, Acquista, scelta pacchi) con lo stesso font dei titoli (16 dic, fede). */
 .sx-buy span { font-family: var(--font-titoli), sans-serif; text-transform: uppercase; font-size: 26px; letter-spacing: .1em; padding-left: .1em; }
 .sx-qty b { font-family: var(--font-titoli), sans-serif; font-size: 19px; letter-spacing: .06em; }
+/* Pagina QR, finestra 2 (16 dic, fede): solo Sito web e Instagram, con icone a linea sobrie. */
+.p-ico-row { display: inline-flex; align-items: center; gap: 12px; }
+.p-ico svg { flex: none; opacity: .9; }

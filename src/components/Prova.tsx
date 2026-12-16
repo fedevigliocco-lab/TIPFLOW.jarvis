@@ -9,7 +9,7 @@ const SPIN_SRC = "/prova/filtro-gira.webp";
 
 // La pagina di chi ha scansionato il QR sui campioni, come nel disegno di fede:
 // in alto il logo, sotto una finestra alla volta, sempre a schermo intero (non si scorre).
-// 18+ → Finestra 1: il voto con le emoji, obbligatorio → Finestra 2: Sito web, WhatsApp, Instagram.
+// 18+ → Finestra 1: il voto con le emoji, obbligatorio → Finestra 2: Sito web e Instagram (WhatsApp tolto finché Meta non è collegato).
 const T = {
   it: {
     gateTitle: "Solo maggiorenni",
@@ -133,10 +133,10 @@ export function Prova(props: ProvaProps) {
     setTimeout(() => setStep("link"), 700);
   };
 
-  const links: { key: string; label: string; sub?: string; href: string | null; className?: string }[] = [
-    { key: "sito", label: t.site, href: `/vai/sito${from}` },
-    { key: "whatsapp", label: t.whatsapp, sub: t.whatsappSub, href: props.hasWhatsapp ? `/vai/whatsapp${from}${lang === "en" ? `${from ? "&" : "?"}lang=en` : ""}` : null, className: "p-wa" },
-    { key: "instagram", label: t.instagram, href: props.hasInstagram ? `/vai/instagram${from}` : null, className: "p-ig" },
+  // WhatsApp tolto (16 dic, fede): Meta non ha collegato il numero. Icone a linea come sul retro della bustina.
+  const links: { key: string; label: string; sub?: string; href: string | null; icon: React.ReactNode }[] = [
+    { key: "sito", label: t.site, href: `/vai/sito${from}`, icon: <GlobeIcon /> },
+    { key: "instagram", label: t.instagram, href: props.hasInstagram ? `/vai/instagram${from}` : null, icon: <InstagramIcon /> },
   ];
 
   return (
@@ -184,13 +184,13 @@ export function Prova(props: ProvaProps) {
             <p className="p-hint">{t.linksHint}</p>
             {links.map((l) =>
               l.href ? (
-                <a key={l.key} href={l.href} className={`p-btn p-big ${l.className ?? ""}`}>
-                  {l.label}
+                <a key={l.key} href={l.href} className="p-btn p-big p-ico">
+                  <span className="p-ico-row">{l.icon}{l.label}</span>
                   {l.sub && <small>{l.sub}</small>}
                 </a>
               ) : (
-                <span key={l.key} className="p-btn p-big p-off" aria-disabled="true">
-                  {l.label}
+                <span key={l.key} className="p-btn p-big p-off p-ico" aria-disabled="true">
+                  <span className="p-ico-row">{l.icon}{l.label}</span>
                   <small>{t.soon}</small>
                 </span>
               ),
@@ -224,5 +224,24 @@ export function Prova(props: ProvaProps) {
         </div>
       )}
     </div>
+  );
+}
+
+function GlobeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+    </svg>
   );
 }
