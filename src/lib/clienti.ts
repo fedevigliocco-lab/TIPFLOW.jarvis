@@ -151,7 +151,7 @@ const conversationSelect = `
 
 export async function listConversations(db: Db): Promise<Conversation[]> {
   return db.query<Conversation>(
-    `${conversationSelect} where c.phone <> $1 order by c.serve_fede desc, c.last_message_at desc limit 100`,
+    `${conversationSelect} where c.phone <> $1 order by c.serve_fede desc, c.last_message_at desc limit 1000`,
     [PROVA_PHONE],
   );
 }

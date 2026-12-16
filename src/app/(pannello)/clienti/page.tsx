@@ -56,7 +56,7 @@ export default async function Clienti({
     getAssistenzaSettings(db),
   ]);
   const selected = tel && tel !== PROVA_PHONE ? await getConversation(db, tel) : null;
-  const selectedMessages = selected ? await getMessages(db, selected.phone, 200) : [];
+  const selectedMessages = selected ? await getMessages(db, selected.phone, 2000) : [];
   const connected = whatsappConfigured();
   const email = emailConfigured();
   // Se l'ultimo giro dell'agente è finito in errore, lo si dice subito in cima: i clienti stanno ricevendo solo la frase di riserva.

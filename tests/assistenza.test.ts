@@ -44,6 +44,20 @@ afterEach(async () => {
 });
 
 describe("agente Assistenza", () => {
+  it("non fa mai leggere al cliente il nome di fede: fa riscrivere, poi frase neutra", async () => {
+    await addMessage(db, { phone: PHONE, author: "cliente", text: "Mi fate uno sconto?" });
+    const { client, calls } = fakeClient([say("Chiedo a fede e ti dico!"), say("Verifichiamo e ti facciamo sapere a breve!")]);
+    const result = await replyToCustomer(db, PHONE, { client });
+    expect(result).toMatchObject({ status: "risposto", reply: "Verifichiamo e ti facciamo sapere a breve!" });
+    expect(calls).toHaveLength(2);
+
+    await addMessage(db, { phone: PHONE, author: "cliente", text: "E allora?" });
+    const second = fakeClient([say("Il titolare decide domani"), say("Lo dice Federico")]);
+    const again = await replyToCustomer(db, PHONE, { client: second.client });
+    expect(again.status).toBe("risposto");
+    expect(again.reply).not.toMatch(/fede|titolare/i);
+  });
+
   it("risponde al cliente con i dati di oggi e registra il giro", async () => {
     await addMessage(db, { phone: PHONE, author: "cliente", text: "Quanto costano?", name: "Luca" });
     const { client, calls } = fakeClient([say("Una busta da 100 filtri costa 20 €!")]);
@@ -112,7 +126,7 @@ describe("agente Assistenza", () => {
     await addMessage(db, { phone: PHONE, author: "cliente", text: "Voglio parlare con una persona, il pacco è arrivato rotto" });
     const { client } = fakeClient([
       use("chiama_fede", { motivo: "pacco rotto", riepilogo: "Il cliente dice che il pacco è rotto", in_pausa: true }),
-      say("Mi dispiace! Ho girato tutto a fede, ti scrive a breve."),
+      say("Mi dispiace! Verifichiamo subito e ti scriviamo a breve."),
     ]);
     await replyToCustomer(db, PHONE, { client });
 
@@ -227,7 +241,7 @@ describe("chat del sito", () => {
     await addMessage(db, { phone: id, author: "cliente", text: "Hello?" });
     const { client } = fakeClient([]);
     const result = await replyToCustomer(db, id, { client });
-    expect(result.reply).toBe("Hi! I'll get back to you as soon as I can 🙌");
+    expect(result.reply).toBe("Hi! We'll get back to you as soon as we can 🙌");
     const tasks = await listTasks(db);
     expect(tasks.some((t) => t.title.includes("Chat del sito") || t.title.includes("chat del sito"))).toBe(true);
   });
@@ -256,5 +270,16 @@ describe("link per paese", () => {
     expect(system).toContain("https://buy.stripe.com/ch");
     expect(system).toContain("https://buy.stripe.com/eu");
     expect(system).toContain("7,99");
+  });
+
+  it("da 2 buste consegna gratis solo dove c'è il link apposta", async () => {
+    await db.query("insert into settings (key, value) values ('stripe', 'buy.stripe.com/it'), ('stripe_2', 'buy.stripe.com/it2')");
+    await addMessage(db, { phone: PHONE, author: "cliente", text: "Ciao" });
+    const { client, calls } = fakeClient([say("Ciao!")]);
+    await replyToCustomer(db, PHONE, { client });
+    const system = JSON.stringify(calls[0].system);
+    expect(system).toContain("https://buy.stripe.com/it2");
+    expect(system).toContain("Consegna GRATIS da 2 buste in su per: Italia.");
+    expect(system).toContain("Per le altre zone la consegna si paga");
   });
 });
