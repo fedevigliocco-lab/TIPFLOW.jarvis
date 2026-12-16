@@ -11,6 +11,11 @@ import { LogoShine } from "./LogoShine";
 import { SitoChat } from "./SitoChat";
 
 export type Lang = "it" | "en";
+// WhatsApp tolto dal sito (16 dic, fede): Meta non ha ancora collegato il numero, i clienti usano la chat del sito.
+// Rimettere true quando WhatsApp funziona.
+const MOSTRA_WHATSAPP = false;
+// L'email di contatto scelta da fede (16 dic): si può cambiare in Jarvis > Impostazioni.
+const EMAIL_PREDEFINITA = "tipflow.infocollab@gmail.com";
 // Le voci del menu in alto (scelta di fede, 15 dic 2026): Home = le tre slide, Parla con noi = chat, WhatsApp, email.
 export type Pagina = "home" | "acquista" | "parla";
 
@@ -168,7 +173,7 @@ export async function Sito({
   const fontVars = fontStyle({ titoli: font("titoli"), etichette: font("etichette"), testo: font("testo") });
   const instagram = linkTarget("instagram", settings);
   const whatsapp = linkTarget("whatsapp", settings, lang);
-  const email = emailHref(settings.email);
+  const email = emailHref(settings.email || EMAIL_PREDEFINITA);
   const buy = stripeLink(settings, zone, lang);
   // Da 2 pacchi consegna gratis: compare solo se c'è anche il link "normale" della zona.
   const buyMore = buy ? stripeLink(settings, zone, lang, true) : null;
@@ -199,7 +204,7 @@ export async function Sito({
               <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
               <span><b>{t.talk.chat.title}</b><small><i className="sx-online" aria-hidden="true" />{t.talk.chat.note}</small></span>
             </button>
-            {whatsapp ? (
+            {MOSTRA_WHATSAPP && (whatsapp ? (
               <a href={`/vai/whatsapp?da=sito&lang=${lang}`} className="sx-talk-btn" rel="noopener">
                 <WaIcon />
                 <span><b>{t.talk.whatsapp.title}</b><small>{t.talk.whatsapp.note}</small></span>
@@ -209,7 +214,7 @@ export async function Sito({
                 <WaIcon />
                 <span><b>{t.talk.whatsapp.title}</b><small>{t.soon}</small></span>
               </span>
-            )}
+            ))}
             {email ? (
               <a href={email} className="sx-talk-btn">
                 <MailIcon />
