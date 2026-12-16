@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { FONT_KEYS, FONT_VARIABLES, fontStyle, type FontRole } from "@/lib/fonts";
 import { emailHref, getSettings, linkTarget, stripeLink } from "@/lib/qr";
+import Acquista from "./Acquista";
 import { bagPrice, formatPrice, type Zone } from "@/lib/valuta";
 import { AgeGate } from "./AgeGate";
 import { Bustina3D } from "./Bustina3D";
@@ -10,12 +11,18 @@ import { LogoShine } from "./LogoShine";
 import { SitoChat } from "./SitoChat";
 
 export type Lang = "it" | "en";
+// WhatsApp tolto dal sito (16 dic, fede): Meta non ha ancora collegato il numero, i clienti usano la chat del sito.
+// Rimettere true quando WhatsApp funziona.
+const MOSTRA_WHATSAPP = false;
+// L'email di contatto scelta da fede (16 dic): si può cambiare in Jarvis > Impostazioni.
+const EMAIL_PREDEFINITA = "tipflow.infocollab@gmail.com";
 // Le voci del menu in alto (scelta di fede, 15 dic 2026): Home = le tre slide, Parla con noi = chat, WhatsApp, email.
-export type Pagina = "home" | "parla";
+export type Pagina = "home" | "acquista" | "parla";
 
 // Gli indirizzi di ogni pagina nelle due lingue: il pulsante IT/EN resta sulla stessa pagina.
 const PATH: Record<Pagina, Record<Lang, string>> = {
   home: { it: "/", en: "/en" },
+  acquista: { it: "/acquista", en: "/en/buy" },
   parla: { it: "/parla-con-noi", en: "/en/contact" },
 };
 
@@ -31,7 +38,17 @@ const PATH: Record<Pagina, Record<Lang, string>> = {
 const T = {
   it: {
     otherLabel: "EN",
-    menu: { home: "Home", parla: "Parla con noi" },
+    menu: { home: "Home", acquista: "Acquista", parla: "Parla con noi" },
+    // Slide 3 della Home (16 dic, fede): la struttura del filtro, come sul retro della bustina.
+    structTitle: "Struttura del filtro",
+    struct: [
+      ["Bocchino ergonomico", "Presa comoda e sicura"],
+      ["Tappo in fibra", "Trattiene i granuli di carbone"],
+      ["Carbone attivo di cocco", "Filtra e rinfresca ogni tiro"],
+      ["Tappo in ceramica", "Flusso d'aria regolare"],
+    ],
+    structAlt: "Sezione del filtro Tipflow: bocchino, tappo in fibra, carbone attivo, tappo in ceramica",
+    toShop: "Provalo",
     tagline: "Better tip. Better flow.",
     brandTitle: "Filtro a carbone attivo con bocchino integrato.",
     brandText: [
@@ -61,6 +78,11 @@ const T = {
     question: "Hai una domanda?",
     buy: "Acquista",
     delivery: (consegna: string) => `Consegna ${consegna} · 3-10 giorni lavorativi`,
+    deliveryFree: "Consegna gratuita · 3-10 giorni lavorativi",
+    one: "1 pacco",
+    more: "2+ pacchi",
+    freeShip: "Consegna gratis",
+    freeBanner: "Consegna gratis da 2 pacchi",
     secure: "Pagamento sicuro con Stripe",
     spin: "Trascina per girarla",
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute. Nessun filtro rende sicuro il fumo.",
@@ -76,7 +98,16 @@ const T = {
   },
   en: {
     otherLabel: "IT",
-    menu: { home: "Home", parla: "Talk to us" },
+    menu: { home: "Home", acquista: "Buy", parla: "Talk to us" },
+    structTitle: "Filter structure",
+    struct: [
+      ["Ergonomic tip", "Comfortable, secure grip"],
+      ["Fiber cap", "Keeps the granules in"],
+      ["Coconut activated carbon", "Filters and cools every draw"],
+      ["Ceramic end cap", "Even airflow"],
+    ],
+    structAlt: "Cross-section of the Tipflow filter: tip, fiber cap, activated carbon, ceramic end cap",
+    toShop: "Try it",
     tagline: "Better tip. Better flow.",
     brandTitle: "Activated carbon filter with a built-in tip.",
     brandText: [
@@ -104,6 +135,11 @@ const T = {
     question: "Got a question?",
     buy: "Buy now",
     delivery: (consegna: string) => `Delivery ${consegna} · 3-10 working days`,
+    deliveryFree: "Free delivery · 3-10 working days",
+    one: "1 pack",
+    more: "2+ packs",
+    freeShip: "Free delivery",
+    freeBanner: "Free delivery on 2+ packs",
     secure: "Secure payment with Stripe",
     spin: "Drag to turn it",
     adults: "Adults only (18+). Smoking seriously harms your health. No filter makes smoking safe.",
@@ -137,8 +173,10 @@ export async function Sito({
   const fontVars = fontStyle({ titoli: font("titoli"), etichette: font("etichette"), testo: font("testo") });
   const instagram = linkTarget("instagram", settings);
   const whatsapp = linkTarget("whatsapp", settings, lang);
-  const email = emailHref(settings.email);
+  const email = emailHref(settings.email || EMAIL_PREDEFINITA);
   const buy = stripeLink(settings, zone, lang);
+  // Da 2 pacchi consegna gratis: compare solo se c'è anche il link "normale" della zona.
+  const buyMore = buy ? stripeLink(settings, zone, lang, true) : null;
   const pezzi = Number(settings.pezzi) || 100;
   const currency = buy?.currency ?? (zone === "CH" ? "CHF" : "EUR");
   const price = formatPrice(bagPrice(settings, currency), currency, lang, false);
@@ -166,7 +204,7 @@ export async function Sito({
               <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
               <span><b>{t.talk.chat.title}</b><small><i className="sx-online" aria-hidden="true" />{t.talk.chat.note}</small></span>
             </button>
-            {whatsapp ? (
+            {MOSTRA_WHATSAPP && (whatsapp ? (
               <a href={`/vai/whatsapp?da=sito&lang=${lang}`} className="sx-talk-btn" rel="noopener">
                 <WaIcon />
                 <span><b>{t.talk.whatsapp.title}</b><small>{t.talk.whatsapp.note}</small></span>
@@ -176,7 +214,7 @@ export async function Sito({
                 <WaIcon />
                 <span><b>{t.talk.whatsapp.title}</b><small>{t.soon}</small></span>
               </span>
-            )}
+            ))}
             {email ? (
               <a href={email} className="sx-talk-btn">
                 <MailIcon />
@@ -196,6 +234,7 @@ export async function Sito({
         </section>
       ) : (<>
 
+      {pagina === "home" && (<>
       {/* 1 · Apertura */}
       <section className="sx-slide sx-open">
         <div className="sx-a">
@@ -232,11 +271,41 @@ export async function Sito({
           {t.why.map((p) => <p key={p}>{p}</p>)}
           <p className="sx-why-end">{t.whyEnd}</p>
         </div>
-        <a href="#prova" className="sx-doubt">{t.doubt} <span aria-hidden="true">↓</span></a>
+        <a href="#struttura" className="sx-doubt">{t.doubt} <span aria-hidden="true">↓</span></a>
       </section>
 
-      {/* 3 · Acquisto: frase finale, bustina 3D che gira, prezzo e pulsante bianco */}
-      <section id="prova" className="sx-slide sx-try">
+      </>)}
+
+      {pagina === "home" ? (<>
+      {/* 3 · Struttura del filtro (come sul retro della bustina) e invito alla pagina Acquista */}
+      <section id="struttura" className="sx-slide sx-struct">
+        <h2>{t.structTitle}</h2>
+        <figure className="sx-struct-fig">
+          <img src="/sito/filtro-sezione.png" alt={t.structAlt} width={934} height={156} />
+          {[16, 40, 67, 95].map((x, i) => <span key={x} className="sx-struct-dot" style={{ left: `${x}%` }}>{i + 1}</span>)}
+        </figure>
+        <ol className="sx-struct-list">
+          {t.struct.map(([titolo, testo], i) => (
+            <li key={titolo}><span className="sx-struct-n">{i + 1}</span><b>{titolo}</b><small>{testo}</small></li>
+          ))}
+        </ol>
+        <Link href={PATH.acquista[lang]} className="sx-buy sx-struct-cta">
+          <span>{t.toShop}</span>
+          <i aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </i>
+        </Link>
+        <footer className="sx-foot">
+          <p className="sx-adults">{t.adults}</p>
+          <p>
+            {instagram && <><a href="/vai/instagram?da=sito">Instagram</a> · </>}
+            © {new Date().getFullYear()} Tipflow
+          </p>
+        </footer>
+      </section>
+      </>) : (<>
+      {/* Pagina Acquista (menu): frase finale, bustina 3D che gira, prezzo e pulsante bianco */}
+      <section id="prova" className="sx-slide sx-try sx-try-page">
         <h2 className="sx-try-title">
           {t.tryTitle.map((riga) => <span key={riga}>{riga}</span>)}
         </h2>
@@ -247,20 +316,24 @@ export async function Sito({
           {t.spin}
         </p>
         <div className="sx-offer">
+          {buy && (
+            <p className="sx-free">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><circle cx="7" cy="17.5" r="1.6" fill="currentColor" /><circle cx="17" cy="17.5" r="1.6" fill="currentColor" /></svg>
+              {t.freeBanner}
+            </p>
+          )}
           <p className="sx-offer-name">
             {t.product.split(" · ").map((parte, i) => <span key={parte}>{i > 0 && <i aria-hidden="true" />}{parte}</span>)}
             <span className="sx-offer-price"><i aria-hidden="true" />{price}</span>
           </p>
-          {buy && <p className="sx-offer-ship">{t.delivery(consegna)}</p>}
         </div>
         {buy ? (
           <>
-            <a href={buy.href} className="sx-buy" rel="noopener">
-              <span>{t.buy}</span>
-              <i aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </i>
-            </a>
+            <Acquista
+              one={{ href: buy.href, delivery: t.delivery(consegna) }}
+              more={buyMore && { href: buyMore.href, delivery: t.deliveryFree }}
+              t={{ buy: t.buy, one: t.one, onePrice: price, more: t.more, morePrice: t.freeShip }}
+            />
             <p className="sx-secure">
               <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
               {t.secure} · Apple Pay · Google Pay
@@ -284,6 +357,7 @@ export async function Sito({
           </p>
         </footer>
       </section>
+      </>)}
       </>)}
 
       <AgeGate lang={lang} />

@@ -4,7 +4,7 @@ import { isValidSession, SESSION_COOKIE } from "@/lib/auth";
 // Pagine aperte a tutti: il sito (italiano e inglese, Home e Parla con noi), il QR con la sua pagina (e il suo invio di voti e prenotazioni), l'accesso
 // le chiamate programmate (protette da CRON_SECRET) il webhook di WhatsApp (firmato da Meta) e la chat del sito. Tutto il resto è il pannello.
 function isPublic(pathname: string): boolean {
-  if (["/", "/en", "/parla-con-noi", "/en/contact"].includes(pathname)) return true;
+  if (["/", "/en", "/parla-con-noi", "/en/contact", "/acquista", "/en/buy"].includes(pathname)) return true;
   return ["/accesso", "/api/agenti/", "/api/whatsapp", "/api/prova", "/api/chat", "/q/", "/vai/", "/tipflow", "/sito/", "/prova/"].some((p) => pathname.startsWith(p));
 }
 

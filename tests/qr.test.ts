@@ -123,6 +123,12 @@ describe("stripeLink", () => {
     expect(stripeLink({ ...s, stripe_eu: "" }, "EU")).toBeNull();
     expect(stripeLink({ ...s, stripe_chf: "" }, "CH")).toBeNull();
   });
+  it("da 2 pacchi: link della zona senza spedizione", () => {
+    const s = { stripe: "https://buy.stripe.com/it", stripe_2: "https://buy.stripe.com/it2", stripe_chf_2: "https://buy.stripe.com/ch2" };
+    expect(stripeLink(s, "IT", "it", true)).toEqual({ href: "https://buy.stripe.com/it2?locale=it", currency: "EUR", shipping: 0 });
+    expect(stripeLink(s, "CH", "en", true)).toEqual({ href: "https://buy.stripe.com/ch2?locale=en", currency: "CHF", shipping: 0 });
+    expect(stripeLink(s, "EU", "it", true)).toBeNull();
+  });
 });
 
 describe("emailHref", () => {
