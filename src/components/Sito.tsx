@@ -12,11 +12,12 @@ import { SitoChat } from "./SitoChat";
 
 export type Lang = "it" | "en";
 // Le voci del menu in alto (scelta di fede, 15 dic 2026): Home = le tre slide, Parla con noi = chat, WhatsApp, email.
-export type Pagina = "home" | "parla";
+export type Pagina = "home" | "acquista" | "parla";
 
 // Gli indirizzi di ogni pagina nelle due lingue: il pulsante IT/EN resta sulla stessa pagina.
 const PATH: Record<Pagina, Record<Lang, string>> = {
   home: { it: "/", en: "/en" },
+  acquista: { it: "/acquista", en: "/en/buy" },
   parla: { it: "/parla-con-noi", en: "/en/contact" },
 };
 
@@ -32,7 +33,17 @@ const PATH: Record<Pagina, Record<Lang, string>> = {
 const T = {
   it: {
     otherLabel: "EN",
-    menu: { home: "Home", parla: "Parla con noi" },
+    menu: { home: "Home", acquista: "Acquista", parla: "Parla con noi" },
+    // Slide 3 della Home (16 dic, fede): la struttura del filtro, come sul retro della bustina.
+    structTitle: "Struttura del filtro",
+    struct: [
+      ["Bocchino ergonomico", "Presa comoda e sicura"],
+      ["Tappo in fibra", "Trattiene i granuli di carbone"],
+      ["Carbone attivo di cocco", "Filtra e rinfresca ogni tiro"],
+      ["Tappo in ceramica", "Flusso d'aria regolare"],
+    ],
+    structAlt: "Sezione del filtro Tipflow: bocchino, tappo in fibra, carbone attivo, tappo in ceramica",
+    toShop: "Provalo",
     tagline: "Better tip. Better flow.",
     brandTitle: "Filtro a carbone attivo con bocchino integrato.",
     brandText: [
@@ -82,7 +93,16 @@ const T = {
   },
   en: {
     otherLabel: "IT",
-    menu: { home: "Home", parla: "Talk to us" },
+    menu: { home: "Home", acquista: "Buy", parla: "Talk to us" },
+    structTitle: "Filter structure",
+    struct: [
+      ["Ergonomic tip", "Comfortable, secure grip"],
+      ["Fiber cap", "Keeps the granules in"],
+      ["Coconut activated carbon", "Filters and cools every draw"],
+      ["Ceramic end cap", "Even airflow"],
+    ],
+    structAlt: "Cross-section of the Tipflow filter: tip, fiber cap, activated carbon, ceramic end cap",
+    toShop: "Try it",
     tagline: "Better tip. Better flow.",
     brandTitle: "Activated carbon filter with a built-in tip.",
     brandText: [
@@ -209,6 +229,7 @@ export async function Sito({
         </section>
       ) : (<>
 
+      {pagina === "home" && (<>
       {/* 1 · Apertura */}
       <section className="sx-slide sx-open">
         <div className="sx-a">
@@ -245,11 +266,41 @@ export async function Sito({
           {t.why.map((p) => <p key={p}>{p}</p>)}
           <p className="sx-why-end">{t.whyEnd}</p>
         </div>
-        <a href="#prova" className="sx-doubt">{t.doubt} <span aria-hidden="true">↓</span></a>
+        <a href="#struttura" className="sx-doubt">{t.doubt} <span aria-hidden="true">↓</span></a>
       </section>
 
-      {/* 3 · Acquisto: frase finale, bustina 3D che gira, prezzo e pulsante bianco */}
-      <section id="prova" className="sx-slide sx-try">
+      </>)}
+
+      {pagina === "home" ? (<>
+      {/* 3 · Struttura del filtro (come sul retro della bustina) e invito alla pagina Acquista */}
+      <section id="struttura" className="sx-slide sx-struct">
+        <h2>{t.structTitle}</h2>
+        <figure className="sx-struct-fig">
+          <img src="/sito/filtro-sezione.png" alt={t.structAlt} width={934} height={156} />
+          {[16, 40, 67, 95].map((x, i) => <span key={x} className="sx-struct-dot" style={{ left: `${x}%` }}>{i + 1}</span>)}
+        </figure>
+        <ol className="sx-struct-list">
+          {t.struct.map(([titolo, testo], i) => (
+            <li key={titolo}><span className="sx-struct-n">{i + 1}</span><b>{titolo}</b><small>{testo}</small></li>
+          ))}
+        </ol>
+        <Link href={PATH.acquista[lang]} className="sx-buy sx-struct-cta">
+          <span>{t.toShop}</span>
+          <i aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </i>
+        </Link>
+        <footer className="sx-foot">
+          <p className="sx-adults">{t.adults}</p>
+          <p>
+            {instagram && <><a href="/vai/instagram?da=sito">Instagram</a> · </>}
+            © {new Date().getFullYear()} Tipflow
+          </p>
+        </footer>
+      </section>
+      </>) : (<>
+      {/* Pagina Acquista (menu): frase finale, bustina 3D che gira, prezzo e pulsante bianco */}
+      <section id="prova" className="sx-slide sx-try sx-try-page">
         <h2 className="sx-try-title">
           {t.tryTitle.map((riga) => <span key={riga}>{riga}</span>)}
         </h2>
@@ -301,6 +352,7 @@ export async function Sito({
           </p>
         </footer>
       </section>
+      </>)}
       </>)}
 
       <AgeGate lang={lang} />
