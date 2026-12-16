@@ -676,3 +676,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sx-qty button.on { border-color: #d9c39a; color: #f1f0ec; background: rgba(217, 195, 154, .06); }
 .sx-qty button.on small { color: #d9c39a; }
 .sx-offer-ship { margin: 0 0 14px !important; text-align: center; }
+/* Banner consegna gratis da 2 pacchi (16 dic, fede). */
+.sx-offer .sx-free { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px !important; padding: 7px 14px; border-radius: 999px;
+  background: rgba(217, 195, 154, .1); border: 1px solid rgba(217, 195, 154, .45); color: #e3cfa6;
+  font-family: var(--font-etichette), sans-serif; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; }
+.sx-offer { display: flex; flex-direction: column; align-items: center; }

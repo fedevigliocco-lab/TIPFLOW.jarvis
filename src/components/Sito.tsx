@@ -66,6 +66,7 @@ const T = {
     one: "1 pacco",
     more: "2+ pacchi",
     freeShip: "Consegna gratis",
+    freeBanner: "Consegna gratis da 2 pacchi",
     secure: "Pagamento sicuro con Stripe",
     spin: "Trascina per girarla",
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute. Nessun filtro rende sicuro il fumo.",
@@ -113,6 +114,7 @@ const T = {
     one: "1 pack",
     more: "2+ packs",
     freeShip: "Free delivery",
+    freeBanner: "Free delivery on 2+ packs",
     secure: "Secure payment with Stripe",
     spin: "Drag to turn it",
     adults: "Adults only (18+). Smoking seriously harms your health. No filter makes smoking safe.",
@@ -258,6 +260,12 @@ export async function Sito({
           {t.spin}
         </p>
         <div className="sx-offer">
+          {buy && (
+            <p className="sx-free">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><circle cx="7" cy="17.5" r="1.6" fill="currentColor" /><circle cx="17" cy="17.5" r="1.6" fill="currentColor" /></svg>
+              {t.freeBanner}
+            </p>
+          )}
           <p className="sx-offer-name">
             {t.product.split(" · ").map((parte, i) => <span key={parte}>{i > 0 && <i aria-hidden="true" />}{parte}</span>)}
             <span className="sx-offer-price"><i aria-hidden="true" />{price}</span>
