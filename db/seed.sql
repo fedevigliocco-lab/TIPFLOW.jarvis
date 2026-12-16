@@ -6,7 +6,7 @@ insert into agents (id, name, department, kind, status, description, schedule, s
   ('contenuti', 'Contenuti', 'Lancio', 'agente', 'in costruzione',
    'Apre e cura Instagram e TikTok: idee e copioni per i video, calendario dei post, numeri della settimana.', null, 20),
   ('vendite-negozi', 'Vendite ai negozi', 'Lancio', 'agente', 'in costruzione',
-   'Trova tabaccherie, smoke shop e grow shop, prepara i messaggi di presentazione e il listino all''ingrosso.', null, 30),
+   'Trova tabaccherie e smoke shop, prepara i messaggi di presentazione e il listino all''ingrosso.', null, 30),
   ('assistenza-ordini', 'Assistenza e ordini', 'Gestione', 'agente', 'spento',
    'Risponde ai clienti, ogni mattina dice cosa spedire, crea le etichette e manda il tracking. Si accende col primo ordine.', null, 40),
   ('magazzino-acquisti', 'Magazzino e acquisti', 'Gestione', 'agente', 'spento',

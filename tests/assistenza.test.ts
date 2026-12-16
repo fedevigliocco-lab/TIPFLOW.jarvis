@@ -251,9 +251,8 @@ describe("chat del sito", () => {
     const { client, calls } = fakeClient([say("Ciao!")]);
     await replyToCustomer(db, PHONE, { client });
     const system = JSON.stringify(calls[0].system).toLowerCase();
-    // Le parole compaiono solo nella regola che le vieta.
-    expect(system.split("miscela").length - 1).toBe(1);
-    expect(system.split("cioccolato").length - 1).toBe(1);
+    // Nessun richiamo, neanche in codice, a sostanze diverse dal tabacco.
+    for (const w of ["hash", "miscela", "cioccolato", "cannabis", "grow shop"]) expect(system).not.toContain(w);
   });
 });
 
