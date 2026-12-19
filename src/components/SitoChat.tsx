@@ -11,10 +11,10 @@ type Msg = { id: number; from: "tu" | "tipflow"; text: string; at: string; pendi
 const T = {
   it: {
     open: "Chat",
-    title: "Flo",
+    title: "Franco",
     status: "Customer care TIPFLOW · online 24/7",
-    // Presentazione del customer care (fede, 19 dic 2026): un nome, Flo, per dare professionalità e fiducia.
-    hello: "Ciao, sono Flo del customer care TIPFLOW 👋\nTi seguo 24 ore su 24 su prodotto, prezzi, consegna e ordini, e se serve coinvolgo subito il resto del team. Dimmi pure.",
+    // Presentazione del customer care (fede, 19 dic 2026): un nome, Franco (scelto da fede al posto di Flo), per dare professionalità e fiducia.
+    hello: "Ciao, sono Franco del customer care TIPFLOW 👋\nTi seguo 24 ore su 24 su prodotto, prezzi, consegna e ordini, e se serve coinvolgo subito il resto del team. Dimmi pure.",
     placeholder: "Scrivi un messaggio",
     send: "Invia",
     close: "Chiudi la chat",
@@ -27,9 +27,9 @@ const T = {
   },
   en: {
     open: "Chat",
-    title: "Flo",
+    title: "Franco",
     status: "TIPFLOW customer care · online 24/7",
-    hello: "Hi, I'm Flo from TIPFLOW customer care 👋\nI'm here 24/7 for product, prices, delivery and orders, and I loop in the rest of the team whenever needed. Go ahead.",
+    hello: "Hi, I'm Franco from TIPFLOW customer care 👋\nI'm here 24/7 for product, prices, delivery and orders, and I loop in the rest of the team whenever needed. Go ahead.",
     placeholder: "Write a message",
     send: "Send",
     close: "Close chat",
