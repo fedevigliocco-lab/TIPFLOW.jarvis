@@ -63,7 +63,7 @@ export default async function Impostazioni({
         </label>
         <label>
           Prezzo in franchi, per chi visita dalla Svizzera
-          <input className="field" name="prezzo_chf" defaultValue={settings.prezzo_chf} inputMode="decimal" placeholder="20" />
+          <input className="field" name="prezzo_chf" defaultValue={settings.prezzo_chf} inputMode="decimal" placeholder="18.90" />
         </label>
         <label>
           Filtri nella busta
@@ -78,7 +78,7 @@ export default async function Impostazioni({
           <input className="field" name="stripe_eu" defaultValue={settings.stripe_eu} placeholder="https://buy.stripe.com/..." inputMode="url" />
         </label>
         <label>
-          Link Stripe per la Svizzera, in franchi (consegna CHF 3.99)
+          Link Stripe per la Svizzera, in franchi (consegna CHF 4.50)
           <input className="field" name="stripe_chf" defaultValue={settings.stripe_chf} placeholder="https://buy.stripe.com/..." inputMode="url" />
         </label>
         <p className="meta">Da 2 buste in su la consegna è gratis: per ogni zona un Payment Link senza spedizione, con quantità minima 2. L&apos;agente della chat lo manda a chi ne prende 2 o più; se manca, manda il link normale (con spedizione).</p>

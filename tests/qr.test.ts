@@ -119,7 +119,7 @@ describe("stripeLink", () => {
   it("ogni zona usa solo il suo link e la sua tariffa", () => {
     const s = { stripe: "https://buy.stripe.com/it", stripe_eu: "https://buy.stripe.com/eu", stripe_chf: "https://buy.stripe.com/ch" };
     expect(stripeLink(s, "EU")).toEqual({ href: "https://buy.stripe.com/eu?locale=it", currency: "EUR", shipping: 7.99 });
-    expect(stripeLink(s, "CH")).toEqual({ href: "https://buy.stripe.com/ch?locale=it", currency: "CHF", shipping: 3.99 });
+    expect(stripeLink(s, "CH")).toEqual({ href: "https://buy.stripe.com/ch?locale=it", currency: "CHF", shipping: 4.5 });
     expect(stripeLink({ ...s, stripe_eu: "" }, "EU")).toBeNull();
     expect(stripeLink({ ...s, stripe_chf: "" }, "CH")).toBeNull();
   });

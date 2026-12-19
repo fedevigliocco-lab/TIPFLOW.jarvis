@@ -49,6 +49,14 @@ with fatto as (
 update settings set value = '18.90'
 where key = 'prezzo' and value in ('20', '20,00', '20.00', '20,0', '20.0') and exists (select 1 from fatto);
 
+-- Anche in Svizzera CHF 18.90 a busta (fede, 19 dic 2026: Payment Link CHF 18.90 + 4.50 di consegna). Una sola volta.
+with fatto as (
+  insert into settings (key, value) values ('agg_prezzo_chf_1890', '1') on conflict (key) do nothing returning key
+)
+insert into settings (key, value) select 'prezzo_chf', '18.90' from fatto
+on conflict (key) do update set value = excluded.value
+where settings.value in ('', '20', '20,00', '20.00', '20.0', '25', '25.00');
+
 insert into qr_codes (code, label) values
   ('p1', 'Primi pacchi (giro dell''amico)')
 on conflict (code) do nothing;
