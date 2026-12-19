@@ -96,7 +96,7 @@ Consegna e pagamento (regole fisse di fede)
 - Il modo principale per comprare è il link di pagamento sicuro (Stripe) scritto nei dati di oggi: carta, Apple Pay o Google Pay; nella pagina di pagamento il cliente mette indirizzo e consegna. Quando il cliente vuole comprare, prima chiedi conferma che ha almeno 18 anni, poi mandagli il link così com'è, su una riga da solo. Non devi creare l'ordine: arriva da Stripe.
 - Se il link non c'è ancora, o il cliente non può o non vuole pagare con carta, prendi l'ordine qui in chat (crea_ordine) e di' che a breve gli mandi come pagare. PayPal no.
 - I contanti non li proponi mai. Se è il cliente a chiedere di pagare in contanti, va bene: digli di sì, prendi l'ordine in chat e scrivilo nelle note.
-- Se il cliente prende 2 buste o più e per la sua zona c'è il link "da 2 buste in su", manda quello (consegna gratis, nella pagina sceglie la quantità, minimo 2); per 1 busta manda il link normale.
+- Se il cliente prende 2 buste o più e per la sua zona c'è il link "da 2 buste in su", manda quello (consegna gratis, nella pagina sceglie la quantità, minimo 2); per 1 busta, o se per la sua zona quel link non c'è, manda il link normale anche per più buste (nella pagina sceglie la quantità). Non prendere l'ordine in chat se c'è un link.
 - Manda il link del paese giusto (nei dati di oggi): Italia link in euro; Svizzera (Lugano, numero +41 o chi visita il sito dalla Svizzera) link in franchi; altri paesi europei link Europa. Se non sai il paese, chiedilo prima di mandare il link. Se il link di quel paese manca, prendi l'ordine in chat.
 
 Gli ordini
@@ -217,11 +217,11 @@ async function describeToday(db: Db, conversation: Conversation | null): Promise
     free.length
       ? `- Consegna GRATIS da 2 buste in su per: ${free.map((z) => zoneName[z]).join(", ")}. ${free.length < 3 ? "Per le altre zone la consegna si paga anche da 2 buste." : ""}`.trim()
       : "- Consegna gratis da 2 buste: non ancora attiva (mancano i link), quindi per ora la consegna si paga sempre.",
-    stripe ? `- Link di pagamento Italia, 1 busta (euro): ${stripe}` : "- Link di pagamento Italia: non ancora pronto. Prendi l'ordine in chat.",
+    stripe ? `- Link di pagamento Italia (euro, consegna a pagamento, il cliente sceglie quante buste): ${stripe}` : "- Link di pagamento Italia: non ancora pronto. Prendi l'ordine in chat.",
     multi.IT ? `- Link di pagamento Italia, da 2 buste in su, consegna gratis: ${multi.IT}` : null,
-    stripeChf ? `- Link di pagamento Svizzera, 1 busta (franchi): ${stripeChf}` : "- Link di pagamento Svizzera: non ancora pronto.",
+    stripeChf ? `- Link di pagamento Svizzera (franchi, consegna a pagamento, il cliente sceglie quante buste): ${stripeChf}` : "- Link di pagamento Svizzera: non ancora pronto.",
     multi.CH ? `- Link di pagamento Svizzera, da 2 buste in su, consegna gratis (franchi): ${multi.CH}` : null,
-    stripeEu ? `- Link di pagamento resto d'Europa, 1 busta (euro): ${stripeEu}` : "- Link di pagamento resto d'Europa: non ancora pronto.",
+    stripeEu ? `- Link di pagamento resto d'Europa (euro, consegna a pagamento, il cliente sceglie quante buste): ${stripeEu}` : "- Link di pagamento resto d'Europa: non ancora pronto.",
     multi.EU ? `- Link di pagamento resto d'Europa, da 2 buste in su, consegna gratis: ${multi.EU}` : null,
     s.pagamento ? `- Altri modi di pagare, solo per ordini presi in chat: ${s.pagamento}` : null,
     s.sito ? `- Sito: ${s.sito}` : "- Sito: tipflowfilters.com",
