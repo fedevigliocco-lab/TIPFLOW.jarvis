@@ -286,6 +286,19 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .p-big small { font-size: 12px; font-weight: 600; opacity: .75; margin-top: 2px; }
 .p-ig { background: linear-gradient(90deg, #f58529, #dd2a7b 50%, #8134af); border-color: transparent; color: #fff; }
 .p-off { opacity: .45; cursor: default; }
+/* Email facoltativa sotto i pulsanti (19 dic): compatta, la finestra non deve scorrere. */
+.p-mail { margin-top: 8px; padding-top: 12px; border-top: 1px solid rgba(127, 127, 127, .25); }
+.p-mail-title { font-weight: 800; margin: 0; }
+.p-mail-hint { color: #b9b8b2; font-size: 13px; margin: 2px 0 8px; }
+.p-mail-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.p-mail input { width: 100%; min-width: 0; font: inherit; font-size: 16px; color: var(--text); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; }
+.p-mail input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+.p-mail button { font: inherit; font-weight: 800; font-size: 15px; border-radius: 12px; padding: 0 16px; cursor: pointer;
+  background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); }
+.p-mail button:disabled { opacity: .5; cursor: default; }
+.p-mail-ok { color: var(--ok); font-weight: 600; margin: 4px 0 0; }
+.p-mail-bad { color: var(--bad); font-size: 13px; margin: 6px 0 0; }
 .p-foot-lock { flex: none; padding: 10px 0 14px; text-align: center; font-size: 12px; }
 .p-foot-lock p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .p-logo.go, .p-step { animation: none; } }
