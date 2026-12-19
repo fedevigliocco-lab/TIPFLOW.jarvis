@@ -9,7 +9,7 @@ export type Settings = Record<SettingKey, string>;
 
 export const LINK_KINDS = ["whatsapp", "instagram", "sito"] as const;
 export type LinkKind = (typeof LINK_KINDS)[number];
-export type VisitKind = "scansione" | LinkKind;
+export type VisitKind = "scansione" | LinkKind | "pagina" | "acquista";
 export type WaLang = "it" | "en";
 
 // Il messaggio già scritto quando si apre WhatsApp: basta premere invio. fede lo cambia in Jarvis > Impostazioni.
@@ -44,6 +44,8 @@ export interface DayStats {
   scans: number;
   people: number;
   whatsapp: number;
+  sito: number; // persone diverse che hanno aperto il sito
+  acquista: number; // persone diverse che hanno toccato Acquista
 }
 
 const num = (v: unknown) => (v == null ? 0 : Number(v));
@@ -144,13 +146,22 @@ export async function dailyStats(db: Db, days = 14): Promise<DayStats[]> {
     `select to_char(created_at at time zone 'Europe/Rome', 'YYYY-MM-DD') as day,
             count(*) filter (where kind = 'scansione') as scans,
             count(distinct visitor) filter (where kind = 'scansione') as people,
-            count(distinct visitor) filter (where kind = 'whatsapp') as whatsapp
+            count(distinct visitor) filter (where kind = 'whatsapp') as whatsapp,
+            count(distinct visitor) filter (where kind = 'pagina') as sito,
+            count(distinct visitor) filter (where kind = 'acquista') as acquista
      from visits
      where created_at > now() - make_interval(days => $1)
      group by 1 order by 1 desc`,
     [days],
   );
-  return rows.map((r) => ({ day: r.day, scans: num(r.scans), people: num(r.people), whatsapp: num(r.whatsapp) }));
+  return rows.map((r) => ({
+    day: r.day,
+    scans: num(r.scans),
+    people: num(r.people),
+    whatsapp: num(r.whatsapp),
+    sito: num(r.sito),
+    acquista: num(r.acquista),
+  }));
 }
 
 // Impronta anonima di chi visita: la stessa persona dallo stesso telefono dà sempre la stessa impronta,

@@ -170,3 +170,43 @@ create table if not exists data_backups (
   created_at timestamptz not null default now(),
   data jsonb not null
 );
+
+-- Visite al sito vero e proprio (non la pagina del QR): "pagina" = qualcuno apre il sito, "acquista" = tocca Acquista.
+-- Il vincolo si allarga solo se è ancora quello vecchio, così all'avvio non si riscrive niente.
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'visits_kind_check' and pg_get_constraintdef(oid) like '%acquista%'
+  ) then
+    alter table visits drop constraint if exists visits_kind_check;
+    alter table visits add constraint visits_kind_check
+      check (kind in ('scansione', 'whatsapp', 'instagram', 'sito', 'pagina', 'acquista'));
+  end if;
+end $$;
+
+-- Vendite pagate su Stripe (arrivano dal webhook, oppure aggiunte a mano in Test mercato). Mai azzerate col test.
+create table if not exists sales (
+  id bigserial primary key,
+  stripe_id text unique,
+  amount_cents integer not null check (amount_cents >= 0),
+  currency text not null default 'eur',
+  bags integer not null default 1 check (bags > 0),
+  email text,
+  country text,
+  manuale boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists sales_created_idx on sales (created_at desc);
+
+-- Email raccolte per ricontattare (novità, offerte): dalla pagina del QR (facoltativa) e da chi compra su Stripe.
+-- Un indirizzo = una riga; "fonte" = dove l'abbiamo presa la prima volta.
+create table if not exists emails (
+  id bigserial primary key,
+  email text not null unique,
+  fonte text not null check (fonte in ('qr', 'sito', 'stripe', 'lista')),
+  code text,
+  visitor text,
+  lang text not null default 'it',
+  created_at timestamptz not null default now()
+);
+create index if not exists emails_created_idx on emails (created_at desc);

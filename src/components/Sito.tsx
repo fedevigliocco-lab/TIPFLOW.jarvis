@@ -9,6 +9,7 @@ import { Bustina3D } from "./Bustina3D";
 import { Filtro } from "./Filtro";
 import { LogoShine } from "./LogoShine";
 import { SitoChat } from "./SitoChat";
+import { ContaVisita } from "./ContaVisita";
 
 export type Lang = "it" | "en";
 // WhatsApp tolto dal sito (16 dic, fede): Meta non ha ancora collegato il numero, i clienti usano la chat del sito.
@@ -366,6 +367,7 @@ export async function Sito({
 
       <AgeGate lang={lang} />
       <SitoChat lang={lang} />
+      <ContaVisita />
     </div>
   );
 }
