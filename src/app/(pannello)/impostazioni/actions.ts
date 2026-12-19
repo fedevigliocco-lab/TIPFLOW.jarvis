@@ -19,8 +19,8 @@ export async function savePage(formData: FormData) {
   revalidatePath("/en");
   revalidatePath("/parla-con-noi");
   revalidatePath("/en/contact");
-  revalidatePath("/acquista");
-  revalidatePath("/en/buy");
+  revalidatePath("/home");
+  revalidatePath("/en/home");
   redirect("/impostazioni?salvato=1");
 }
 

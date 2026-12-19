@@ -198,9 +198,9 @@ export function emailHref(value: string): string | null {
 
 // Il Payment Link di Stripe per il pulsante "Acquista" del sito (Stripe raccoglie indirizzo, telefono e consegna).
 // Un link per zona, perché in Stripe la tariffa di consegna vale per tutti i paesi del link:
-// Italia (stripe, 2,99 €), resto d'Europa (stripe_eu, 7,99 €), Svizzera (stripe_chf, CHF 3.99).
+// Italia (stripe, 4,50 €), resto d'Europa (stripe_eu, 7,99 €), Svizzera (stripe_chf, CHF 3.99).
 // Se manca il link della zona il pulsante non compare: un link di un'altra zona non accetterebbe l'indirizzo.
-export const SHIPPING: Record<"IT" | "EU" | "CH", number> = { IT: 2.99, EU: 7.99, CH: 3.99 };
+export const SHIPPING: Record<"IT" | "EU" | "CH", number> = { IT: 4.5, EU: 7.99, CH: 3.99 };
 const ZONE_KEY = { IT: "stripe", EU: "stripe_eu", CH: "stripe_chf" } as const;
 // Da 2 buste in su la consegna è gratis: un secondo Payment Link per zona, senza spedizione e con quantità minima 2.
 const ZONE_KEY_2 = { IT: "stripe_2", EU: "stripe_eu_2", CH: "stripe_chf_2" } as const;

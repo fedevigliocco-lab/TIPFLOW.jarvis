@@ -180,7 +180,7 @@ export async function getAssistenzaSettings(db: Db): Promise<Record<AssistenzaKe
     spedizione: get("spedizione"),
     pagamento: get("pagamento"),
     istruzioni_assistenza: get("istruzioni_assistenza"),
-    prezzo: get("prezzo") || "20",
+    prezzo: get("prezzo") || "18.90",
     prezzo_chf: get("prezzo_chf") || "20",
     pezzi: get("pezzi") || "100",
     instagram: get("instagram"),

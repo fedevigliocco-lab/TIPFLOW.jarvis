@@ -84,7 +84,7 @@ describe("agente Assistenza", () => {
     expect(result.reply).toBe("Fatto! Ordine #1 da 40 €.");
     expect(await filtersInStock(db)).toBe(8300);
     const [order] = await listOrders(db, PHONE);
-    expect(order).toMatchObject({ bags: 2, pieces: 200, total_cents: 4000, status: "da spedire" });
+    expect(order).toMatchObject({ bags: 2, pieces: 200, total_cents: 3780, status: "da spedire" });
     const [task] = await listTasks(db);
     expect(task.kind).toBe(ORDER_TASK);
     // il risultato dello strumento torna a Claude nella seconda chiamata

@@ -9,6 +9,9 @@ const nextConfig = {
       { source: "/qr", destination: "/test", permanent: false },
       { source: "/campioni", destination: "/test", permanent: false },
       { source: "/squadra", destination: "/impostazioni#squadra", permanent: false },
+      // Il sito si apre sulla pagina Acquista (19 dic 2026, fede): i vecchi indirizzi portano lì.
+      { source: "/acquista", destination: "/", permanent: false },
+      { source: "/en/buy", destination: "/en", permanent: false },
     ];
   },
 };

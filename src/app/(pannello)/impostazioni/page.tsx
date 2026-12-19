@@ -59,7 +59,7 @@ export default async function Impostazioni({
         </label>
         <label>
           Prezzo della busta, in euro
-          <input className="field" name="prezzo" defaultValue={settings.prezzo} inputMode="decimal" placeholder="20" />
+          <input className="field" name="prezzo" defaultValue={settings.prezzo} inputMode="decimal" placeholder="18,90" />
         </label>
         <label>
           Prezzo in franchi, per chi visita dalla Svizzera
@@ -70,7 +70,7 @@ export default async function Impostazioni({
           <input className="field" name="pezzi" defaultValue={settings.pezzi} inputMode="numeric" placeholder="100" />
         </label>
         <label>
-          Link Stripe per l&apos;Italia (consegna 2,99 €): sul sito compare il pulsante &quot;Acquista&quot;
+          Link Stripe per l&apos;Italia (consegna 4,50 €): sul sito compare il pulsante &quot;Acquista&quot;
           <input className="field" name="stripe" defaultValue={settings.stripe} placeholder="https://buy.stripe.com/..." inputMode="url" />
         </label>
         <label>
