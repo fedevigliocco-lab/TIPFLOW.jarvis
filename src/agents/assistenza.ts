@@ -11,6 +11,7 @@ import {
   getConversation,
   getMessages,
   getOrder,
+  HELP_TASK_KIND,
   isWebChat,
   lastCustomerMessageId,
   listOrders,
@@ -28,7 +29,7 @@ import { sendText } from "@/lib/whatsapp";
 
 export const AGENT_ID = "assistenza-ordini";
 export const ORDER_TASK = "ordine-da-spedire";
-export const HELP_TASK = "cliente-per-fede";
+export const HELP_TASK = HELP_TASK_KIND;
 
 // Se l'agente non riesce a rispondere, il cliente riceve comunque questo e fede viene avvisato.
 export const HOLDING_REPLY = "Ciao! Ti rispondiamo appena possibile 🙌";

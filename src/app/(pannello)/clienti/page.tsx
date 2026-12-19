@@ -7,6 +7,7 @@ import {
   getMessages,
   listConversations,
   listOrders,
+  daRivedere,
   isWebChat,
   PROVA_PHONE,
   type ChatMessage,
@@ -15,7 +16,7 @@ import {
 import { getDb } from "@/lib/db";
 import { euro, when } from "@/lib/format";
 import { whatsappConfigured } from "@/lib/whatsapp";
-import { replyAsFede, restartProva, saveAgentFacts, setHandover, tryAgent } from "./actions";
+import { archive, replyAsFede, restartProva, saveAgentFacts, setHandover, tryAgent } from "./actions";
 
 // La chat di prova aspetta la risposta dell'agente.
 export const maxDuration = 120;
@@ -26,6 +27,40 @@ const AUTHOR: Record<ChatMessage["author"], string> = { cliente: "Cliente", agen
 function who(c: Pick<Conversation, "phone" | "name">): string {
   if (c.name) return c.name;
   return isWebChat(c.phone) ? `Chat del sito #${c.phone.slice(-6)}` : `+${c.phone}`;
+}
+
+// Perché la chat è da rivedere, in una riga.
+function reason(c: Conversation): string {
+  if (c.serve_fede) return c.motivo ?? "L'agente ti ha chiamato (motivo non salvato: leggi la chat).";
+  return "Hai risposto tu: l'agente è fermo finché non la archivi.";
+}
+
+function ConvCard({ c, review }: { c: Conversation; review: boolean }) {
+  return (
+    <div className="card conv">
+      <Link href={`/clienti?tel=${c.phone}#chat`} className="conv-link">
+        <h3>{who(c)}</h3>
+        <div className="meta">
+          <span className="pill">{c.canale === "sito" ? "sito" : "WhatsApp"}</span>{" "}
+          {c.in_mano_a_fede && <span className="pill">in mano tua</span>} {when(c.last_message_at)}
+        </div>
+        {review && <p className="conv-why">{reason(c)}</p>}
+        {c.last_text && (
+          <p className="meta">
+            {c.last_author ? `${AUTHOR[c.last_author]}: ` : ""}
+            {c.last_text.length > 120 ? `${c.last_text.slice(0, 120)}…` : c.last_text}
+          </p>
+        )}
+      </Link>
+      {review && (
+        <form action={archive} className="actions">
+          <input type="hidden" name="phone" value={c.phone} />
+          <Link className="btn" href={`/clienti?tel=${c.phone}#chat`}>Leggi</Link>
+          <button className="btn">Archivia</button>
+        </form>
+      )}
+    </div>
+  );
 }
 
 function Chat({ messages }: { messages: ChatMessage[] }) {
@@ -45,9 +80,9 @@ function Chat({ messages }: { messages: ChatMessage[] }) {
 export default async function Clienti({
   searchParams,
 }: {
-  searchParams: Promise<{ tel?: string; salvato?: string; errore?: string }>;
+  searchParams: Promise<{ tel?: string; salvato?: string; errore?: string; archiviata?: string }>;
 }) {
-  const { tel, salvato, errore } = await searchParams;
+  const { tel, salvato, errore, archiviata } = await searchParams;
   const db = await getDb();
   const [conversations, orders, prova, facts] = await Promise.all([
     listConversations(db),
@@ -65,6 +100,8 @@ export default async function Clienti({
   );
   const broken = lastRun?.status === "errore" ? lastRun : null;
   const web = selected ? isWebChat(selected.phone) : false;
+  const toReview = conversations.filter(daRivedere);
+  const archived = conversations.filter((c) => !daRivedere(c));
 
   return (
     <>
@@ -72,7 +109,12 @@ export default async function Clienti({
       <p className="lead">
         L&apos;agente Assistenza risponde da solo, 24 ore su 24, a chi scrive nella chat del sito
         {connected ? " e su WhatsApp" : ""}: risponde alle domande, manda il link di pagamento, prende gli ordini e ti chiama
-        solo quando serve. Qui vedi tutto e puoi intervenire.
+        solo quando serve.
+      </p>
+      <p className="lead">
+        A te tocca solo <strong>Da rivedere</strong>: le chat dove l&apos;agente ti ha chiamato (c&apos;è scritto perché) o
+        dove hai risposto tu. Leggi; se serve rispondi, altrimenti premi <strong>Archivia</strong> e l&apos;agente continua
+        da solo. Le altre le segue l&apos;agente: sono in fondo, se vuoi curiosare.
       </p>
 
       {broken && (
@@ -88,7 +130,8 @@ export default async function Clienti({
           README).
         </div>
       )}
-      {errore && <div className="notice bad">{errore}</div>}
+      {errore && !selected && <div className="notice bad">{errore}</div>}
+      {archiviata && <div className="notice">Archiviata: la segue l&apos;agente.</div>}
 
       {selected && (
         <section className="card" id="chat">
@@ -97,15 +140,22 @@ export default async function Clienti({
             {web && `Chat del sito${selected.lingua === "en" ? " (inglese)" : ""}${selected.paese ? ` · da ${selected.paese}` : ""} · `}
             {selected.in_mano_a_fede ? "La conversazione è in mano tua: l'agente non risponde." : "Risponde l'agente."}
           </div>
+          {daRivedere(selected) && (
+            <div className="notice">
+              <strong>Perché serve te:</strong> {reason(selected)}
+              {selected.riepilogo && <div className="meta">{selected.riepilogo}</div>}
+            </div>
+          )}
           <Chat messages={selectedMessages} />
+          {errore && <div className="notice bad">{errore}</div>}
           <form action={replyAsFede}>
             <input type="hidden" name="phone" value={selected.phone} />
             <textarea
               name="text"
               placeholder={
                 web
-                  ? "Scrivi tu al cliente: compare nella sua chat sul sito (la vede se ha la pagina aperta o quando ci torna)"
-                  : "Scrivi tu al cliente (parte su WhatsApp, e da lì rispondi tu)"
+                  ? "Scrivi tu al cliente come \"noi del team Tipflow\": compare nella sua chat sul sito (la vede se ha la pagina aperta o quando ci torna)"
+                  : "Scrivi tu al cliente come \"noi del team Tipflow\" (parte su WhatsApp, e da lì rispondi tu)"
               }
               required
             />
@@ -113,41 +163,43 @@ export default async function Clienti({
               <button className="btn primary">Manda</button>
             </div>
           </form>
-          <form action={setHandover} className="actions">
-            <input type="hidden" name="phone" value={selected.phone} />
-            {selected.in_mano_a_fede ? (
-              <button className="btn" name="a" value="agente">Ridai la conversazione all&apos;agente</button>
-            ) : (
-              <button className="btn" name="a" value="fede">Rispondo io: ferma l&apos;agente</button>
+          <div className="actions">
+            {daRivedere(selected) && (
+              <form action={archive}>
+                <input type="hidden" name="phone" value={selected.phone} />
+                <button className="btn primary">Archivia: continua l&apos;agente</button>
+              </form>
+            )}
+            {!selected.in_mano_a_fede && (
+              <form action={setHandover}>
+                <input type="hidden" name="phone" value={selected.phone} />
+                <button className="btn" name="a" value="fede">Rispondo io: ferma l&apos;agente</button>
+              </form>
             )}
             <Link className="btn" href="/clienti">Chiudi</Link>
-          </form>
+          </div>
         </section>
       )}
 
-      <h2>Conversazioni</h2>
-      {conversations.length === 0 ? (
-        <div className="empty">Nessun cliente ha ancora scritto.</div>
+      <h2>Da rivedere ({toReview.length})</h2>
+      {toReview.length === 0 ? (
+        <div className="empty">Niente da rivedere: l&apos;agente se la cava da solo.</div>
       ) : (
         <div className="grid">
-          {conversations.map((c) => (
-            <Link key={c.phone} href={`/clienti?tel=${c.phone}#chat`} className="card conv">
-              <h3>{who(c)}</h3>
-              <div className="meta">
-                <span className="pill">{c.canale === "sito" ? "sito" : "WhatsApp"}</span>{" "}
-                {c.serve_fede && <span className="pill da-decidere">serve te</span>}{" "}
-                {c.in_mano_a_fede && <span className="pill">in mano tua</span>} {when(c.last_message_at)}
-              </div>
-              {c.last_text && (
-                <p className="meta">
-                  {c.last_author ? `${AUTHOR[c.last_author]}: ` : ""}
-                  {c.last_text.length > 120 ? `${c.last_text.slice(0, 120)}…` : c.last_text}
-                </p>
-              )}
-            </Link>
-          ))}
+          {toReview.map((c) => <ConvCard key={c.phone} c={c} review />)}
         </div>
       )}
+
+      <details>
+        <summary>Archiviate, le segue l&apos;agente ({archived.length})</summary>
+        {archived.length === 0 ? (
+          <div className="empty">Nessun cliente ha ancora scritto.</div>
+        ) : (
+          <div className="grid">
+            {archived.map((c) => <ConvCard key={c.phone} c={c} review={false} />)}
+          </div>
+        )}
+      </details>
 
       <h2>Ordini</h2>
       {orders.length === 0 ? (

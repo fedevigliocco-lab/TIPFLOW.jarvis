@@ -12,6 +12,9 @@ export const WEB_PREFIX = "web_";
 export const isWebChat = (phone: string) => phone.startsWith(WEB_PREFIX);
 export const isWebId = (id: string) => /^web_[a-f0-9]{32}$/.test(id);
 
+// Il tipo dei compiti "un cliente ha bisogno di te" (lo stesso di HELP_TASK in agents/assistenza.ts).
+export const HELP_TASK_KIND = "cliente-per-fede";
+
 export type Canale = "whatsapp" | "sito";
 
 export const ASSISTENZA_KEYS = ["spedizione", "pagamento", "istruzioni_assistenza"] as const;
@@ -30,6 +33,9 @@ export interface Conversation {
   canale: Canale;
   lingua: string | null;
   paese: string | null;
+  // Perché l'agente ha chiamato fede: dall'ultimo avviso ancora aperto in "I tuoi da fare".
+  motivo: string | null;
+  riepilogo: string | null;
 }
 
 export interface ChatMessage {
@@ -140,20 +146,34 @@ export async function customerMessagesToday(db: Db, phone: string): Promise<numb
 
 export async function getConversation(db: Db, phone: string): Promise<Conversation | null> {
   const [row] = await db.query<Conversation>(`${conversationSelect} where c.phone = $1`, [phone]);
-  return row ?? null;
+  return row ? cleanReason(row) : null;
 }
 
 const conversationSelect = `
   select c.phone, c.name, c.in_mano_a_fede, c.serve_fede, c.last_message_at, c.canale, c.lingua, c.paese,
-    m.text as last_text, m.author as last_author
+    m.text as last_text, m.author as last_author, t.title as motivo, t.body as riepilogo
   from conversations c
-  left join lateral (select text, author from chat_messages where phone = c.phone order by id desc limit 1) m on true`;
+  left join lateral (select text, author from chat_messages where phone = c.phone order by id desc limit 1) m on true
+  left join lateral (
+    select title, body from tasks
+    where kind = '${HELP_TASK_KIND}' and status = 'da decidere' and payload->>'phone' = c.phone
+    order by id desc limit 1
+  ) t on c.serve_fede`;
+
+// Dal titolo e dal testo dell'avviso tiene solo il motivo e il riepilogo, senza le istruzioni per fede.
+function cleanReason(row: Conversation): Conversation {
+  if (!row.motivo) return { ...row, motivo: null, riepilogo: null };
+  const motivo = row.motivo.replace(/^\[Prova\] /, "").replace(/^Cliente: /, "");
+  const first = row.riepilogo?.split("\n\n")[0]?.trim() || null;
+  return { ...row, motivo, riepilogo: first };
+}
 
 export async function listConversations(db: Db): Promise<Conversation[]> {
-  return db.query<Conversation>(
+  const rows = await db.query<Conversation>(
     `${conversationSelect} where c.phone <> $1 order by c.serve_fede desc, c.last_message_at desc limit 1000`,
     [PROVA_PHONE],
   );
+  return rows.map(cleanReason);
 }
 
 export async function setConversationFlags(db: Db, phone: string, flags: { inManoAFede?: boolean; serveFede?: boolean }) {
@@ -163,6 +183,19 @@ export async function setConversationFlags(db: Db, phone: string, flags: { inMan
   if (flags.serveFede !== undefined) {
     await db.query("update conversations set serve_fede = $2 where phone = $1", [phone, flags.serveFede]);
   }
+}
+
+// Una chat va rivista da fede se l'agente l'ha chiamato o se fede l'ha presa in mano.
+export const daRivedere = (c: Pick<Conversation, "serve_fede" | "in_mano_a_fede">) => c.serve_fede || c.in_mano_a_fede;
+
+// fede l'ha rivista e non serve altro: la chat torna all'agente e gli avvisi aperti su quel cliente si chiudono.
+export async function archiveConversation(db: Db, phone: string) {
+  await setConversationFlags(db, phone, { serveFede: false, inManoAFede: false });
+  await db.query(
+    `update tasks set status = 'approvato', note = 'Archiviata da Clienti', decided_at = now()
+     where kind = $1 and status = 'da decidere' and payload->>'phone' = $2`,
+    [HELP_TASK_KIND, phone],
+  );
 }
 
 // Ricomincia la chat di prova da zero (ordini di prova compresi).
