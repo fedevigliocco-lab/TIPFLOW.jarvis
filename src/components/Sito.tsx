@@ -21,8 +21,9 @@ export type Pagina = "home" | "acquista" | "parla";
 
 // Gli indirizzi di ogni pagina nelle due lingue: il pulsante IT/EN resta sulla stessa pagina.
 const PATH: Record<Pagina, Record<Lang, string>> = {
-  home: { it: "/", en: "/en" },
-  acquista: { it: "/acquista", en: "/en/buy" },
+  // Il sito si apre sulla pagina Acquista (19 dic 2026, fede): la Home ha il suo indirizzo.
+  home: { it: "/home", en: "/en/home" },
+  acquista: { it: "/", en: "/en" },
   parla: { it: "/parla-con-noi", en: "/en/contact" },
 };
 
@@ -32,8 +33,9 @@ const PATH: Record<Pagina, Record<Lang, string>> = {
 // Il sito vetrina di Tipflow. Menu in alto: Home (le tre slide) e Parla con noi (chat 24/7, WhatsApp, email).
 // Home, dal disegno di fede:
 // 1. il logo con un riflesso (un solo passaggio), la descrizione e in fondo "Better tip. Better flow.";
-// 2. come si usa (chiudi all'inizio del bocchino, monouso), perché il carbone attivo e "Interessato?" che porta alla 3;
-// 3. La frase finale (tryTitle) con "Scrivici" (apre la chat del sito) e sopra "Acquista" se in Jarvis c'è il link Stripe (in franchi per la Svizzera).
+// 2. come si usa (chiudi all'inizio del bocchino, monouso) e "Interessato?" che porta alla 3;
+// 3. struttura del filtro; 4. perché il carbone attivo e "Provalo" verso la pagina Acquista (3 e 4 scambiate il 19 dic, fede).
+// Il sito si apre sulla pagina Acquista: frase, bustina 3D, prezzo, Acquista, "Scrivici" (apre la chat del sito).
 // La chat del sito (SitoChat) ha preso il posto di WhatsApp: Meta non permette l'API WhatsApp per accessori da fumo.
 const T = {
   it: {
@@ -263,18 +265,13 @@ export async function Sito({
             <span>{t.how[1]}</span>
           </li>
         </ul>
-        <div className="sx-why">
-          <h3>{t.whyTitle}</h3>
-          {t.why.map((p) => <p key={p}>{p}</p>)}
-          <p className="sx-why-end">{t.whyEnd}</p>
-        </div>
         <a href="#struttura" className="sx-doubt">{t.doubt} <span aria-hidden="true">↓</span></a>
       </section>
 
       </>)}
 
       {pagina === "home" ? (<>
-      {/* 3 · Struttura del filtro (come sul retro della bustina) e invito alla pagina Acquista */}
+      {/* 3 · Struttura del filtro (come sul retro della bustina) */}
       <section id="struttura" className="sx-slide sx-struct">
         <h2>{t.structTitle}</h2>
         <figure className="sx-struct-fig">
@@ -286,6 +283,16 @@ export async function Sito({
             <li key={titolo}><span className="sx-struct-n">{i + 1}</span><b>{titolo}</b><small>{testo}</small></li>
           ))}
         </ol>
+        <a href="#carbone" className="sx-next sx-next-in" aria-label={t.next}>↓</a>
+      </section>
+
+      {/* 4 · Perché il carbone attivo (scambiata con la struttura il 19 dic, fede) e invito alla pagina Acquista */}
+      <section id="carbone" className="sx-slide sx-carbon">
+        <div className="sx-why">
+          <h3>{t.whyTitle}</h3>
+          {t.why.map((p) => <p key={p}>{p}</p>)}
+          <p className="sx-why-end">{t.whyEnd}</p>
+        </div>
         <Link href={PATH.acquista[lang]} className="sx-buy sx-struct-cta">
           <span>{t.toShop}</span>
           <i aria-hidden="true">

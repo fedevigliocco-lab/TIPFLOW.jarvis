@@ -10,9 +10,9 @@ const ROLES: { role: FontRole; title: string; sample: string; hint: string }[] =
 ];
 
 const PAGES = [
-  { id: "home", label: "Apertura", path: "/" },
-  { id: "come", label: "Come si usa", path: "/#come" },
-  { id: "prova", label: "Acquista", path: "/acquista" },
+  { id: "prova", label: "Acquista", path: "/" },
+  { id: "home", label: "Home", path: "/home" },
+  { id: "come", label: "Come si usa", path: "/home#come" },
   { id: "parla", label: "Parla con noi", path: "/parla-con-noi" },
 ];
 

@@ -33,13 +33,21 @@ insert into settings (key, value) values
   ('messaggio_whatsapp', 'Ciao, vorrei provare TIPFLOW'),
   ('instagram', ''),
   ('sito', ''),
-  ('prezzo', '20'),
+  ('prezzo', '18.90'),
   ('pezzi', '100')
 on conflict (key) do nothing;
 
 -- Il vecchio messaggio di partenza era per chi aveva già provato i campioni: se fede non l'ha cambiato, passa al nuovo.
 update settings set value = 'Ciao, vorrei provare TIPFLOW'
 where key = 'messaggio_whatsapp' and value = 'Ciao! Ho provato i filtri Tipflow e vorrei ordinarne altri.';
+
+-- Nuovo prezzo in euro (fede, 19 dic 2026): 18,90 € al posto di 20 €. Una sola volta (segnata da 'agg_prezzo_1890'),
+-- così se più avanti fede rimette 20 € in Impostazioni non viene cambiato di nuovo.
+with fatto as (
+  insert into settings (key, value) values ('agg_prezzo_1890', '1') on conflict (key) do nothing returning key
+)
+update settings set value = '18.90'
+where key = 'prezzo' and value in ('20', '20,00', '20.00', '20,0', '20.0') and exists (select 1 from fatto);
 
 insert into qr_codes (code, label) values
   ('p1', 'Primi pacchi (giro dell''amico)')

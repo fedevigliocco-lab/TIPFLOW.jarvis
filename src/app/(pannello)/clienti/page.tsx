@@ -196,14 +196,14 @@ export default async function Clienti({
 
       <h2 id="sa">Cosa sa l&apos;agente</h2>
       <p className="meta">
-        Prodotto, prezzo ({euro(Math.round(Number(facts.prezzo.replace(",", ".")) * 100) || 2000)} per {facts.pezzi} filtri)
+        Prodotto, prezzo ({euro(Math.round(Number(facts.prezzo.replace(",", ".")) * 100) || 1890)} per {facts.pezzi} filtri)
         e magazzino li sa già. Qui gli dici quello che manca: finché è vuoto, su quel punto chiama te.
       </p>
       {salvato && <div className="notice">Salvato: l&apos;agente lo usa dal prossimo messaggio.</div>}
       <form action={saveAgentFacts} className="card form-grid">
         <label>
           Costo della consegna
-          <textarea name="spedizione" defaultValue={facts.spedizione} placeholder="Se vuoto: Italia 2,99 € (InPost locker tracciato, 3-10 giorni lavorativi), Svizzera CHF 3.99, resto d'Europa 7,99 €." />
+          <textarea name="spedizione" defaultValue={facts.spedizione} placeholder="Se vuoto: Italia 4,50 € (InPost locker tracciato, 3-10 giorni lavorativi), Svizzera CHF 3.99, resto d'Europa 7,99 €." />
         </label>
         <label>
           Altri modi di pagare, per gli ordini presi in chat (facoltativo: il link Stripe lo prende da Impostazioni)

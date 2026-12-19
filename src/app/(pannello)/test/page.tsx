@@ -26,7 +26,7 @@ export default async function TestMercato({ searchParams }: { searchParams: Prom
   const [settings, codes, totals, days, prova, wrote, waitlist, comments] = await Promise.all([
     getSettings(db), qrStats(db), totalStats(db), dailyStats(db), provaStats(db), whatsappWriters(db), listWaitlist(db), listComments(db),
   ]);
-  const price = Number(settings.prezzo.replace(",", ".")) || 20;
+  const price = Number(settings.prezzo.replace(",", ".")) || 18.9;
   const maxRating = Math.max(1, ...prova.ratings);
   const stopped = Math.max(0, totals.whatsapp - wrote);
   const base = await publicBase();

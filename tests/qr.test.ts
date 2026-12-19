@@ -113,7 +113,7 @@ describe("stripeLink", () => {
     expect(stripeLink({ ...base, stripe: " buy.stripe.com/abc " }, "IT", "en")).toEqual({
       href: "https://buy.stripe.com/abc?locale=en",
       currency: "EUR",
-      shipping: 2.99,
+      shipping: 4.5,
     });
   });
   it("ogni zona usa solo il suo link e la sua tariffa", () => {

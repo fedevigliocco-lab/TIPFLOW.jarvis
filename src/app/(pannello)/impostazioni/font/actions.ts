@@ -12,6 +12,6 @@ export async function saveFonts(formData: FormData) {
     values[FONT_KEYS[role]] = fontId(role, String(formData.get(role) ?? ""));
   }
   await saveSettings(await getDb(), values);
-  for (const p of ["/", "/en", "/parla-con-noi", "/en/contact", "/acquista", "/en/buy", "/impostazioni/font"]) revalidatePath(p);
+  for (const p of ["/", "/en", "/parla-con-noi", "/en/contact", "/home", "/en/home", "/impostazioni/font"]) revalidatePath(p);
   redirect("/impostazioni/font?salvato=1");
 }

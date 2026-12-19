@@ -700,6 +700,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sx-struct-n { grid-row: span 2; }
 @media (min-width: 720px) { .sx-struct-list { grid-template-columns: 1fr 1fr; } }
 .sx-struct-cta { margin: 0 auto; text-decoration: none; }
+/* 4 · Perché il carbone attivo: slide a sé dopo la struttura (19 dic, fede). */
+.sx-carbon { justify-content: center; }
+.sx-carbon .sx-why { margin: 0 0 40px; }
+.sx-carbon .sx-why h3 { font-size: clamp(36px, 10vw, 56px); }
+.sx-carbon .sx-why h3::after { content: ""; display: block; width: 36px; height: 2px; margin-top: 18px; background: #d8bf8c; border-radius: 2px; }
+.sx-next-in { margin-top: 0; }
 .sx-try-page { padding-top: 110px; }
 /* Menu a 3 voci (Home / Acquista / Parla con noi) sul telefono: più compatto, centrato. */
 @media (max-width: 520px) {
