@@ -49,9 +49,11 @@ describe("Test mercato", () => {
   });
 
   it("email: una sola volta, valide, con la vecchia lista d'attesa", async () => {
-    expect(await saveEmail(db, { email: " Mario@Email.IT ", fonte: "qr" })).toBe(true);
-    expect(await saveEmail(db, { email: "mario@email.it", fonte: "stripe" })).toBe(true);
-    expect(await saveEmail(db, { email: "non-una-mail", fonte: "qr" })).toBe(false);
+    const first = await saveEmail(db, { email: " Mario@Email.IT ", fonte: "qr" });
+    expect(first?.codice).toMatch(/^TIP-[A-HJ-NP-Z2-9]{5}$/);
+    // Stessa email: stesso codice regalo, una riga sola.
+    expect((await saveEmail(db, { email: "mario@email.it", fonte: "stripe" }))?.codice).toBe(first?.codice);
+    expect(await saveEmail(db, { email: "non-una-mail", fonte: "qr" })).toBeNull();
     await db.query("insert into waitlist (contact, contact_kind, name, bags) values ('lu@ca.it', 'email', 'Luca', 1), ('393331234567', 'whatsapp', 'Ann', 1)");
     const emails = await listEmails(db);
     expect(emails.map((e) => [e.email, e.fonte]).sort()).toEqual([["lu@ca.it", "lista"], ["mario@email.it", "qr"]]);
@@ -79,9 +81,10 @@ describe("Stripe", () => {
       payment_status: "paid",
       shipping_cost: { amount_total: 450 },
       customer_details: { email: "Cli@Ente.it", address: { country: "IT" } },
+      custom_fields: [{ key: "codiceregalo", text: { value: " tip-ab3cd " } }],
     };
     const sale = saleFromSession(session, 1890)!;
-    expect(sale).toMatchObject({ bags: 2, amount_cents: 4230, email: "cli@ente.it", country: "IT" });
+    expect(sale).toMatchObject({ bags: 2, amount_cents: 4230, email: "cli@ente.it", country: "IT", codice: "TIP-AB3CD" });
     expect(saleFromSession({ ...session, payment_status: "unpaid" }, 1890)).toBeNull();
     expect(await recordSale(db, sale)).toBe(true);
     expect(await recordSale(db, sale)).toBe(false);

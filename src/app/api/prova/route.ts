@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
 
   const h = request.headers;
   // Le prove di fede (entrato in Jarvis da questo telefono) non finiscono nei numeri del test.
-  if (await isOwner(h)) return NextResponse.json({ ok: true });
+  if (await isOwner(h)) return NextResponse.json(body.type === "email" ? { ok: true, codice: "TIP-PROVA" } : { ok: true });
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "";
   const visitor = await visitorId(ip, h.get("user-agent") ?? "");
   const db = await getDb();
@@ -45,8 +45,10 @@ export async function POST(request: NextRequest) {
     const ok = await joinWaitlist(db, { visitor, code: body.code, name: body.name, contact: body.contact, bags: body.bags, lang: body.lang });
     if (!ok) return NextResponse.json({ ok: false, error: "contatto" }, { status: 400 });
   } else if (body.type === "email") {
-    const ok = await saveEmail(db, { email: body.email, fonte: "qr", code: body.code, visitor, lang: body.lang });
-    if (!ok) return NextResponse.json({ ok: false, error: "email" }, { status: 400 });
+    const saved = await saveEmail(db, { email: body.email, fonte: "qr", code: body.code, visitor, lang: body.lang });
+    if (!saved) return NextResponse.json({ ok: false, error: "email" }, { status: 400 });
+    // Il regalo a sorpresa: il codice per 5 sticker si scopre solo adesso.
+    return NextResponse.json({ ok: true, codice: saved.codice });
   } else {
     await recordShare(db, { visitor, code: body.code, channel: body.channel });
   }

@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import QRCode from "qrcode";
 import { getDb } from "@/lib/db";
 import { euro, number, plural, when } from "@/lib/format";
-import { apprezzamento, listEmails, listSales, salesStats, siteStats, writerStats } from "@/lib/mercato";
+import { apprezzamento, giftsUsed, listEmails, listSales, salesStats, siteStats, writerStats } from "@/lib/mercato";
 import { contactHref, listComments, listWaitlist, provaStats } from "@/lib/prova";
 import { dailyStats, publicOrigin, qrStats, totalStats } from "@/lib/qr";
 import { addQr, addSale } from "./actions";
@@ -32,6 +32,7 @@ export default async function TestMercato({ searchParams }: { searchParams: Prom
     qrStats(db), totalStats(db), dailyStats(db), provaStats(db), listWaitlist(db), listComments(db),
     siteStats(db), writerStats(db), salesStats(db), listSales(db), apprezzamento(db), listEmails(db),
   ]);
+  const gifts = await giftsUsed(db);
   const maxRating = Math.max(1, ...prova.ratings);
   const stripeConnected = Boolean(process.env.STRIPE_WEBHOOK_SECRET?.trim());
   const incasso = [sales.eur > 0 && euro(sales.eur), sales.chf > 0 && chf(sales.chf)].filter(Boolean).join(" + ") || "0 €";
@@ -100,7 +101,10 @@ export default async function TestMercato({ searchParams }: { searchParams: Prom
         <a href="#email" className="tile" style={{ textDecoration: "none" }}>
           <div className="label">Email raccolte</div>
           <div className="value">{number(emails.length)}</div>
-          <div className="hint">da ricontattare · {number(emailsFrom("qr"))} dal QR · {number(emailsFrom("stripe"))} da chi ha comprato</div>
+          <div className="hint">
+            da ricontattare · {number(emailsFrom("qr"))} dal QR · {number(emailsFrom("stripe"))} da chi ha comprato ·{" "}
+            {plural(gifts, "codice regalo usato", "codici regalo usati")}
+          </div>
         </a>
       </div>
 
@@ -145,7 +149,7 @@ export default async function TestMercato({ searchParams }: { searchParams: Prom
         <div className="scroll card">
           <table>
             <thead>
-              <tr><th>Quando</th><th className="num">Buste</th><th className="num">Pagato</th><th>Email</th><th>Paese</th></tr>
+              <tr><th>Quando</th><th className="num">Buste</th><th className="num">Pagato</th><th>Email</th><th>Paese</th><th>Regalo</th></tr>
             </thead>
             <tbody>
               {saleList.map((v) => (
@@ -155,6 +159,7 @@ export default async function TestMercato({ searchParams }: { searchParams: Prom
                   <td className="num">{v.currency === "chf" ? chf(v.amount_cents) : euro(v.amount_cents)}</td>
                   <td>{v.email ? <a href={`mailto:${v.email}`}>{v.email}</a> : "–"}</td>
                   <td>{v.country ?? "–"}</td>
+                  <td>{v.codice ? <>🎁 5 sticker nel pacco · {v.codice}</> : "–"}</td>
                 </tr>
               ))}
             </tbody>
@@ -183,6 +188,10 @@ export default async function TestMercato({ searchParams }: { searchParams: Prom
             Email (facoltativa)
             <input className="field" name="email" type="email" placeholder="cliente@email.it" />
           </label>
+          <label>
+            Codice regalo (facoltativo)
+            <input className="field" name="codice" placeholder="TIP-AB3CD" />
+          </label>
           <div className="actions">
             <button className="btn">Aggiungi vendita</button>
           </div>
@@ -192,8 +201,13 @@ export default async function TestMercato({ searchParams }: { searchParams: Prom
       <h2 id="email">Email raccolte</h2>
       <p className="meta">
         Chi l&apos;ha lasciata sulla pagina del QR (facoltativa, dopo il voto) e chi ha comprato su Stripe. Per scrivere a tutti:
-        copia l&apos;elenco e incollalo in Ccn.
+        copia l&apos;elenco e incollalo in Ccn. Chi lascia l&apos;email sul QR scopre solo dopo il suo codice regalo (5 sticker gratis).
       </p>
+      <div className="notice">
+        Perché il codice arrivi con l&apos;ordine: in ogni Payment Link di Stripe, Modifica &gt; Opzioni avanzate &gt; Aggiungi campo
+        personalizzato, tipo Testo, etichetta <b>Codice regalo</b>, facoltativo. Le vendite con un codice qui sopra mostrano
+        &quot;5 sticker nel pacco&quot;.
+      </div>
       {emails.length === 0 ? (
         <div className="empty">Ancora nessuna email.</div>
       ) : (
@@ -201,12 +215,13 @@ export default async function TestMercato({ searchParams }: { searchParams: Prom
           <div className="scroll card">
             <table>
               <thead>
-                <tr><th>Email</th><th>Da dove</th><th>Quando</th></tr>
+                <tr><th>Email</th><th>Codice regalo</th><th>Da dove</th><th>Quando</th></tr>
               </thead>
               <tbody>
                 {emails.map((e) => (
                   <tr key={e.email}>
                     <td><a href={`mailto:${e.email}`}>{e.email}</a>{e.lang === "en" ? " (EN)" : ""}</td>
+                    <td>{e.codice ?? "–"}</td>
                     <td>{FONTE[e.fonte] ?? e.fonte}</td>
                     <td>{when(e.created_at)}</td>
                   </tr>

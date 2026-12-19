@@ -41,11 +41,13 @@ export interface Sale {
   email: string | null;
   country: string | null;
   manuale: boolean;
+  codice: string | null;
   created_at: string;
 }
 
 export interface EmailEntry {
   email: string;
+  codice: string | null;
   fonte: EmailSource;
   lang: string;
   created_at: string;
@@ -91,7 +93,7 @@ export async function salesStats(db: Db): Promise<SalesStats> {
 
 export async function listSales(db: Db, limit = 50): Promise<Sale[]> {
   const rows = await db.query<Sale>(
-    `select id, amount_cents, currency, bags, email, country, manuale, created_at from sales
+    `select id, amount_cents, currency, bags, email, country, manuale, codice, created_at from sales
      order by created_at desc, id desc limit $1`,
     [limit],
   );
@@ -118,27 +120,51 @@ export function cleanEmail(value: string): string | null {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 200 ? email : null;
 }
 
-// Salva un'email (se c'è già, resta la prima fonte). false se non è un'email.
+// Il codice regalo: TIP- e 5 lettere/cifre facili da leggere (niente 0/O, 1/I/L).
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export function giftCode(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(5));
+  return `TIP-${Array.from(bytes, (b) => CODE_CHARS[b % CODE_CHARS.length]).join("")}`;
+}
+
+// Salva un'email e le dà il suo codice regalo (5 sticker gratis). Se l'email c'è già, ridà lo stesso codice.
+// null se non è un'email.
 export async function saveEmail(
   db: Db,
   entry: { email: string; fonte: EmailSource; code?: string | null; visitor?: string | null; lang?: string },
-): Promise<boolean> {
+): Promise<{ email: string; codice: string } | null> {
   const email = cleanEmail(entry.email);
-  if (!email) return false;
+  if (!email) return null;
   const code = entry.code && (await getQrCode(db, entry.code.toLowerCase())) ? entry.code.toLowerCase() : null;
-  await db.query(
-    `insert into emails (email, fonte, code, visitor, lang) values ($1, $2, $3, $4, $5) on conflict (email) do nothing`,
-    [email, entry.fonte, code, entry.visitor ?? null, entry.lang === "en" ? "en" : "it"],
-  );
-  return true;
+  for (let i = 0; i < 5; i++) {
+    try {
+      const [r] = await db.query<{ codice: string }>(
+        `insert into emails (email, fonte, code, visitor, lang, codice) values ($1, $2, $3, $4, $5, $6)
+         on conflict (email) do update set codice = coalesce(emails.codice, excluded.codice)
+         returning codice`,
+        [email, entry.fonte, code, entry.visitor ?? null, entry.lang === "en" ? "en" : "it", giftCode()],
+      );
+      return { email, codice: r.codice };
+    } catch (error) {
+      // Codice già usato da un'altra email (rarissimo): se ne prova un altro.
+      if (!/codice|unique|duplicate/i.test(String(error))) throw error;
+    }
+  }
+  throw new Error("Codice regalo non creato");
 }
 
 // Tutte le email da ricontattare: quelle raccolte più quelle della vecchia lista d'attesa.
+// Quante email hanno usato il codice regalo in un acquisto.
+export async function giftsUsed(db: Db): Promise<number> {
+  const [r] = await db.query<{ n: unknown }>("select count(distinct codice) as n from sales where codice in (select codice from emails)");
+  return num(r?.n);
+}
+
 export async function listEmails(db: Db): Promise<EmailEntry[]> {
   return db.query<EmailEntry>(
-    `select email, fonte, lang, created_at from emails
+    `select email, codice, fonte, lang, created_at from emails
      union all
-     select w.contact, 'lista', w.lang, w.created_at from waitlist w
+     select w.contact, null, 'lista', w.lang, w.created_at from waitlist w
      where w.contact_kind = 'email' and not exists (select 1 from emails e where e.email = w.contact)
      order by created_at desc`,
   );
@@ -175,6 +201,7 @@ interface CheckoutSession {
   customer_details?: { email?: string | null; address?: { country?: string | null } | null } | null;
   shipping_cost?: { amount_total?: number | null } | null;
   shipping_details?: { address?: { country?: string | null } | null } | null;
+  custom_fields?: { key?: string; text?: { value?: string | null } | null }[] | null;
   collected_information?: { shipping_details?: { address?: { country?: string | null } | null } | null } | null;
 }
 
@@ -188,8 +215,15 @@ export function saleFromSession(s: CheckoutSession, priceCents: number) {
     s.shipping_details?.address?.country ??
     s.customer_details?.address?.country ??
     null;
+  // Il campo facoltativo "Codice regalo" del Payment Link (qualunque nome): si tiene il primo che sembra un codice TIP-.
+  const codice =
+    (s.custom_fields ?? [])
+      .map((f) => f.text?.value?.trim().toUpperCase().replace(/\s+/g, "") ?? "")
+      .map((v) => (/^TIP-?[A-Z0-9]{5}$/.test(v) ? (v.includes("-") ? v : `TIP-${v.slice(3)}`) : ""))
+      .find(Boolean) || null;
   return {
     stripe_id: s.id,
+    codice,
     amount_cents: s.amount_total,
     currency: (s.currency ?? "eur").toLowerCase(),
     bags,
@@ -200,12 +234,21 @@ export function saleFromSession(s: CheckoutSession, priceCents: number) {
 
 export async function recordSale(
   db: Db,
-  sale: { stripe_id?: string | null; amount_cents: number; currency: string; bags: number; email?: string | null; country?: string | null; manuale?: boolean },
+  sale: {
+    stripe_id?: string | null;
+    amount_cents: number;
+    currency: string;
+    bags: number;
+    email?: string | null;
+    country?: string | null;
+    manuale?: boolean;
+    codice?: string | null;
+  },
 ): Promise<boolean> {
   const rows = await db.query(
-    `insert into sales (stripe_id, amount_cents, currency, bags, email, country, manuale)
-     values ($1, $2, $3, $4, $5, $6, $7) on conflict (stripe_id) do nothing returning id`,
-    [sale.stripe_id ?? null, sale.amount_cents, sale.currency, sale.bags, sale.email ?? null, sale.country ?? null, sale.manuale ?? false],
+    `insert into sales (stripe_id, amount_cents, currency, bags, email, country, manuale, codice)
+     values ($1, $2, $3, $4, $5, $6, $7, $8) on conflict (stripe_id) do nothing returning id`,
+    [sale.stripe_id ?? null, sale.amount_cents, sale.currency, sale.bags, sale.email ?? null, sale.country ?? null, sale.manuale ?? false, sale.codice ?? null],
   );
   if (sale.email) await saveEmail(db, { email: sale.email, fonte: "stripe" });
   return rows.length > 0;

@@ -20,8 +20,9 @@ export async function addSale(formData: FormData) {
   const bags = Math.round(Number(formData.get("bags") ?? 1));
   const currency = formData.get("currency") === "chf" ? "chf" : "eur";
   const email = cleanEmail(String(formData.get("email") ?? ""));
+  const codice = String(formData.get("codice") ?? "").trim().toUpperCase().slice(0, 20) || null;
   if (amount > 0 && amount < 100000 && bags >= 1 && bags <= 100) {
-    await recordSale(await getDb(), { amount_cents: Math.round(amount * 100), currency, bags, email, manuale: true });
+    await recordSale(await getDb(), { amount_cents: Math.round(amount * 100), currency, bags, email, codice, manuale: true });
   }
   revalidatePath("/test");
   redirect("/test#vendite");

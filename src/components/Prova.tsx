@@ -32,7 +32,9 @@ const T = {
     mailHint: "Lasciaci la tua email (facoltativa): ti scriviamo solo per novità e offerte Tipflow.",
     mailPlaceholder: "La tua email",
     mailSend: "Invia",
-    mailOk: "Fatto, grazie! Ci sentiamo presto.",
+    giftTitle: "Sorpresa! 5 sticker TIPFLOW gratis",
+    giftCode: "Il tuo codice regalo",
+    giftHow: "Scrivilo in \"Codice regalo\" quando acquisti: gli sticker arrivano nel pacco.",
     mailBad: "Controlla l'email.",
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute.",
   },
@@ -57,7 +59,9 @@ const T = {
     mailHint: "Leave your email (optional): we'll only write about Tipflow news and offers.",
     mailPlaceholder: "Your email",
     mailSend: "Send",
-    mailOk: "Done, thanks! Talk soon.",
+    giftTitle: "Surprise! 5 free TIPFLOW stickers",
+    giftCode: "Your gift code",
+    giftHow: "Enter it in \"Gift code\" when you buy: the stickers come in your parcel.",
     mailBad: "Check your email.",
     adults: "Adults only (18+). Smoking seriously harms your health.",
   },
@@ -99,6 +103,7 @@ export function Prova(props: ProvaProps) {
   const [rating, setRating] = useState<number | null>(null);
   const [mail, setMail] = useState("");
   const [mailState, setMailState] = useState<"idle" | "sending" | "ok" | "bad">("idle");
+  const [gift, setGift] = useState<string | null>(null);
   const t = T[lang];
   const from = props.code ? `?da=${props.code}` : "";
 
@@ -107,7 +112,12 @@ export function Prova(props: ProvaProps) {
       if (localStorage.getItem(ADULT_KEY) === "1") setGate("ok");
       // Chi ha già votato da questo telefono, alla seconda scansione trova subito i pulsanti.
       if (localStorage.getItem(VOTED_KEY) === "1") setStep("link");
-      if (localStorage.getItem(MAIL_KEY) === "1") setMailState("ok");
+      // Chi ha già lasciato l'email ritrova il suo codice regalo.
+      const saved = localStorage.getItem(MAIL_KEY);
+      if (saved && saved.startsWith("TIP-")) {
+        setGift(saved);
+        setMailState("ok");
+      }
     } catch {}
   }, []);
 
@@ -155,8 +165,12 @@ export function Prova(props: ProvaProps) {
     setMailState("sending");
     try {
       const res = await send({ type: "email", code: props.code, lang, email: mail });
-      if (!res.ok) throw new Error();
-      remember(MAIL_KEY);
+      const data = (await res.json()) as { ok?: boolean; codice?: string };
+      if (!res.ok || !data.codice) throw new Error();
+      try {
+        localStorage.setItem(MAIL_KEY, data.codice);
+      } catch {}
+      setGift(data.codice);
       setMailState("ok");
     } catch {
       setMailState("bad");
@@ -227,11 +241,17 @@ export function Prova(props: ProvaProps) {
             )}
             {/* Email facoltativa per ricontattare (19 dic, fede): si può ignorare, i pulsanti sopra funzionano comunque. */}
             <form className="p-mail" onSubmit={sendMail}>
-              <p className="p-mail-title">{t.mailTitle}</p>
-              {mailState === "ok" ? (
-                <p className="p-mail-ok">{t.mailOk}</p>
+              {mailState === "ok" && gift ? (
+                // Il regalo si scopre solo dopo l'email (19 dic, fede): prima non se ne parla.
+                <div className="p-gift" role="status" ref={(el) => el?.scrollIntoView({ block: "nearest" })}>
+                  <p className="p-gift-title">🎁 {t.giftTitle}</p>
+                  <p className="p-gift-label">{t.giftCode}</p>
+                  <p className="p-gift-code">{gift}</p>
+                  <p className="p-gift-how">{t.giftHow}</p>
+                </div>
               ) : (
                 <>
+                  <p className="p-mail-title">{t.mailTitle}</p>
                   <p className="p-mail-hint">{t.mailHint}</p>
                   <div className="p-mail-row">
                     <input

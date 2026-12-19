@@ -210,3 +210,8 @@ create table if not exists emails (
   created_at timestamptz not null default now()
 );
 create index if not exists emails_created_idx on emails (created_at desc);
+
+-- Regalo per chi lascia l'email (19 dic 2026, fede): un codice personale per 5 sticker TIPFLOW gratis,
+-- mostrato solo dopo l'invio. Chi compra lo scrive nel campo "Codice regalo" del Payment Link e la vendita lo ricorda.
+alter table emails add column if not exists codice text unique;
+alter table sales add column if not exists codice text;
