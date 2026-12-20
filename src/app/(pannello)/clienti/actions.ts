@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { replyToCustomer } from "@/agents/assistenza";
+import { leaksInternal, replyToCustomer } from "@/agents/assistenza";
 import {
   addMessage,
+  archiveConversation,
   ASSISTENZA_KEYS,
   getConversation,
   isWebChat,
@@ -40,6 +41,11 @@ export async function replyAsFede(formData: FormData) {
   const text = String(formData.get("text") ?? "").trim().slice(0, 4000);
   const db = await getDb();
   if (!text || !(await getConversation(db, phone))) redirect(`/clienti?tel=${encodeURIComponent(phone)}`);
+  // Regola ferma: per il cliente esiste solo "il team Tipflow", mai fede o un "titolare".
+  if (phone !== PROVA_PHONE && leaksInternal(text)) {
+    const errore = "Messaggio non mandato: non nominare te, il \"titolare\" o Jarvis. Scrivi come \"noi del team Tipflow\".";
+    redirect(`/clienti?${new URLSearchParams({ tel: phone, errore })}#chat`);
+  }
   // Sulla chat del sito il messaggio compare nella chat stessa: non c'è niente da mandare.
   const sent = phone === PROVA_PHONE || isWebChat(phone) ? { ok: true as const } : await sendText(phone, text);
   if (sent.ok) {
@@ -57,6 +63,14 @@ export async function setHandover(formData: FormData) {
   await setConversationFlags(await getDb(), phone, { inManoAFede: toFede, ...(toFede ? {} : { serveFede: false }) });
   revalidatePath("/clienti");
   redirect(`/clienti?tel=${encodeURIComponent(phone)}`);
+}
+
+// Rivista e non serve altro: la chat torna all'agente e sparisce da "Da rivedere".
+export async function archive(formData: FormData) {
+  const phone = String(formData.get("phone") ?? "");
+  if (phone) await archiveConversation(await getDb(), phone);
+  revalidatePath("/", "layout");
+  redirect("/clienti?archiviata=1");
 }
 
 export async function saveAgentFacts(formData: FormData) {

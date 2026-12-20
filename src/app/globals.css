@@ -185,7 +185,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .bubble.agente, .bubble.fede { align-self: flex-end; }
 .bubble.fede { border-color: var(--accent); }
 .bubble-who { color: var(--muted); font-size: 12px; margin-bottom: 2px; }
-.conv { text-decoration: none; color: inherit; display: block; }
+.conv { display: flex; flex-direction: column; }
+.conv-link { text-decoration: none; color: inherit; display: block; flex: 1; }
+.conv-why { color: var(--warn); font-weight: 600; margin: 10px 0 0; }
 
 /* Pagina del QR sui campioni: voto, prenota il lancio, passaparola. Prima il telefono. */
 .p { position: relative; max-width: 480px; margin: 0 auto; padding: 0 16px 40px; color: #ecebe6; overflow: hidden; }

@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { HOLDING_REPLY, onTaskDecided, ORDER_TASK, replyToCustomer, toMessages } from "@/agents/assistenza";
-import { addMessage, filtersInStock, getConversation, getMessages, listOrders, PROVA_PHONE } from "@/lib/clienti";
+import { addMessage, archiveConversation, filtersInStock, getConversation, getMessages, listOrders, PROVA_PHONE } from "@/lib/clienti";
 import { createDb, setupDb, type Db } from "@/lib/db";
 import { listAgents, listTasks } from "@/lib/repo";
 import { parseWebhook, validSignature } from "@/lib/whatsapp";
@@ -137,6 +137,24 @@ describe("agente Assistenza", () => {
     await addMessage(db, { phone: PHONE, author: "cliente", text: "allora?" });
     const again = await replyToCustomer(db, PHONE, { client: fakeClient([]).client });
     expect(again.status).toBe("saltato");
+  });
+
+  it("in Clienti la chat da rivedere dice perché; archiviata torna all'agente", async () => {
+    await addMessage(db, { phone: PHONE, author: "cliente", text: "Mi fate uno sconto su 20 buste?" });
+    const { client } = fakeClient([
+      use("chiama_fede", { motivo: "sconto su 20 buste", riepilogo: "Chiede uno sconto per 20 buste", in_pausa: false }),
+      say("Verifico col team e ti scrivo a breve."),
+    ]);
+    await replyToCustomer(db, PHONE, { client });
+    expect(await getConversation(db, PHONE)).toMatchObject({
+      serve_fede: true,
+      motivo: "sconto su 20 buste",
+      riepilogo: "Chiede uno sconto per 20 buste",
+    });
+
+    await archiveConversation(db, PHONE);
+    expect(await getConversation(db, PHONE)).toMatchObject({ serve_fede: false, in_mano_a_fede: false, motivo: null });
+    expect((await listTasks(db)).every((t) => t.status === "approvato")).toBe(true);
   });
 
   it("se Claude non risponde, il cliente riceve un messaggio di attesa e fede viene avvisato", async () => {
