@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
+import { cleanEmail, recordSale } from "@/lib/mercato";
 import { createQrCode } from "@/lib/qr";
 
 export async function addQr(formData: FormData) {
@@ -11,4 +12,18 @@ export async function addQr(formData: FormData) {
   const ok = await createQrCode(await getDb(), code, label);
   revalidatePath("/test");
   redirect(ok ? "/test#qr" : "/test?errore=codice#qr");
+}
+
+// Una vendita aggiunta a mano (es. pagamenti arrivati prima di collegare il webhook di Stripe).
+export async function addSale(formData: FormData) {
+  const amount = Number(String(formData.get("amount") ?? "").replace(",", "."));
+  const bags = Math.round(Number(formData.get("bags") ?? 1));
+  const currency = formData.get("currency") === "chf" ? "chf" : "eur";
+  const email = cleanEmail(String(formData.get("email") ?? ""));
+  const codice = String(formData.get("codice") ?? "").trim().toUpperCase().slice(0, 20) || null;
+  if (amount > 0 && amount < 100000 && bags >= 1 && bags <= 100) {
+    await recordSale(await getDb(), { amount_cents: Math.round(amount * 100), currency, bags, email, codice, manuale: true });
+  }
+  revalidatePath("/test");
+  redirect("/test#vendite");
 }

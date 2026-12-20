@@ -1,10 +1,11 @@
 import { headers } from "next/headers";
 import QRCode from "qrcode";
 import { getDb } from "@/lib/db";
-import { number, plural, when } from "@/lib/format";
+import { euro, number, plural, when } from "@/lib/format";
+import { apprezzamento, giftsUsed, listEmails, listSales, salesStats, siteStats, writerStats } from "@/lib/mercato";
 import { contactHref, listComments, listWaitlist, provaStats } from "@/lib/prova";
-import { dailyStats, getSettings, publicOrigin, qrStats, totalStats, whatsappWriters } from "@/lib/qr";
-import { addQr } from "./actions";
+import { dailyStats, publicOrigin, qrStats, totalStats } from "@/lib/qr";
+import { addQr, addSale } from "./actions";
 
 // L'indirizzo dentro i QR: il dominio di Tipflow (JARVIS_PUBLIC_URL), oppure quello da cui si apre il pannello.
 async function publicBase(): Promise<string> {
@@ -18,17 +19,24 @@ async function publicBase(): Promise<string> {
 
 const percent = (part: number, whole: number) => (whole === 0 ? "–" : `${Math.round((part / whole) * 100)}%`);
 const EMOJI = ["😕", "😐", "🙂", "😃", "🔥"];
+const chf = (cents: number) =>
+  new Intl.NumberFormat("it-IT", { style: "currency", currency: "CHF", useGrouping: "always" }).format(cents / 100);
+const FONTE: Record<string, string> = { qr: "Pagina del QR", sito: "Sito", stripe: "Ha comprato (Stripe)", lista: "Vecchia lista d'attesa" };
 
-// Test mercato: tutto quello che succede dopo la scansione del QR (prima erano Test QR e Campioni).
+// Test mercato: i numeri scelti da fede (19 dic 2026): scansioni, voto medio, solo sito, vendite, chi ha scritto,
+// indice di apprezzamento, email raccolte. Sotto: voti, commenti, vendite, email, giorni, QR.
 export default async function TestMercato({ searchParams }: { searchParams: Promise<{ errore?: string }> }) {
   const { errore } = await searchParams;
   const db = await getDb();
-  const [settings, codes, totals, days, prova, wrote, waitlist, comments] = await Promise.all([
-    getSettings(db), qrStats(db), totalStats(db), dailyStats(db), provaStats(db), whatsappWriters(db), listWaitlist(db), listComments(db),
+  const [codes, totals, days, prova, waitlist, comments, site, writers, sales, saleList, index, emails] = await Promise.all([
+    qrStats(db), totalStats(db), dailyStats(db), provaStats(db), listWaitlist(db), listComments(db),
+    siteStats(db), writerStats(db), salesStats(db), listSales(db), apprezzamento(db), listEmails(db),
   ]);
-  const price = Number(settings.prezzo.replace(",", ".")) || 18.9;
+  const gifts = await giftsUsed(db);
   const maxRating = Math.max(1, ...prova.ratings);
-  const stopped = Math.max(0, totals.whatsapp - wrote);
+  const stripeConnected = Boolean(process.env.STRIPE_WEBHOOK_SECRET?.trim());
+  const incasso = [sales.eur > 0 && euro(sales.eur), sales.chf > 0 && chf(sales.chf)].filter(Boolean).join(" + ") || "0 €";
+  const emailsFrom = (f: string) => emails.filter((e) => e.fonte === f).length;
   const base = await publicBase();
   const provisional = !publicOrigin(process.env.JARVIS_PUBLIC_URL);
   const images = await Promise.all(
@@ -45,7 +53,7 @@ export default async function TestMercato({ searchParams }: { searchParams: Prom
     <>
       <h1>Test mercato</h1>
       <p className="lead">
-        Chi scansiona il QR, che voto dà, chi tocca WhatsApp e chi ti scrive davvero.{" "}
+        Dal QR al pacco pagato: chi scansiona, che voto dà, chi arriva sul sito, chi compra e chi ti scrive.{" "}
         <a href="/tipflow?da=p1" target="_blank">Apri la pagina del QR</a>
       </p>
 
@@ -63,27 +71,41 @@ export default async function TestMercato({ searchParams }: { searchParams: Prom
           <div className="hint">su 5 · {plural(prova.votes, "voto", "voti")}</div>
         </div>
         <div className="tile">
-          <div className="label">Hanno toccato WhatsApp</div>
-          <div className="value">{number(totals.whatsapp)}</div>
-          <div className="hint">persone diverse, dal sito e dalla pagina del QR</div>
-        </div>
-        <a href="/clienti" className="tile" style={{ textDecoration: "none" }}>
-          <div className="label">Ti hanno scritto davvero</div>
-          <div className="value">{number(wrote)}</div>
+          <div className="label">Solo sito</div>
+          <div className="value">{number(site.siteOnly)}</div>
           <div className="hint">
-            {totals.whatsapp > 0 ? <>circa {number(stopped)} si sono fermati prima di scrivere</> : "numeri diversi nella chat WhatsApp"}
+            persone arrivate sul sito senza QR · {number(site.people)} in tutto · {site.buyTaps === 1 ? "1 ha" : `${number(site.buyTaps)} hanno`} toccato Acquista
+          </div>
+        </div>
+        <a href="#vendite" className="tile" style={{ textDecoration: "none" }}>
+          <div className="label">Vendite</div>
+          <div className="value">{number(sales.count)}</div>
+          <div className="hint">
+            {stripeConnected || sales.count > 0
+              ? <>{plural(sales.bags, "busta", "buste")} · {incasso}</>
+              : "Stripe non ancora collegato: guida qui sotto"}
           </div>
         </a>
-        <a href="#attesa" className="tile" style={{ textDecoration: "none" }}>
-          <div className="label">Lista d&apos;attesa</div>
-          <div className="value">{number(prova.booked)}</div>
-          <div className="hint">{plural(prova.bags, "busta", "buste")} · circa {number(prova.bags * price)} €</div>
+        <a href="/clienti" className="tile" style={{ textDecoration: "none" }}>
+          <div className="label">Ti hanno scritto</div>
+          <div className="value">{number(writers.total)}</div>
+          <div className="hint">
+            persone diverse nella chat del sito{writers.whatsapp > 0 ? <> · {number(writers.whatsapp)} su WhatsApp</> : null} · senza le tue prove
+          </div>
         </a>
         <div className="tile">
           <div className="label">Indice di apprezzamento</div>
-          <div className="value">{percent(prova.booked, prova.people)}</div>
-          <div className="hint">di chi scansiona, quanti si mettono in lista</div>
+          <div className="value">{percent(index.engaged, index.scanners)}</div>
+          <div className="hint">di chi scansiona, quanti poi vanno sul sito, scrivono o lasciano l&apos;email</div>
         </div>
+        <a href="#email" className="tile" style={{ textDecoration: "none" }}>
+          <div className="label">Email raccolte</div>
+          <div className="value">{number(emails.length)}</div>
+          <div className="hint">
+            da ricontattare · {number(emailsFrom("qr"))} dal QR · {number(emailsFrom("stripe"))} da chi ha comprato ·{" "}
+            {plural(gifts, "codice regalo usato", "codici regalo usati")}
+          </div>
+        </a>
       </div>
 
       <h2>Voti</h2>
@@ -113,38 +135,139 @@ export default async function TestMercato({ searchParams }: { searchParams: Prom
         ))
       )}
 
-      <h2 id="attesa">Lista d&apos;attesa</h2>
-      <p className="meta">Chi ha lasciato nome e contatto con &quot;Avvisami&quot;. Nessuno ha pagato: quando apri le vendite, scrivi a loro per primi.</p>
-      {waitlist.length === 0 ? (
-        <div className="empty">Ancora nessuno in lista.</div>
+      <h2 id="vendite">Vendite</h2>
+      {!stripeConnected && (
+        <div className="notice">
+          Per contare le vendite da sole, collega Stripe una volta: Stripe &gt; Sviluppatori &gt; Webhook &gt; Aggiungi destinazione,
+          indirizzo <b>https://tipflowfilters.com/api/stripe</b>, evento <b>checkout.session.completed</b>. Poi copia il
+          &quot;segreto di firma&quot; (whsec_...) su Vercel nella variabile <b>STRIPE_WEBHOOK_SECRET</b> e rifai il deploy.
+        </div>
+      )}
+      {saleList.length === 0 ? (
+        <div className="empty">Ancora nessuna vendita.</div>
       ) : (
         <div className="scroll card">
           <table>
             <thead>
-              <tr><th>Nome</th><th>Contatto</th><th className="num">Buste</th><th>Quando</th></tr>
+              <tr><th>Quando</th><th className="num">Buste</th><th className="num">Pagato</th><th>Email</th><th>Paese</th><th>Regalo</th></tr>
             </thead>
             <tbody>
-              {waitlist.map((w) => (
-                <tr key={w.id}>
-                  <td>{w.name}{w.lang === "en" ? " (EN)" : ""}</td>
-                  <td><a href={contactHref(w)} target="_blank" rel="noopener">{w.contact_kind === "email" ? w.contact : `+${w.contact}`}</a></td>
-                  <td className="num">{w.bags}</td>
-                  <td>{when(w.created_at)}</td>
+              {saleList.map((v) => (
+                <tr key={v.id}>
+                  <td>{when(v.created_at)}{v.manuale ? " · a mano" : ""}</td>
+                  <td className="num">{v.bags}</td>
+                  <td className="num">{v.currency === "chf" ? chf(v.amount_cents) : euro(v.amount_cents)}</td>
+                  <td>{v.email ? <a href={`mailto:${v.email}`}>{v.email}</a> : "–"}</td>
+                  <td>{v.country ?? "–"}</td>
+                  <td>{v.codice ? <>🎁 5 sticker nel pacco · {v.codice}</> : "–"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
+      <details>
+        <summary>Aggiungi a mano una vendita (es. pagamenti di prima del collegamento)</summary>
+        <form action={addSale} className="card form-grid" style={{ marginTop: 12 }}>
+          <label>
+            Pagato (consegna compresa)
+            <input className="field" name="amount" inputMode="decimal" placeholder="23,40" required />
+          </label>
+          <label>
+            Valuta
+            <select className="field" name="currency" defaultValue="eur">
+              <option value="eur">Euro</option>
+              <option value="chf">Franchi</option>
+            </select>
+          </label>
+          <label>
+            Buste
+            <input className="field" name="bags" type="number" min={1} max={100} defaultValue={1} required />
+          </label>
+          <label>
+            Email (facoltativa)
+            <input className="field" name="email" type="email" placeholder="cliente@email.it" />
+          </label>
+          <label>
+            Codice regalo (facoltativo)
+            <input className="field" name="codice" placeholder="TIP-AB3CD" />
+          </label>
+          <div className="actions">
+            <button className="btn">Aggiungi vendita</button>
+          </div>
+        </form>
+      </details>
+
+      <h2 id="email">Email raccolte</h2>
+      <p className="meta">
+        Chi l&apos;ha lasciata sulla pagina del QR (facoltativa, dopo il voto) e chi ha comprato su Stripe. Per scrivere a tutti:
+        copia l&apos;elenco e incollalo in Ccn. Chi lascia l&apos;email sul QR scopre solo dopo il suo codice regalo (5 sticker gratis).
+      </p>
+      <div className="notice">
+        Perché il codice arrivi con l&apos;ordine: in ogni Payment Link di Stripe, Modifica &gt; Opzioni avanzate &gt; Aggiungi campo
+        personalizzato, tipo Testo, etichetta <b>Codice regalo</b>, facoltativo. Le vendite con un codice qui sopra mostrano
+        &quot;5 sticker nel pacco&quot;.
+      </div>
+      {emails.length === 0 ? (
+        <div className="empty">Ancora nessuna email.</div>
+      ) : (
+        <>
+          <div className="scroll card">
+            <table>
+              <thead>
+                <tr><th>Email</th><th>Codice regalo</th><th>Da dove</th><th>Quando</th></tr>
+              </thead>
+              <tbody>
+                {emails.map((e) => (
+                  <tr key={e.email}>
+                    <td><a href={`mailto:${e.email}`}>{e.email}</a>{e.lang === "en" ? " (EN)" : ""}</td>
+                    <td>{e.codice ?? "–"}</td>
+                    <td>{FONTE[e.fonte] ?? e.fonte}</td>
+                    <td>{when(e.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <details>
+            <summary>Copia tutte le email</summary>
+            <textarea className="field" readOnly rows={3} style={{ width: "100%", marginTop: 8 }} defaultValue={emails.map((e) => e.email).join(", ")} />
+          </details>
+        </>
+      )}
+
+      {waitlist.length > 0 && (
+        <>
+          <h2 id="attesa">Lista d&apos;attesa</h2>
+          <p className="meta">Chi aveva lasciato nome e contatto con &quot;Avvisami&quot; (modulo tolto dal sito).</p>
+          <div className="scroll card">
+            <table>
+              <thead>
+                <tr><th>Nome</th><th>Contatto</th><th className="num">Buste</th><th>Quando</th></tr>
+              </thead>
+              <tbody>
+                {waitlist.map((w) => (
+                  <tr key={w.id}>
+                    <td>{w.name}{w.lang === "en" ? " (EN)" : ""}</td>
+                    <td><a href={contactHref(w)} target="_blank" rel="noopener">{w.contact_kind === "email" ? w.contact : `+${w.contact}`}</a></td>
+                    <td className="num">{w.bags}</td>
+                    <td>{when(w.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       <h2>Ultimi 14 giorni</h2>
       {days.length === 0 ? (
-        <div className="empty">Ancora nessuna scansione.</div>
+        <div className="empty">Ancora nessuna visita.</div>
       ) : (
         <div className="scroll card">
           <table>
             <thead>
-              <tr><th>Giorno</th><th className="num">Scansioni</th><th className="num">Persone</th><th className="num">WhatsApp</th></tr>
+              <tr><th>Giorno</th><th className="num">Scansioni</th><th className="num">Persone</th><th className="num">Sul sito</th><th className="num">Acquista</th></tr>
             </thead>
             <tbody>
               {days.map((d) => (
@@ -152,7 +275,8 @@ export default async function TestMercato({ searchParams }: { searchParams: Prom
                   <td>{new Date(`${d.day}T12:00:00Z`).toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" })}</td>
                   <td className="num">{number(d.scans)}</td>
                   <td className="num">{number(d.people)}</td>
-                  <td className="num">{number(d.whatsapp)}</td>
+                  <td className="num">{number(d.sito)}</td>
+                  <td className="num">{number(d.acquista)}</td>
                 </tr>
               ))}
             </tbody>

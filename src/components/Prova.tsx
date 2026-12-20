@@ -28,6 +28,14 @@ const T = {
     whatsappSub: "Info e dettagli",
     instagram: "Instagram",
     soon: "In arrivo",
+    mailTitle: "Resta aggiornato",
+    mailHint: "Lasciaci la tua email (facoltativa): ti scriviamo solo per novità e offerte Tipflow.",
+    mailPlaceholder: "La tua email",
+    mailSend: "Invia",
+    giftTitle: "Sorpresa! 5 sticker TIPFLOW gratis",
+    giftCode: "Il tuo codice regalo",
+    giftHow: "Scrivilo in \"Codice regalo\" quando acquisti: gli sticker arrivano nel pacco.",
+    mailBad: "Controlla l'email.",
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute.",
   },
   en: {
@@ -47,6 +55,14 @@ const T = {
     whatsappSub: "Info and details",
     instagram: "Instagram",
     soon: "Coming soon",
+    mailTitle: "Stay in the loop",
+    mailHint: "Leave your email (optional): we'll only write about Tipflow news and offers.",
+    mailPlaceholder: "Your email",
+    mailSend: "Send",
+    giftTitle: "Surprise! 5 free TIPFLOW stickers",
+    giftCode: "Your gift code",
+    giftHow: "Enter it in \"Gift code\" when you buy: the stickers come in your parcel.",
+    mailBad: "Check your email.",
     adults: "Adults only (18+). Smoking seriously harms your health.",
   },
 } as const;
@@ -54,6 +70,7 @@ const T = {
 const EMOJI = ["😕", "😐", "🙂", "😃", "🔥"];
 const ADULT_KEY = "tipflow18";
 const VOTED_KEY = "tipflowVoto";
+const MAIL_KEY = "tipflowEmail";
 
 export interface ProvaProps {
   code: string | null;
@@ -84,6 +101,9 @@ export function Prova(props: ProvaProps) {
   // Chi arriva dal link di un amico non ha provato il filtro: niente voto, va dritto ai pulsanti.
   const [step, setStep] = useState<"voto" | "link">(props.fromFriend ? "link" : "voto");
   const [rating, setRating] = useState<number | null>(null);
+  const [mail, setMail] = useState("");
+  const [mailState, setMailState] = useState<"idle" | "sending" | "ok" | "bad">("idle");
+  const [gift, setGift] = useState<string | null>(null);
   const t = T[lang];
   const from = props.code ? `?da=${props.code}` : "";
 
@@ -92,6 +112,12 @@ export function Prova(props: ProvaProps) {
       if (localStorage.getItem(ADULT_KEY) === "1") setGate("ok");
       // Chi ha già votato da questo telefono, alla seconda scansione trova subito i pulsanti.
       if (localStorage.getItem(VOTED_KEY) === "1") setStep("link");
+      // Chi ha già lasciato l'email ritrova il suo codice regalo.
+      const saved = localStorage.getItem(MAIL_KEY);
+      if (saved && saved.startsWith("TIP-")) {
+        setGift(saved);
+        setMailState("ok");
+      }
     } catch {}
   }, []);
 
@@ -131,6 +157,24 @@ export function Prova(props: ProvaProps) {
     void send({ type: "voto", code: props.code, lang, rating: r });
     // Un attimo per vedere l'emoji scelta, poi la finestra 2.
     setTimeout(() => setStep("link"), 700);
+  };
+
+  const sendMail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (mailState === "sending") return;
+    setMailState("sending");
+    try {
+      const res = await send({ type: "email", code: props.code, lang, email: mail });
+      const data = (await res.json()) as { ok?: boolean; codice?: string };
+      if (!res.ok || !data.codice) throw new Error();
+      try {
+        localStorage.setItem(MAIL_KEY, data.codice);
+      } catch {}
+      setGift(data.codice);
+      setMailState("ok");
+    } catch {
+      setMailState("bad");
+    }
   };
 
   // WhatsApp tolto (16 dic, fede): Meta non ha collegato il numero. Icone a linea come sul retro della bustina.
@@ -195,6 +239,41 @@ export function Prova(props: ProvaProps) {
                 </span>
               ),
             )}
+            {/* Email facoltativa per ricontattare (19 dic, fede): si può ignorare, i pulsanti sopra funzionano comunque. */}
+            <form className="p-mail" onSubmit={sendMail}>
+              {mailState === "ok" && gift ? (
+                // Il regalo si scopre solo dopo l'email (19 dic, fede): prima non se ne parla.
+                <div className="p-gift" role="status" ref={(el) => el?.scrollIntoView({ block: "nearest" })}>
+                  <p className="p-gift-title">🎁 {t.giftTitle}</p>
+                  <p className="p-gift-label">{t.giftCode}</p>
+                  <p className="p-gift-code">{gift}</p>
+                  <p className="p-gift-how">{t.giftHow}</p>
+                </div>
+              ) : (
+                <>
+                  <p className="p-mail-title">{t.mailTitle}</p>
+                  <p className="p-mail-hint">{t.mailHint}</p>
+                  <div className="p-mail-row">
+                    <input
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      required
+                      maxLength={200}
+                      placeholder={t.mailPlaceholder}
+                      aria-label={t.mailPlaceholder}
+                      value={mail}
+                      onChange={(e) => {
+                        setMail(e.target.value);
+                        if (mailState === "bad") setMailState("idle");
+                      }}
+                    />
+                    <button type="submit" disabled={mailState === "sending"}>{t.mailSend}</button>
+                  </div>
+                  {mailState === "bad" && <p className="p-mail-bad">{t.mailBad}</p>}
+                </>
+              )}
+            </form>
           </section>
         )}
       </main>
