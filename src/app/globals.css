@@ -747,3 +747,5 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .p-ico svg { flex: none; opacity: .9; }
 /* Parla con noi senza frase introduttiva (16 dic, fede): spazio tra titolo e pulsanti. */
 .sx-talk .sx-talk-list { margin-top: 44px; }
+.sx-talk .sx-talk-lead { margin: 28px auto 32px; text-wrap: balance; }
+.sx-talk .sx-talk-lead + .sx-talk-list { margin-top: 0; }
