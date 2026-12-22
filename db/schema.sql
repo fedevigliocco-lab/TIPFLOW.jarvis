@@ -215,3 +215,15 @@ create index if not exists emails_created_idx on emails (created_at desc);
 -- mostrato solo dopo l'invio. Chi compra lo scrive nel campo "Codice regalo" del Payment Link e la vendita lo ricorda.
 alter table emails add column if not exists codice text unique;
 alter table sales add column if not exists codice text;
+
+-- Codici sconto quantità creati da Franco su Stripe (22 dic 2026, fede): monouso, 8-19 buste a 17 €.
+create table if not exists discount_codes (
+  code text primary key,
+  phone text not null,
+  bags integer not null,
+  zone text not null,
+  currency text not null,
+  discount_cents integer not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists discount_codes_phone_idx on discount_codes (phone, created_at desc);
