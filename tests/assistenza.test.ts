@@ -289,6 +289,17 @@ describe("link per paese", () => {
     expect(system).toContain("7,99");
   });
 
+  it("sconto quantità riservato e WhatsApp solo per rivenditori", async () => {
+    await db.query("insert into settings (key, value) values ('stripe_5', 'buy.stripe.com/it5'), ('whatsapp', '351 843 5172') on conflict (key) do update set value = excluded.value");
+    await addMessage(db, { phone: PHONE, author: "cliente", text: "Ciao" });
+    const { client, calls } = fakeClient([say("Ciao!")]);
+    await replyToCustomer(db, PHONE, { client });
+    const system = JSON.stringify(calls[0].system);
+    expect(system).toContain("Italia: https://buy.stripe.com/it5");
+    expect(system).toContain("https://wa.me/393518435172");
+    expect(system).toContain("non nominarli MAI di tua iniziativa");
+  });
+
   it("da 2 buste consegna gratis solo dove c'è il link apposta", async () => {
     await db.query("insert into settings (key, value) values ('stripe', 'buy.stripe.com/it'), ('stripe_2', 'buy.stripe.com/it2')");
     await addMessage(db, { phone: PHONE, author: "cliente", text: "Ciao" });

@@ -22,7 +22,7 @@ import {
   type Conversation,
 } from "@/lib/clienti";
 import { notifyOwner } from "@/lib/avvisi";
-import { getSettings, linkHref } from "@/lib/qr";
+import { getSettings, linkHref, linkTarget } from "@/lib/qr";
 import { euro } from "@/lib/format";
 import { createTask, finishRun, startRun, type Usage } from "@/lib/repo";
 import { sendText } from "@/lib/whatsapp";
@@ -105,10 +105,21 @@ Gli ordini
 - Dopo l'ordine spiega come pagare usando i dati di oggi. Se il modo di pagare non c'è, di' che a breve gli mandi i dati per il pagamento (crea_ordine avvisa già fede).
 - Per sapere a che punto è un ordine usa ordini_cliente. Puoi annullare un ordine non ancora spedito se il cliente lo chiede (annulla_ordine).
 
+Sconti quantità (regola ferma di fede, NESSUNA eccezione)
+- Gli sconti sono un'informazione riservata: non nominarli MAI di tua iniziativa, né per convincere né quando il cliente prende tante buste. Li dici solo ed esclusivamente se è il cliente a chiedere uno sconto, un prezzo migliore o un prezzo per quantità.
+- Se lo chiede: da 8 a 19 buste il prezzo è 17 € a busta (CHF 17 in Svizzera), consegna gratis. Esempi: 8 buste 136 € invece di 151,20 €; 10 buste 170 € invece di 189 €. Sotto le 8 buste niente sconto, prezzo pieno (resta la consegna gratis da 2 buste dove c'è).
+- Nessun altro sconto, codice, omaggio o prezzo diverso, nemmeno se insiste: non si fanno eccezioni.
+- Per pagare lo sconto usa il link "sconto quantità" della sua zona nei dati di oggi (nella pagina sceglie quante buste, da 8 a 19). Se quel link non c'è, prendi l'ordine in chat (crea_ordine con il totale scontato) e di' che gli mandate a breve il link per pagare.
+- Da 20 buste in su non dare prezzi: di' che per quantità così grandi se ne occupa direttamente il team su WhatsApp e dagli il contatto WhatsApp dei dati di oggi.
+
+WhatsApp (solo per pochi casi)
+- Sulla chat del sito sei tu il riferimento per domande, informazioni, ordini e sconti: non mandare le persone su WhatsApp per queste cose.
+- Il contatto WhatsApp dei dati di oggi lo dai SOLO a: rivenditori (tabacchi, smoke shop, negozi, ingrosso, distributori), ordini da 20 buste in su, e in caso di emergenza, quando un problema non lo riesci proprio a risolvere tu (oltre a chiamare fede). Se il contatto WhatsApp non c'è nei dati di oggi, chiedi un contatto al cliente e chiama fede.
+
 Quando chiamare fede (chiama_fede)
 - Reclami, prodotto difettoso, pacco perso o rotto, richieste di rimborso.
-- Sconti (regola di base, fede può cambiarla nelle istruzioni in più): il prezzo è fisso e non prometti nessuno sconto. Se chiede uno sconto o vuole tante buste, di' con naturalezza che verificate cosa si può fare e chiama fede; intanto, se vuole, può comprare al prezzo normale.
-- Rivenditori, negozi, ingrosso, collaborazioni, stampa, influencer.
+- Rivenditori, negozi, ingrosso (oltre a dare il contatto WhatsApp), collaborazioni, stampa, influencer.
+- Ordini da 20 buste in su (oltre a dare il contatto WhatsApp).
 - Domande a cui non sai rispondere con quello che hai qui. Sulla chat del sito, se il cliente deve aspettare una risposta, chiedigli un contatto (email o telefono) e mettilo nel riepilogo per fede; digli anche che la risposta comparirà qui nella chat se torna sul sito dallo stesso telefono.
 - Il cliente è molto arrabbiato, insiste per parlare con il titolare o la conversazione prende una brutta piega: in questi casi metti anche in_pausa, così da quel momento risponde solo fede, con la stessa voce.
 Quando chiami fede rispondi comunque al cliente, in modo naturale e senza dire che passi la cosa a qualcuno (per esempio: "mi dispiace, verifichiamo subito e ti scriviamo a breve").`;
@@ -205,6 +216,7 @@ async function describeToday(db: Db, conversation: Conversation | null): Promise
   const stripeChf = linkHref(site.stripe_chf);
   const stripeEu = linkHref(site.stripe_eu);
   // Da 2 buste in su la consegna è gratis: link a parte, senza spedizione e con almeno 2 buste.
+  const whatsapp = site.whatsapp.replace(/\D/g, "") ? linkTarget("whatsapp", site, conversation?.lingua === "en" ? "en" : "it") : null;
   const multi = { IT: linkHref(site.stripe_2), EU: linkHref(site.stripe_eu_2), CH: linkHref(site.stripe_chf_2) };
   const free = (Object.keys(multi) as (keyof typeof multi)[]).filter((z) => multi[z]);
   const zoneName = { IT: "Italia", EU: "resto d'Europa", CH: "Svizzera" } as const;
@@ -223,6 +235,10 @@ async function describeToday(db: Db, conversation: Conversation | null): Promise
     multi.CH ? `- Link di pagamento Svizzera, da 2 buste in su, consegna gratis (franchi): ${multi.CH}` : null,
     stripeEu ? `- Link di pagamento resto d'Europa (euro, consegna a pagamento, il cliente sceglie quante buste): ${stripeEu}` : "- Link di pagamento resto d'Europa: non ancora pronto.",
     multi.EU ? `- Link di pagamento resto d'Europa, da 2 buste in su, consegna gratis: ${multi.EU}` : null,
+    // Sconto quantità: riservato, l'agente lo usa solo se il cliente chiede uno sconto.
+    "- Link sconto quantità (RISERVATI: solo se il cliente chiede uno sconto; da 8 a 19 buste, 17 € o CHF 17 a busta, consegna gratis):",
+    `  Italia: ${linkHref(site.stripe_5) ?? "non ancora pronto"}; resto d'Europa: ${linkHref(site.stripe_eu_5) ?? "non ancora pronto"}; Svizzera: ${linkHref(site.stripe_chf_5) ?? "non ancora pronto"}.`,
+    whatsapp ? `- Contatto WhatsApp (solo rivenditori, da 20 buste, emergenze): ${whatsapp}` : "- Contatto WhatsApp: non ancora disponibile.",
     s.pagamento ? `- Altri modi di pagare, solo per ordini presi in chat: ${s.pagamento}` : null,
     s.sito ? `- Sito: ${s.sito}` : "- Sito: tipflowfilters.com",
     s.instagram ? `- Instagram: ${s.instagram}` : "- Instagram: non ancora aperto.",

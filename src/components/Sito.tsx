@@ -12,9 +12,9 @@ import { SitoChat } from "./SitoChat";
 import { ContaVisita } from "./ContaVisita";
 
 export type Lang = "it" | "en";
-// WhatsApp tolto dal sito (16 dic, fede): Meta non ha ancora collegato il numero, i clienti usano la chat del sito.
-// Rimettere true quando WhatsApp funziona.
-const MOSTRA_WHATSAPP = false;
+// WhatsApp (22 dic, fede): lo gestisce fede a mano dall'app, SOLO per rivenditori (tabacchi, smoke shop, negozi).
+// I clienti usano la chat del sito (Franco). Sul sito il pulsante compare solo in Parla con noi, se il numero è in Impostazioni.
+const MOSTRA_WHATSAPP = true;
 // L'email di contatto scelta da fede (16 dic): si può cambiare in Jarvis > Impostazioni.
 const EMAIL_PREDEFINITA = "tipflow.infocollab@gmail.com";
 // Le voci del menu in alto (scelta di fede, 15 dic 2026): Home = le tre slide, Parla con noi = chat, WhatsApp, email.
@@ -95,7 +95,7 @@ const T = {
     talkLead: "Domande sul prodotto, un ordine o un consiglio? Scrivici: il nostro customer care risponde 24 ore su 24.",
     talk: {
       chat: { title: "Chat 24/7", note: "Rispondiamo subito, qui sul sito." },
-      whatsapp: { title: "WhatsApp", note: "Scrivici dall'app." },
+      whatsapp: { title: "WhatsApp rivenditori", note: "Tabacchi, smoke shop e negozi." },
       email: { title: "Email", note: "Per ordini grandi, negozi e collaborazioni." },
     },
     soon: "In arrivo",
@@ -152,7 +152,7 @@ const T = {
     talkLead: "Questions about the product, an order or some advice? Message us: our customer care replies 24/7.",
     talk: {
       chat: { title: "Chat 24/7", note: "We reply right away, here on the site." },
-      whatsapp: { title: "WhatsApp", note: "Message us from the app." },
+      whatsapp: { title: "WhatsApp for retailers", note: "Tobacconists, smoke shops and stores." },
       email: { title: "Email", note: "For large orders, shops and partnerships." },
     },
     soon: "Coming soon",
@@ -208,17 +208,12 @@ export async function Sito({
               <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
               <span><b>{t.talk.chat.title}</b><small><i className="sx-online" aria-hidden="true" />{t.talk.chat.note}</small></span>
             </button>
-            {MOSTRA_WHATSAPP && (whatsapp ? (
+            {MOSTRA_WHATSAPP && whatsapp && (
               <a href={`/vai/whatsapp?da=sito&lang=${lang}`} className="sx-talk-btn" rel="noopener">
                 <WaIcon />
                 <span><b>{t.talk.whatsapp.title}</b><small>{t.talk.whatsapp.note}</small></span>
               </a>
-            ) : (
-              <span className="sx-talk-btn sx-talk-soon" aria-disabled="true">
-                <WaIcon />
-                <span><b>{t.talk.whatsapp.title}</b><small>{t.soon}</small></span>
-              </span>
-            ))}
+            )}
             {email ? (
               <a href={email} className="sx-talk-btn">
                 <MailIcon />
