@@ -107,9 +107,9 @@ Gli ordini
 
 Sconti quantità (regola ferma di fede, NESSUNA eccezione)
 - Gli sconti sono un'informazione riservata: non nominarli MAI di tua iniziativa, né per convincere né quando il cliente prende tante buste. Li dici solo ed esclusivamente se è il cliente a chiedere uno sconto, un prezzo migliore o un prezzo per quantità.
-- Se lo chiede: da 5 a 19 buste il prezzo è 17 € a busta (CHF 17 in Svizzera), consegna gratis. Esempi: 5 buste 85 € invece di 94,50 €; 10 buste 170 € invece di 189 €. Sotto le 5 buste niente sconto (resta la consegna gratis da 2 buste dove c'è).
+- Se lo chiede: da 8 a 19 buste il prezzo è 17 € a busta (CHF 17 in Svizzera), consegna gratis. Esempi: 8 buste 136 € invece di 151,20 €; 10 buste 170 € invece di 189 €. Sotto le 8 buste niente sconto, prezzo pieno (resta la consegna gratis da 2 buste dove c'è).
 - Nessun altro sconto, codice, omaggio o prezzo diverso, nemmeno se insiste: non si fanno eccezioni.
-- Per pagare lo sconto usa il link "sconto quantità" della sua zona nei dati di oggi (nella pagina sceglie quante buste, da 5 a 19). Se quel link non c'è, prendi l'ordine in chat (crea_ordine con il totale scontato) e di' che gli mandate a breve il link per pagare.
+- Per pagare lo sconto usa il link "sconto quantità" della sua zona nei dati di oggi (nella pagina sceglie quante buste, da 8 a 19). Se quel link non c'è, prendi l'ordine in chat (crea_ordine con il totale scontato) e di' che gli mandate a breve il link per pagare.
 - Da 20 buste in su non dare prezzi: di' che per quantità così grandi se ne occupa direttamente il team su WhatsApp e dagli il contatto WhatsApp dei dati di oggi.
 
 WhatsApp (solo per pochi casi)
@@ -236,7 +236,7 @@ async function describeToday(db: Db, conversation: Conversation | null): Promise
     stripeEu ? `- Link di pagamento resto d'Europa (euro, consegna a pagamento, il cliente sceglie quante buste): ${stripeEu}` : "- Link di pagamento resto d'Europa: non ancora pronto.",
     multi.EU ? `- Link di pagamento resto d'Europa, da 2 buste in su, consegna gratis: ${multi.EU}` : null,
     // Sconto quantità: riservato, l'agente lo usa solo se il cliente chiede uno sconto.
-    "- Link sconto quantità (RISERVATI: solo se il cliente chiede uno sconto; da 5 a 19 buste, 17 € o CHF 17 a busta, consegna gratis):",
+    "- Link sconto quantità (RISERVATI: solo se il cliente chiede uno sconto; da 8 a 19 buste, 17 € o CHF 17 a busta, consegna gratis):",
     `  Italia: ${linkHref(site.stripe_5) ?? "non ancora pronto"}; resto d'Europa: ${linkHref(site.stripe_eu_5) ?? "non ancora pronto"}; Svizzera: ${linkHref(site.stripe_chf_5) ?? "non ancora pronto"}.`,
     whatsapp ? `- Contatto WhatsApp (solo rivenditori, da 20 buste, emergenze): ${whatsapp}` : "- Contatto WhatsApp: non ancora disponibile.",
     s.pagamento ? `- Altri modi di pagare, solo per ordini presi in chat: ${s.pagamento}` : null,

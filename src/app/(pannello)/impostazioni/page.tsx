@@ -94,17 +94,17 @@ export default async function Impostazioni({
           Link Stripe Svizzera da 2 buste in su, in franchi (consegna gratis)
           <input className="field" name="stripe_chf_2" defaultValue={settings.stripe_chf_2} placeholder="https://buy.stripe.com/..." inputMode="url" />
         </label>
-        <p className="meta">Sconto quantità (solo se il cliente lo chiede a Franco, mai sul sito): da 5 a 19 buste 17 € a busta (5 = 85 €, 10 = 170 €), consegna gratis. Per ogni zona un Payment Link a 17 € (CHF 17) a busta, senza spedizione, quantità da 5 a 19. Da 20 buste Franco manda il cliente su WhatsApp.</p>
+        <p className="meta">Sconto quantità (solo se il cliente lo chiede a Franco, mai sul sito): da 8 a 19 buste 17 € a busta (8 = 136 €, 10 = 170 €), consegna gratis. Per ogni zona un Payment Link a 17 € (CHF 17) a busta, senza spedizione, quantità da 8 a 19. Da 20 buste Franco manda il cliente su WhatsApp.</p>
         <label>
-          Link Stripe Italia sconto quantità (5-19 buste)
+          Link Stripe Italia sconto quantità (8-19 buste)
           <input className="field" name="stripe_5" defaultValue={settings.stripe_5} placeholder="https://buy.stripe.com/..." inputMode="url" />
         </label>
         <label>
-          Link Stripe resto d&apos;Europa sconto quantità (5-19 buste)
+          Link Stripe resto d&apos;Europa sconto quantità (8-19 buste)
           <input className="field" name="stripe_eu_5" defaultValue={settings.stripe_eu_5} placeholder="https://buy.stripe.com/..." inputMode="url" />
         </label>
         <label>
-          Link Stripe Svizzera sconto quantità, in franchi (5-19 buste)
+          Link Stripe Svizzera sconto quantità, in franchi (8-19 buste)
           <input className="field" name="stripe_chf_5" defaultValue={settings.stripe_chf_5} placeholder="https://buy.stripe.com/..." inputMode="url" />
         </label>
         <div className="actions">
