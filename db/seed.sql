@@ -89,3 +89,11 @@ where key = 'pagamento' and (value like 'PayPal:%' or value like 'Il cliente pu√
 update agents set
   description = 'Risponde da solo, 24 ore su 24, ai clienti nella chat del sito (e su WhatsApp quando sar√† collegato): domande, link di pagamento, ordini, problemi. Ti chiama solo quando serve davvero.'
 where id = 'assistenza-ordini' and description like 'Risponde da solo ai clienti su WhatsApp%';
+
+-- 23 dicembre 2026: pilota automatico. Jarvis scrive il resoconto di Oggi e trasforma le risposte di fede
+-- in messaggi ai clienti e regole per Franco.
+insert into agents (id, name, department, kind, status, description, schedule, sort_order) values
+  ('jarvis', 'Jarvis', 'Gestione', 'agente', 'acceso',
+   'Scrive il resoconto di Oggi e trasforma le tue risposte in messaggi ai clienti e regole per Franco.',
+   'quando apri Oggi o rispondi', 5)
+on conflict (id) do nothing;

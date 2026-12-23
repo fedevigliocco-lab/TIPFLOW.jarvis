@@ -749,3 +749,26 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sx-talk .sx-talk-list { margin-top: 44px; }
 .sx-talk .sx-talk-lead { margin: 28px auto 32px; text-wrap: balance; }
 .sx-talk .sx-talk-lead + .sx-talk-list { margin-top: 0; }
+
+/* Oggi, pilota automatico: "Serve te" (una frase + pulsanti) e "Fatto da Franco oggi" */
+.caso { border-color: var(--warn); }
+.caso-text { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
+.caso .meta a { color: var(--accent); }
+.caso-form textarea { min-height: 48px; margin-top: 10px; }
+.caso-input { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px; margin-top: 10px; }
+.caso-check { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; margin-top: 8px; }
+.caso-err { color: var(--bad); font-size: 13px; margin: 8px 0 0; }
+.caso-body { white-space: pre-wrap; font: inherit; color: var(--muted); }
+.btn.ghost { background: transparent; color: var(--muted); }
+.btn.small { padding: 4px 10px; font-size: 13px; margin-top: 8px; }
+.rep-head { font-weight: 700; margin-bottom: 6px; }
+.rep-row { display: flex; gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); text-decoration: none; color: inherit; }
+.rep-text { flex: 1; }
+.rep-tag { min-width: 82px; text-align: center; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 8px; background: var(--panel-2); color: var(--muted); white-space: nowrap; }
+.rep-tag.t-vendita, .rep-tag.t-sconto { background: #143020; color: var(--ok); }
+.rep-tag.t-reso, .rep-tag.t-problema { background: #3a1717; color: var(--bad); }
+.rep-tag.t-rivenditore { background: #3a2e10; color: var(--warn); }
+.rep-you { font-size: 11px; font-weight: 700; color: var(--warn); white-space: nowrap; }
+.rep-rules { margin-top: 10px; color: var(--muted); }
+.rep-rules summary { cursor: pointer; font-size: 13px; }

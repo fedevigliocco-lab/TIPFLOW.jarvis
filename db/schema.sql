@@ -227,3 +227,9 @@ create table if not exists discount_codes (
   created_at timestamptz not null default now()
 );
 create index if not exists discount_codes_phone_idx on discount_codes (phone, created_at desc);
+
+-- 23 dic 2026, pilota automatico: ogni caso per fede ha una frase corta ("breve") con il fatto e la domanda.
+alter table tasks add column if not exists breve text;
+-- Il resoconto di Oggi: una riga per chat su cosa ha fatto Franco, rifatta quando arrivano messaggi nuovi.
+alter table conversations add column if not exists riassunto text;
+alter table conversations add column if not exists riassunto_at timestamptz;

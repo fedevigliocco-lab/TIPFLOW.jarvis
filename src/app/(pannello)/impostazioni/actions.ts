@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { saveSettings, SETTING_KEYS, type Settings } from "@/lib/qr";
 import { resetTestData } from "@/lib/reset";
+import { connectTelegram } from "@/lib/telegram";
 
 export async function savePage(formData: FormData) {
   const values: Partial<Settings> = {};
@@ -32,4 +33,11 @@ export async function resetData(formData: FormData) {
   const rows = await resetTestData(await getDb());
   revalidatePath("/", "layout");
   redirect(`/impostazioni?azzerati=${rows}#dati`);
+}
+
+// fede ha scritto /start al bot: si salva la sua chat e parte un messaggio di prova.
+export async function linkTelegram() {
+  const result = await connectTelegram(await getDb());
+  revalidatePath("/impostazioni");
+  redirect(`/impostazioni?${new URLSearchParams(result.ok ? { telegram: "ok" } : { telegram: result.error ?? "Errore" })}#avvisi`);
 }
