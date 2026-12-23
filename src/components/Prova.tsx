@@ -25,7 +25,6 @@ const T = {
     linksHint: "Scopri Tipflow:",
     site: "Sito web",
     whatsapp: "WhatsApp",
-    whatsappSub: "Rivenditori e negozi",
     instagram: "Instagram",
     soon: "In arrivo",
     mailTitle: "Resta aggiornato",
@@ -52,7 +51,6 @@ const T = {
     linksHint: "Discover Tipflow:",
     site: "Website",
     whatsapp: "WhatsApp",
-    whatsappSub: "Retailers and shops",
     instagram: "Instagram",
     soon: "Coming soon",
     mailTitle: "Stay in the loop",
@@ -181,7 +179,7 @@ export function Prova(props: ProvaProps) {
   // Icone a linea come sul retro della bustina.
   const links: { key: string; label: string; sub?: string; href: string | null; icon: React.ReactNode }[] = [
     { key: "sito", label: t.site, href: `/vai/sito${from}`, icon: <GlobeIcon /> },
-    { key: "whatsapp", label: t.whatsapp, sub: t.whatsappSub, href: props.hasWhatsapp ? `/vai/whatsapp${from}` : null, icon: <WaIcon /> },
+    { key: "whatsapp", label: t.whatsapp, href: props.hasWhatsapp ? `/vai/whatsapp${from}` : null, icon: <WaIcon /> },
     { key: "instagram", label: t.instagram, href: props.hasInstagram ? `/vai/instagram${from}` : null, icon: <InstagramIcon /> },
   ];
 
