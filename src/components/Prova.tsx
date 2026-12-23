@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { RecensioneForm } from "./RecensioneForm";
 
 type Lang = "it" | "en";
 
@@ -35,6 +36,7 @@ const T = {
     giftCode: "Il tuo codice regalo",
     giftHow: "Scrivilo in \"Codice regalo\" quando acquisti: gli sticker arrivano nel pacco.",
     mailBad: "Controlla l'email.",
+    review: "Lascia una recensione",
     adults: "Solo maggiorenni (18+). Fumare nuoce gravemente alla salute.",
   },
   en: {
@@ -61,6 +63,7 @@ const T = {
     giftCode: "Your gift code",
     giftHow: "Enter it in \"Gift code\" when you buy: the stickers come in your parcel.",
     mailBad: "Check your email.",
+    review: "Leave a review",
     adults: "Adults only (18+). Smoking seriously harms your health.",
   },
 } as const;
@@ -97,7 +100,7 @@ export function Prova(props: ProvaProps) {
   const [lang, setLang] = useState<Lang>(props.initialLang);
   const [gate, setGate] = useState<"ask" | "ok" | "no">("ask");
   // Chi arriva dal link di un amico non ha provato il filtro: niente voto, va dritto ai pulsanti.
-  const [step, setStep] = useState<"voto" | "link">(props.fromFriend ? "link" : "voto");
+  const [step, setStep] = useState<"voto" | "link" | "recensione">(props.fromFriend ? "link" : "voto");
   const [rating, setRating] = useState<number | null>(null);
   const [mail, setMail] = useState("");
   const [mailState, setMailState] = useState<"idle" | "sending" | "ok" | "bad">("idle");
@@ -221,6 +224,10 @@ export function Prova(props: ProvaProps) {
             </div>
             <p className="p-vote-label">{rating ? t.voteLabels[rating - 1] : " "}</p>
           </section>
+        ) : step === "recensione" ? (
+          <section key="recensione" className="p-step p-links p-review">
+            <RecensioneForm lang={lang} fonte="qr" code={props.code} initialRating={rating} onBack={() => setStep("link")} />
+          </section>
         ) : (
           <section key="link" className="p-step p-links" aria-labelledby="p-link">
             {!props.fromFriend && <p className="p-num">2 / 2</p>}
@@ -238,6 +245,12 @@ export function Prova(props: ProvaProps) {
                   <small>{t.soon}</small>
                 </span>
               ),
+            )}
+            {/* Recensioni (23 dic, fede): il pulsante è visibile a tutti, le recensioni restano nascoste finché fede non le approva. */}
+            {!props.fromFriend && (
+              <button type="button" className="p-btn p-review-btn" onClick={() => setStep("recensione")}>
+                ✍️ {t.review}
+              </button>
             )}
             {/* Email facoltativa per ricontattare (19 dic, fede): si può ignorare, i pulsanti sopra funzionano comunque. */}
             <form className="p-mail" onSubmit={sendMail}>

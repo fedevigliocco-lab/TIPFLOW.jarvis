@@ -141,6 +141,7 @@ const ChiamaFede = z.object({
   motivo: z.string().min(2),
   riepilogo: z.string().min(2),
   in_pausa: z.boolean().optional(),
+  per_fede: z.string().optional(),
 });
 
 const TOOLS: Anthropic.Beta.BetaTool[] = [
@@ -208,8 +209,13 @@ const TOOLS: Anthropic.Beta.BetaTool[] = [
         motivo: { type: "string", description: "In poche parole, perché serve fede" },
         riepilogo: { type: "string", description: "Cosa chiede il cliente e cosa gli hai già detto, per fede" },
         in_pausa: { type: "boolean", description: "true se da ora deve rispondere solo fede" },
+        per_fede: {
+          type: "string",
+          description:
+            "Il messaggio che fede legge sul telefono: massimo 2 frasi corte, senza saluti. Il fatto essenziale (chi, quanto) e la domanda precisa a cui deve rispondere. Es: \"Cliente sul sito, 8 buste (160 €): se i filtri non gli piacciono, lo rimborsiamo?\"",
+        },
       },
-      required: ["motivo", "riepilogo"],
+      required: ["motivo", "riepilogo", "per_fede"],
     },
   },
 ];
@@ -343,8 +349,9 @@ async function runTool(ctx: Context, name: string, input: unknown): Promise<stri
       title: `${prova ? "[Prova] " : ""}Ordine #${order.id} da spedire: ${order.name}`,
       body,
       payload: { orderId: order.id, phone },
+      breve: `${prova ? "[Prova] " : ""}Ordine #${order.id} preso in chat: ${order.bags} ${order.bags === 1 ? "busta" : "buste"} (${euro(order.total_cents)}). Spedisci a ${order.name}, ${order.address}.`,
     });
-    if (!prova) await notifyOwner(`Nuovo ordine #${order.id}: ${order.bags} buste a ${order.name}, ${euro(order.total_cents)}. Dettagli in Jarvis.`, chatPath(phone));
+    if (!prova) await notifyOwner(`Nuovo ordine #${order.id}: ${order.bags} buste a ${order.name}, ${euro(order.total_cents)}. Dettagli in Jarvis.`, "/jarvis#chat");
     return `Ordine #${order.id} creato: ${order.bags} buste, ${order.pieces} filtri, totale ${euro(order.total_cents)}. Avviso mandato a fede per la spedizione.`;
   }
 
@@ -401,8 +408,9 @@ async function runTool(ctx: Context, name: string, input: unknown): Promise<stri
           : "Rispondi dalla pagina Clienti di Jarvis (o da WhatsApp). Approva quando è risolto.",
       ].join("\n\n"),
       payload: { phone },
+      breve: `${prova ? "[Prova] " : ""}${c.per_fede?.trim() || c.motivo}`,
     });
-    if (!prova) await notifyOwner(`Un cliente ha bisogno di te: ${c.motivo}. ${who}.\n\n${c.riepilogo}`, chatPath(phone));
+    if (!prova) await notifyOwner(`${c.per_fede?.trim() || `Un cliente ha bisogno di te: ${c.motivo}.`}\n\n${who}`, "/jarvis#chat");
     return c.in_pausa ? "Avviso mandato a fede e conversazione passata in mano sua: da ora non rispondi più." : "Avviso mandato a fede.";
   }
 
@@ -566,6 +574,7 @@ async function askFedeForHelp(db: Db, runId: number, phone: string, name: string
     title: `${phone === PROVA_PHONE ? "[Prova] " : ""}Cliente senza risposta: ${customerLabel(phone, name)}`,
     body: `${why}\n\nAl cliente è partito: "${holding}". Rispondi dalla pagina Clienti di Jarvis.`,
     payload: { phone },
+    breve: `Franco si è bloccato e un cliente aspetta una risposta (${customerLabel(phone, name)}). Cosa gli rispondiamo?`,
   });
   if (phone !== PROVA_PHONE) await notifyOwner(`Un cliente aspetta una risposta (${customerLabel(phone, name)}): l'agente si è bloccato. Apri Jarvis > Clienti.`, chatPath(phone));
 }

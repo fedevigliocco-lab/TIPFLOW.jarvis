@@ -27,6 +27,7 @@ export interface Task {
   payload: unknown;
   status: TaskStatus;
   note: string | null;
+  breve: string | null;
   created_at: string;
   decided_at: string | null;
 }
@@ -79,7 +80,7 @@ export async function getAgent(db: Db, id: string) {
 }
 
 const taskColumns = `t.id, t.agent_id, a.name as agent_name, t.kind, t.title, t.body, t.payload, t.status, t.note,
-  t.created_at, t.decided_at`;
+  t.breve, t.created_at, t.decided_at`;
 
 function toTask(r: Task): Task {
   return { ...r, id: num(r.id) };
@@ -104,13 +105,16 @@ export async function getTask(db: Db, id: number): Promise<Task | null> {
 
 export async function createTask(
   db: Db,
-  task: { agentId: string; runId: number | null; kind: string; title: string; body: string; payload?: unknown },
+  task: { agentId: string; runId: number | null; kind: string; title: string; body: string; payload?: unknown; breve?: string },
 ): Promise<number> {
   const [row] = await db.query<{ id: unknown }>(
     `insert into tasks (agent_id, run_id, kind, title, body, payload) values ($1, $2, $3, $4, $5, $6) returning id`,
     [task.agentId, task.runId, task.kind, task.title, task.body, JSON.stringify(task.payload ?? null)],
   );
-  return num(row.id);
+  const id = num(row.id);
+  // La frase corta che fede legge in Oggi e nell'avviso: il fatto e cosa gli serve sapere.
+  if (task.breve?.trim()) await db.query("update tasks set breve = $2 where id = $1", [id, task.breve.trim().slice(0, 600)]);
+  return id;
 }
 
 // Una decisione si prende una volta sola: un compito già deciso non cambia più.

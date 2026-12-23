@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { Sito } from "@/components/Sito";
+import { fontiDaIndirizzo } from "@/lib/anteprima";
+import { zoneFor } from "@/lib/valuta";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Lascia una recensione · Tipflow",
+  description: "Hai provato TIPFLOW? Raccontaci com'è andata.",
+  alternates: { languages: { en: "/en/review" } },
+};
+
+export default async function Recensione({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const paese = typeof params.paese === "string" ? params.paese : undefined;
+  return <Sito lang="it" zone={zoneFor(await headers(), paese)} pagina="recensione" fonti={fontiDaIndirizzo(params)} />;
+}
