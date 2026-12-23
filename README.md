@@ -48,6 +48,14 @@ Gli avvisi (cliente che ha bisogno di te, nuovo ordine, agente bloccato) arrivan
 
 Senza dominio verificato Resend manda solo all'email del tuo account: per gli avvisi a te basta. Se un giorno verifichi tipflowfilters.com su Resend, `AVVISI_DA` cambia il mittente.
 
+### Codici sconto di Franco
+
+Se un cliente chiede uno sconto e prende da 8 a 19 buste, Franco crea su Stripe un codice promozionale valido una volta (17 € o CHF 17 a busta, scade dopo 7 giorni, non vale per meno buste) e lo manda con il link "da 2 buste in su".
+
+1. Stripe > Sviluppatori > Chiavi API > **Crea chiave limitata**: nome "Franco codici sconto", permesso **Scrittura** solo su **Coupon** e **Codici promozionali**, tutto il resto Nessuno.
+2. Vercel > Settings > Environment Variables: `STRIPE_SECRET_KEY` = la chiave (`rk_live_...`). Rifai il deploy.
+3. Nei 3 Payment Link "da 2 buste in su": attiva **Consenti codici promozionali** e porta la quantità massima ad almeno 19.
+
 ## Collegare WhatsApp
 
 L'agente si prova subito da Clienti > Prova l'agente. Per farlo rispondere ai clienti veri serve l'API Cloud di WhatsApp (Meta):

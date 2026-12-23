@@ -24,6 +24,7 @@ import {
 import { notifyOwner } from "@/lib/avvisi";
 import { getSettings, linkHref, linkTarget } from "@/lib/qr";
 import { euro } from "@/lib/format";
+import { creaCodiceSconto, GIORNI_VALIDITA } from "@/lib/codiciSconto";
 import { createTask, finishRun, startRun, type Usage } from "@/lib/repo";
 import { sendText } from "@/lib/whatsapp";
 
@@ -109,7 +110,7 @@ Sconti quantità (regola ferma di fede, NESSUNA eccezione)
 - Gli sconti sono un'informazione riservata: non nominarli MAI di tua iniziativa, né per convincere né quando il cliente prende tante buste. Li dici solo ed esclusivamente se è il cliente a chiedere uno sconto, un prezzo migliore o un prezzo per quantità.
 - Se lo chiede: da 8 a 19 buste il prezzo è 17 € a busta (CHF 17 in Svizzera), consegna gratis. Esempi: 8 buste 136 € invece di 151,20 €; 10 buste 170 € invece di 189 €. Sotto le 8 buste niente sconto, prezzo pieno (resta la consegna gratis da 2 buste dove c'è).
 - Nessun altro sconto, codice, omaggio o prezzo diverso, nemmeno se insiste: non si fanno eccezioni.
-- Per pagare lo sconto usa il link "sconto quantità" della sua zona nei dati di oggi (nella pagina sceglie quante buste, da 8 a 19). Se quel link non c'è, prendi l'ordine in chat (crea_ordine con il totale scontato) e di' che gli mandate a breve il link per pagare.
+- Per applicare lo sconto: quando il cliente ha chiesto lo sconto, ti ha detto quante buste vuole (da 8 a 19) e il paese, usa crea_codice_sconto. Ti restituisce un codice valido una sola volta (scade dopo qualche giorno) e il link giusto: dagli il link, il codice e spiega che nella pagina di pagamento sceglie quel numero di buste e inserisce il codice in "Aggiungi codice promozionale"; il totale scende a 17 € a busta, consegna gratis. Il codice vale solo per almeno quel numero di buste. Non inventare mai codici: usa solo quelli che crea lo strumento. Se lo strumento dà errore, prendi l'ordine in chat (crea_ordine con il totale scontato) e di' che gli mandate a breve il modo per pagare.
 - Da 20 buste in su non dare prezzi: di' che per quantità così grandi se ne occupa direttamente il team su WhatsApp e dagli il contatto WhatsApp dei dati di oggi.
 
 WhatsApp (solo per pochi casi)
@@ -134,6 +135,8 @@ const CreaOrdine = z.object({
   note: z.string().optional(),
 });
 const AnnullaOrdine = z.object({ numero: z.number().int().positive() });
+const CreaCodice = z.object({ buste: z.number().int(), zona: z.enum(["IT", "EU", "CH"]) });
+
 const ChiamaFede = z.object({
   motivo: z.string().min(2),
   riepilogo: z.string().min(2),
@@ -176,6 +179,21 @@ const TOOLS: Anthropic.Beta.BetaTool[] = [
       additionalProperties: false,
       properties: { numero: { type: "integer", description: "Numero dell'ordine" } },
       required: ["numero"],
+    },
+  },
+  {
+    name: "crea_codice_sconto",
+    description:
+      "Solo se il cliente ha CHIESTO uno sconto e prende da 8 a 19 buste: crea su Stripe un codice promozionale valido una volta (17 € o CHF 17 a busta, consegna gratis) e restituisce codice, totale e link per pagare.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        buste: { type: "integer", description: "Quante buste prende il cliente, da 8 a 19" },
+        zona: { type: "string", enum: ["IT", "EU", "CH"], description: "IT = Italia, EU = altro paese UE, CH = Svizzera o Liechtenstein" },
+      },
+      required: ["buste", "zona"],
     },
   },
   {
@@ -235,9 +253,7 @@ async function describeToday(db: Db, conversation: Conversation | null): Promise
     multi.CH ? `- Link di pagamento Svizzera, da 2 buste in su, consegna gratis (franchi): ${multi.CH}` : null,
     stripeEu ? `- Link di pagamento resto d'Europa (euro, consegna a pagamento, il cliente sceglie quante buste): ${stripeEu}` : "- Link di pagamento resto d'Europa: non ancora pronto.",
     multi.EU ? `- Link di pagamento resto d'Europa, da 2 buste in su, consegna gratis: ${multi.EU}` : null,
-    // Sconto quantità: riservato, l'agente lo usa solo se il cliente chiede uno sconto.
-    "- Link sconto quantità (RISERVATI: solo se il cliente chiede uno sconto; da 8 a 19 buste, 17 € o CHF 17 a busta, consegna gratis):",
-    `  Italia: ${linkHref(site.stripe_5) ?? "non ancora pronto"}; resto d'Europa: ${linkHref(site.stripe_eu_5) ?? "non ancora pronto"}; Svizzera: ${linkHref(site.stripe_chf_5) ?? "non ancora pronto"}.`,
+    "- Sconto quantità (RISERVATO: solo se il cliente chiede uno sconto): da 8 a 19 buste, 17 € o CHF 17 a busta, consegna gratis, con il codice di crea_codice_sconto.",
     whatsapp ? `- Contatto WhatsApp (solo rivenditori, da 20 buste, emergenze): ${whatsapp}` : "- Contatto WhatsApp: non ancora disponibile.",
     s.pagamento ? `- Altri modi di pagare, solo per ordini presi in chat: ${s.pagamento}` : null,
     s.sito ? `- Sito: ${s.sito}` : "- Sito: tipflowfilters.com",
@@ -348,6 +364,24 @@ async function runTool(ctx: Context, name: string, input: unknown): Promise<stri
     if (!cancelled) return `Errore: l'ordine #${numero} è ${existing.status}, non si può annullare.`;
     if (!prova) await notifyOwner(`Ordine #${numero} annullato dal cliente ${who}: non spedirlo.`, chatPath(phone));
     return `Ordine #${numero} annullato.`;
+  }
+
+  if (name === "crea_codice_sconto") {
+    const c = CreaCodice.parse(input);
+    const site = await getSettings(db);
+    const s = await getAssistenzaSettings(db);
+    const zoneKey = { IT: "stripe_2", EU: "stripe_eu_2", CH: "stripe_chf_2" } as const;
+    const link = linkHref(site[zoneKey[c.zona]]);
+    if (!link) return "Errore: per questa zona non c'è il link da 2 buste in su. Prendi l'ordine in chat (crea_ordine con 17 € a busta) e chiama fede.";
+    try {
+      const code = await creaCodiceSconto(db, { phone, buste: c.buste, zona: c.zona, prezzoPienoCents: priceCents(c.zona === "CH" ? s.prezzo_chf : s.prezzo) });
+      const tot = (code.totaleCents / 100).toFixed(2).replace(".", ",");
+      return `Codice creato: ${code.codice} (valido una volta, per almeno ${code.buste} buste, scade tra ${GIORNI_VALIDITA} giorni). Totale con il codice: ${tot} ${code.valuta === "CHF" ? "CHF" : "€"}, consegna gratis. Link per pagare: ${link}`;
+    } catch (error) {
+      const why = error instanceof Error ? error.message : String(error);
+      if (!prova) await notifyOwner(`Codice sconto non creato (${why}). ${who}: ${c.buste} buste.`, chatPath(phone));
+      return `Errore: ${why}. Prendi l'ordine in chat (crea_ordine con 17 € a busta) e di' che gli mandate a breve il modo per pagare.`;
+    }
   }
 
   if (name === "chiama_fede") {
