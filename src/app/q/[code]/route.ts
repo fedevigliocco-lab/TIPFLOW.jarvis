@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/lib/db";
-import { recordVisit } from "@/lib/qr";
+import { getQrCode, recordVisit } from "@/lib/qr";
+import { SCAN_COOKIE, scanCookieValue } from "@/lib/recensioni";
 import { visitorFrom } from "@/lib/visitor";
 
 export const dynamic = "force-dynamic";
@@ -20,5 +21,20 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
   const url = new URL("/tipflow", request.url);
   url.searchParams.set("da", code);
-  return NextResponse.redirect(url, 303);
+  const response = NextResponse.redirect(url, 303);
+  // Chi scansiona ha in mano un pacchetto: lo ricordiamo (cookie firmato) per segnare le sue recensioni come verificate.
+  try {
+    if (await getQrCode(await getDb(), code)) {
+      response.cookies.set(SCAN_COOKIE, await scanCookieValue(code), {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: url.protocol === "https:",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 365,
+      });
+    }
+  } catch (error) {
+    console.error("Cookie del campione non salvato", error);
+  }
+  return response;
 }
