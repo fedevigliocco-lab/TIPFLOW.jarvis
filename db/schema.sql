@@ -233,3 +233,22 @@ alter table tasks add column if not exists breve text;
 -- Il resoconto di Oggi: una riga per chat su cosa ha fatto Franco, rifatta quando arrivano messaggi nuovi.
 alter table conversations add column if not exists riassunto text;
 alter table conversations add column if not exists riassunto_at timestamptz;
+
+-- Recensioni (23 dic 2026, fede): chi ha provato TIPFLOW lascia una recensione, con data e verifica.
+-- Nascoste finché fede non le approva in Jarvis e accende "Mostra sul sito" (settings recensioni_sito).
+-- verifica: 'campione' = ha scansionato il QR di un pacchetto, 'acquisto' = la sua email è tra le vendite, 'nessuna'.
+create table if not exists reviews (
+  id bigserial primary key,
+  name text not null,
+  rating integer not null check (rating between 1 and 5),
+  body text not null,
+  email text,
+  verifica text not null default 'nessuna' check (verifica in ('campione', 'acquisto', 'nessuna')),
+  fonte text not null check (fonte in ('qr', 'sito')),
+  code text,
+  visitor text,
+  lang text not null default 'it',
+  approvata boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists reviews_created_idx on reviews (created_at desc);
