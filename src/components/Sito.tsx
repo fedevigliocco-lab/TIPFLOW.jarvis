@@ -12,9 +12,9 @@ import { SitoChat } from "./SitoChat";
 import { ContaVisita } from "./ContaVisita";
 
 export type Lang = "it" | "en";
-// WhatsApp (22 dic, fede): lo gestisce fede a mano dall'app, SOLO per rivenditori (tabacchi, smoke shop, negozi).
-// I clienti usano la chat del sito (Franco). Sul sito il pulsante compare solo in Parla con noi, se il numero è in Impostazioni.
-const MOSTRA_WHATSAPP = true;
+// WhatsApp NON sul sito (23 dic, fede): sta nella pagina del QR insieme a sito e Instagram.
+// Franco lo dà in chat solo a rivenditori, ordini da 20 buste ed emergenze.
+const MOSTRA_WHATSAPP = false;
 // L'email di contatto scelta da fede (16 dic): si può cambiare in Jarvis > Impostazioni.
 const EMAIL_PREDEFINITA = "tipflow.infocollab@gmail.com";
 // Le voci del menu in alto (scelta di fede, 15 dic 2026): Home = le tre slide, Parla con noi = chat, WhatsApp, email.

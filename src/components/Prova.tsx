@@ -25,7 +25,7 @@ const T = {
     linksHint: "Scopri Tipflow:",
     site: "Sito web",
     whatsapp: "WhatsApp",
-    whatsappSub: "Info e dettagli",
+    whatsappSub: "Rivenditori e negozi",
     instagram: "Instagram",
     soon: "In arrivo",
     mailTitle: "Resta aggiornato",
@@ -52,7 +52,7 @@ const T = {
     linksHint: "Discover Tipflow:",
     site: "Website",
     whatsapp: "WhatsApp",
-    whatsappSub: "Info and details",
+    whatsappSub: "Retailers and shops",
     instagram: "Instagram",
     soon: "Coming soon",
     mailTitle: "Stay in the loop",
@@ -177,9 +177,11 @@ export function Prova(props: ProvaProps) {
     }
   };
 
-  // WhatsApp tolto (16 dic, fede): Meta non ha collegato il numero. Icone a linea come sul retro della bustina.
+  // WhatsApp (23 dic, fede): fede lo gestisce a mano dall'app; sta qui sulla pagina del QR, non sul sito.
+  // Icone a linea come sul retro della bustina.
   const links: { key: string; label: string; sub?: string; href: string | null; icon: React.ReactNode }[] = [
     { key: "sito", label: t.site, href: `/vai/sito${from}`, icon: <GlobeIcon /> },
+    { key: "whatsapp", label: t.whatsapp, sub: t.whatsappSub, href: props.hasWhatsapp ? `/vai/whatsapp${from}` : null, icon: <WaIcon /> },
     { key: "instagram", label: t.instagram, href: props.hasInstagram ? `/vai/instagram${from}` : null, icon: <InstagramIcon /> },
   ];
 
@@ -311,6 +313,15 @@ function GlobeIcon() {
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
       <circle cx="12" cy="12" r="9" />
       <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function WaIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M4.5 19.5l1.1-3.6A8 8 0 1 1 8.4 18.6z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M9.2 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.6 1.4c.1.2 0 .5-.1.6l-.4.5c.5 1 1.3 1.8 2.3 2.3l.5-.4c.2-.2.4-.2.6-.1l1.4.6c.3.1.4.3.4.5v.5c0 .2 0 .5-.4.7-.5.3-1.3.5-2.3.1a7.6 7.6 0 0 1-4.2-4.2c-.4-1-.2-1.8.1-2.3z" fill="currentColor" />
     </svg>
   );
 }
