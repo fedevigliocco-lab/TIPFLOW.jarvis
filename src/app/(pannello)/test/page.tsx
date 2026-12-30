@@ -4,8 +4,9 @@ import { getDb } from "@/lib/db";
 import { euro, number, plural, when } from "@/lib/format";
 import { apprezzamento, giftsUsed, listEmails, listSales, salesStats, siteStats, writerStats } from "@/lib/mercato";
 import { contactHref, listComments, listWaitlist, provaStats } from "@/lib/prova";
-import { dailyStats, publicOrigin, qrStats, totalStats } from "@/lib/qr";
-import { addQr, addSale } from "./actions";
+import { dailyStats, getSettings, publicOrigin, qrStats, totalStats } from "@/lib/qr";
+import { listReviews } from "@/lib/recensioni";
+import { addQr, addSale, reviewAction, toggleReviewsOnSite } from "./actions";
 
 // L'indirizzo dentro i QR: il dominio di Tipflow (JARVIS_PUBLIC_URL), oppure quello da cui si apre il pannello.
 async function publicBase(): Promise<string> {
@@ -21,6 +22,11 @@ const percent = (part: number, whole: number) => (whole === 0 ? "–" : `${Math.
 const EMOJI = ["😕", "😐", "🙂", "😃", "🔥"];
 const chf = (cents: number) =>
   new Intl.NumberFormat("it-IT", { style: "currency", currency: "CHF", useGrouping: "always" }).format(cents / 100);
+const VERIFICA: Record<string, string> = {
+  campione: "✓ verificata: ha scansionato il QR",
+  acquisto: "✓ verificata: ha comprato",
+  nessuna: "non verificata",
+};
 const FONTE: Record<string, string> = { qr: "Pagina del QR", sito: "Sito", stripe: "Ha comprato (Stripe)", lista: "Vecchia lista d'attesa" };
 
 // Test mercato: i numeri scelti da fede (19 dic 2026): scansioni, voto medio, solo sito, vendite, chi ha scritto,
@@ -32,7 +38,9 @@ export default async function TestMercato({ searchParams }: { searchParams: Prom
     qrStats(db), totalStats(db), dailyStats(db), provaStats(db), listWaitlist(db), listComments(db),
     siteStats(db), writerStats(db), salesStats(db), listSales(db), apprezzamento(db), listEmails(db),
   ]);
-  const gifts = await giftsUsed(db);
+  const [gifts, reviews, settings] = await Promise.all([giftsUsed(db), listReviews(db), getSettings(db)]);
+  const reviewsOnSite = settings.recensioni_sito === "1";
+  const approved = reviews.filter((r) => r.approvata).length;
   const maxRating = Math.max(1, ...prova.ratings);
   const stripeConnected = Boolean(process.env.STRIPE_WEBHOOK_SECRET?.trim());
   const incasso = [sales.eur > 0 && euro(sales.eur), sales.chf > 0 && chf(sales.chf)].filter(Boolean).join(" + ") || "0 €";
@@ -131,6 +139,52 @@ export default async function TestMercato({ searchParams }: { searchParams: Prom
           <div key={i} className="card">
             <div>{EMOJI[c.rating - 1]} {c.comment}</div>
             <div className="meta">{when(c.updated_at)}{c.lang === "en" ? " · in inglese" : ""}</div>
+          </div>
+        ))
+      )}
+
+      <h2 id="recensioni">Recensioni</h2>
+      <p className="meta">
+        Chi l&apos;ha provato lascia una recensione dalla pagina del QR o dal sito (link &quot;Lascia una recensione&quot; sotto Acquista,
+        oppure <a href="/recensione" target="_blank">tipflowfilters.com/recensione</a>). Arrivano qui nascoste: sul sito compaiono solo
+        quelle che approvi, e solo se accendi &quot;Mostra sul sito&quot;.
+      </p>
+      <div className="notice" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+        <span>
+          Sul sito: <span className={`pill ${reviewsOnSite ? "acceso" : "spento"}`}>{reviewsOnSite ? "visibili" : "nascoste"}</span>{" "}
+          · {plural(approved, "recensione approvata", "recensioni approvate")}
+        </span>
+        <form action={toggleReviewsOnSite}>
+          <input type="hidden" name="mostra" value={reviewsOnSite ? "0" : "1"} />
+          <button className={reviewsOnSite ? "btn" : "btn primary"}>{reviewsOnSite ? "Nascondi dal sito" : "Mostra sul sito"}</button>
+        </form>
+      </div>
+      {reviews.length === 0 ? (
+        <div className="empty">Ancora nessuna recensione.</div>
+      ) : (
+        reviews.map((r) => (
+          <div key={r.id} className="card">
+            <div>
+              <b>{"★".repeat(r.rating)}</b><span style={{ opacity: 0.3 }}>{"★".repeat(5 - r.rating)}</span> · <b>{r.name}</b>{" "}
+              <span className={`pill ${r.approvata ? "approvato" : "spento"}`}>{r.approvata ? "approvata" : "nascosta"}</span>{" "}
+              <span className={`pill ${r.verifica === "nessuna" ? "da-decidere" : "acceso"}`}>{VERIFICA[r.verifica]}</span>
+            </div>
+            <div style={{ whiteSpace: "pre-wrap", marginTop: 6 }}>{r.body}</div>
+            <div className="meta">
+              {when(r.created_at)} · {r.fonte === "qr" ? "dalla pagina del QR" : "dal sito"}
+              {r.code ? ` (QR ${r.code})` : ""}
+              {r.email ? <> · <a href={`mailto:${r.email}`}>{r.email}</a></> : null}
+              {r.lang === "en" ? " · in inglese" : ""}
+            </div>
+            <form action={reviewAction} className="actions">
+              <input type="hidden" name="id" value={r.id} />
+              {r.approvata ? (
+                <button className="btn" name="azione" value="nascondi">Nascondi</button>
+              ) : (
+                <button className="btn primary" name="azione" value="approva">Approva per il sito</button>
+              )}
+              <button className="btn danger" name="azione" value="elimina">Elimina</button>
+            </form>
           </div>
         ))
       )}

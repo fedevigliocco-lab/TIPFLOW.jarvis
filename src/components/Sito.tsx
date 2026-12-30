@@ -10,6 +10,8 @@ import { Filtro } from "./Filtro";
 import { LogoShine } from "./LogoShine";
 import { SitoChat } from "./SitoChat";
 import { ContaVisita } from "./ContaVisita";
+import { RecensioneForm } from "./RecensioneForm";
+import { publicReviews, type PublicReview } from "@/lib/recensioni";
 
 export type Lang = "it" | "en";
 // WhatsApp NON sul sito (23 dic, fede): sta nella pagina del QR insieme a sito e Instagram.
@@ -18,7 +20,9 @@ const MOSTRA_WHATSAPP = false;
 // L'email di contatto scelta da fede (16 dic): si può cambiare in Jarvis > Impostazioni.
 const EMAIL_PREDEFINITA = "tipflow.infocollab@gmail.com";
 // Le voci del menu in alto (scelta di fede, 15 dic 2026): Home = le tre slide, Parla con noi = chat, WhatsApp, email.
-export type Pagina = "home" | "acquista" | "parla";
+export type Pagina = "home" | "acquista" | "parla" | "recensione";
+// Le voci del menu: la pagina Recensione non è nel menu, ci si arriva dal link sotto Acquista.
+const MENU = ["home", "acquista", "parla"] as const;
 
 // Gli indirizzi di ogni pagina nelle due lingue: il pulsante IT/EN resta sulla stessa pagina.
 const PATH: Record<Pagina, Record<Lang, string>> = {
@@ -26,6 +30,7 @@ const PATH: Record<Pagina, Record<Lang, string>> = {
   home: { it: "/home", en: "/en/home" },
   acquista: { it: "/", en: "/en" },
   parla: { it: "/parla-con-noi", en: "/en/contact" },
+  recensione: { it: "/recensione", en: "/en/review" },
 };
 
 
@@ -99,6 +104,12 @@ const T = {
       email: { title: "Email", note: "Per ordini grandi, negozi e collaborazioni." },
     },
     soon: "In arrivo",
+    // Recensioni (23 dic 2026, fede): il link per lasciarla è visibile, le recensioni si vedono solo se fede le approva.
+    reviewLink: "Lascia una recensione",
+    reviewTitle: "Recensioni",
+    reviewLead: "Hai provato TIPFLOW? Raccontaci com'è andata.",
+    reviewsTitle: "Chi l'ha provato",
+    verified: { campione: "Ha provato il campione", acquisto: "Acquisto verificato", nessuna: "" },
   },
   en: {
     otherLabel: "IT",
@@ -156,6 +167,11 @@ const T = {
       email: { title: "Email", note: "For large orders, shops and partnerships." },
     },
     soon: "Coming soon",
+    reviewLink: "Leave a review",
+    reviewTitle: "Reviews",
+    reviewLead: "Tried TIPFLOW? Tell us how it went.",
+    reviewsTitle: "From people who tried it",
+    verified: { campione: "Tried a sample", acquisto: "Verified purchase", nessuna: "" },
   },
 } as const;
 
@@ -186,20 +202,32 @@ export async function Sito({
   const price = formatPrice(bagPrice(settings, currency), currency, lang, false);
   // La tariffa di consegna della zona, uguale a quella del Payment Link.
   const consegna = buy ? formatPrice(buy.shipping, buy.currency, lang) : "";
+  // Le recensioni approvate compaiono solo se fede accende "Mostra sul sito" in Jarvis > Test mercato.
+  const reviews = pagina === "acquista" && settings.recensioni_sito === "1" ? await publicReviews(await getDb()) : [];
 
   return (
     <div className={`sx ${FONT_VARIABLES}`} style={fontVars as React.CSSProperties}>
       <header className="sx-top">
         <span aria-hidden="true" />
         <nav className="sx-menu" aria-label="Menu">
-          {(Object.keys(PATH) as Pagina[]).map((p) => (
+          {MENU.map((p) => (
             <Link key={p} href={PATH[p][lang]} aria-current={p === pagina ? "page" : undefined}>{t.menu[p]}</Link>
           ))}
         </nav>
         <Link href={PATH[pagina][lang === "it" ? "en" : "it"]} className="sx-lang">{t.otherLabel}</Link>
       </header>
 
-      {pagina === "parla" ? (
+      {pagina === "recensione" ? (
+        <section className="sx-slide sx-talk sx-review">
+          <h1>{t.reviewTitle}</h1>
+          <p className="sx-talk-lead">{t.reviewLead}</p>
+          <RecensioneForm lang={lang} fonte="sito" askEmail />
+          <footer className="sx-foot">
+            <p className="sx-adults">{t.adults}</p>
+            <p>© {new Date().getFullYear()} Tipflow</p>
+          </footer>
+        </section>
+      ) : pagina === "parla" ? (
         <section className="sx-slide sx-talk">
           <h1>{t.talkTitle}</h1>
           <p className="sx-talk-lead">{t.talkLead}</p>
@@ -352,6 +380,9 @@ export async function Sito({
             </i>
           </button>
         )}
+        <Link href={PATH.recensione[lang]} className="sx-review-link">✍️ {t.reviewLink}</Link>
+
+        {reviews.length > 0 && <Recensioni title={t.reviewsTitle} reviews={reviews} verified={t.verified} lang={lang} />}
 
         <footer className="sx-foot">
           <p className="sx-adults">{t.adults}</p>
@@ -367,6 +398,36 @@ export async function Sito({
       <AgeGate lang={lang} />
       <SitoChat lang={lang} />
       <ContaVisita />
+    </div>
+  );
+}
+
+// Le recensioni approvate da fede, con data e verifica. Mai email o altri dati di chi l'ha scritta.
+function Recensioni({
+  title,
+  reviews,
+  verified,
+  lang,
+}: {
+  title: string;
+  reviews: PublicReview[];
+  verified: Record<PublicReview["verifica"], string>;
+  lang: Lang;
+}) {
+  const date = new Intl.DateTimeFormat(lang === "it" ? "it-IT" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Rome" });
+  return (
+    <div className="sx-reviews">
+      <h2>{title}</h2>
+      {reviews.map((r) => (
+        <article key={r.id} className="sx-rev">
+          <p className="sx-rev-stars" aria-label={`${r.rating}/5`}>{"★".repeat(r.rating)}<span>{"★".repeat(5 - r.rating)}</span></p>
+          <p className="sx-rev-body">{r.body}</p>
+          <p className="sx-rev-meta">
+            <b>{r.name}</b> · {date.format(new Date(r.created_at))}
+            {verified[r.verifica] && <> · <span className="sx-rev-ok">✓ {verified[r.verifica]}</span></>}
+          </p>
+        </article>
+      ))}
     </div>
   );
 }

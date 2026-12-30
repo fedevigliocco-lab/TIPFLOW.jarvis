@@ -1,14 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isValidSession, SESSION_COOKIE } from "@/lib/auth";
 
-// Pagine aperte a tutti: il sito (italiano e inglese: Acquista in apertura, Home e Parla con noi), il QR con la sua pagina (e il suo invio di voti e prenotazioni), l'accesso
+// Pagine aperte a tutti: il sito (italiano e inglese: Acquista in apertura, Home, Parla con noi e Lascia una recensione), il QR con la sua pagina (e il suo invio di voti e prenotazioni), l'accesso
 // le chiamate programmate (protette da CRON_SECRET) il webhook di WhatsApp (firmato da Meta), la chat del sito, il contatore
 // delle visite al sito e il webhook di Stripe (firmato). Anche le icone del sito (favicon per Google e per i telefoni).
 // Tutto il resto è il pannello.
 function isPublic(pathname: string): boolean {
-  if (["/", "/en", "/parla-con-noi", "/en/contact", "/acquista", "/en/buy", "/home", "/en/home"].includes(pathname)) return true;
+  if (["/", "/en", "/parla-con-noi", "/en/contact", "/acquista", "/en/buy", "/home", "/en/home", "/recensione", "/en/review"].includes(pathname)) return true;
   return [
-    "/accesso", "/api/agenti/", "/api/whatsapp", "/api/prova", "/api/chat", "/api/visita", "/api/stripe",
+    "/accesso", "/api/agenti/", "/api/whatsapp", "/api/prova", "/api/chat", "/api/visita", "/api/stripe", "/api/recensione",
     "/q/", "/vai/", "/tipflow", "/sito/", "/prova/", "/icon", "/apple-icon",
   ].some((p) => pathname.startsWith(p));
 }

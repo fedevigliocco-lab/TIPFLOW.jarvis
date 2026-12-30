@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { cleanEmail, recordSale } from "@/lib/mercato";
-import { createQrCode } from "@/lib/qr";
+import { createQrCode, saveSettings } from "@/lib/qr";
+import { deleteReview, setReviewApproved } from "@/lib/recensioni";
 
 export async function addQr(formData: FormData) {
   const code = String(formData.get("code") ?? "").trim().toLowerCase();
@@ -26,4 +27,28 @@ export async function addSale(formData: FormData) {
   }
   revalidatePath("/test");
   redirect("/test#vendite");
+}
+
+// Recensioni (23 dic 2026, fede): approva o nascondi una recensione, eliminala, accendi o spegni "Mostra sul sito".
+export async function reviewAction(formData: FormData) {
+  const id = Number(formData.get("id"));
+  const azione = String(formData.get("azione") ?? "");
+  const db = await getDb();
+  if (Number.isInteger(id) && id > 0) {
+    if (azione === "approva") await setReviewApproved(db, id, true);
+    else if (azione === "nascondi") await setReviewApproved(db, id, false);
+    else if (azione === "elimina") await deleteReview(db, id);
+  }
+  revalidatePath("/test");
+  revalidatePath("/");
+  revalidatePath("/en");
+  redirect("/test#recensioni");
+}
+
+export async function toggleReviewsOnSite(formData: FormData) {
+  await saveSettings(await getDb(), { recensioni_sito: formData.get("mostra") === "1" ? "1" : "" });
+  revalidatePath("/test");
+  revalidatePath("/");
+  revalidatePath("/en");
+  redirect("/test#recensioni");
 }
