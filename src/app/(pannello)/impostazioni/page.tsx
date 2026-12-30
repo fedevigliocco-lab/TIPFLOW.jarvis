@@ -7,7 +7,8 @@ import { number, when } from "@/lib/format";
 import { DEFAULT_WA_MESSAGE, getSettings, linkTarget } from "@/lib/qr";
 import { countTestData, lastBackup } from "@/lib/reset";
 import { listAgents } from "@/lib/repo";
-import { resetData, savePage } from "./actions";
+import { telegramChat, telegramToken } from "@/lib/telegram";
+import { linkTelegram, resetData, savePage } from "./actions";
 
 // "Fai girare ora" parte da questa pagina: all'agente servono fino a 5 minuti.
 export const maxDuration = 300;
@@ -15,11 +16,12 @@ export const maxDuration = 300;
 export default async function Impostazioni({
   searchParams,
 }: {
-  searchParams: Promise<{ salvato?: string; esito?: string; messaggio?: string; azzera?: string; azzerati?: string }>;
+  searchParams: Promise<{ salvato?: string; esito?: string; messaggio?: string; azzera?: string; azzerati?: string; telegram?: string }>;
 }) {
-  const { salvato, esito, messaggio, azzera, azzerati } = await searchParams;
+  const { salvato, esito, messaggio, azzera, azzerati, telegram } = await searchParams;
   const db = await getDb();
-  const [settings, agents, counts, backup] = await Promise.all([getSettings(db), listAgents(db), countTestData(db), lastBackup(db)]);
+  const [settings, agents, counts, backup, tgChat] = await Promise.all([getSettings(db), listAgents(db), countTestData(db), lastBackup(db), telegramChat(db)]);
+  const tgToken = Boolean(telegramToken());
   const departments = [...new Set(agents.map((a) => a.department))];
 
   return (
@@ -100,6 +102,27 @@ export default async function Impostazioni({
           {!linkTarget("whatsapp", settings) && <span className="working">Manca il numero WhatsApp: sul sito e sulla pagina del QR non c&apos;è ancora il contatto.</span>}
         </div>
       </form>
+
+      <h2 id="avvisi">Avvisi sul telefono</h2>
+      <p className="meta">
+        {tgToken && tgChat
+          ? "Telegram collegato: quando serve te, ti arriva un messaggio con il pulsante Apri Jarvis."
+          : "Con Telegram ti arriva un avviso sul telefono solo quando serve te (gratis)."}
+      </p>
+      {telegram && <div className={`notice ${telegram === "ok" ? "" : "bad"}`}>{telegram === "ok" ? "Collegato: controlla Telegram, ti ho mandato un messaggio di prova." : telegram}</div>}
+      {!tgToken && (
+        <ol className="meta">
+          <li>Su Telegram apri @BotFather, scrivi /newbot, scegli un nome (es. Jarvis TIPFLOW) e copia il token.</li>
+          <li>Su Vercel, Settings, Environment Variables: aggiungi TELEGRAM_BOT_TOKEN con quel token e rifai il deploy.</li>
+          <li>Torna qui per collegare la tua chat.</li>
+        </ol>
+      )}
+      {tgToken && (
+        <form action={linkTelegram}>
+          <p className="meta">Apri il tuo bot su Telegram e scrivigli /start, poi premi qui.</p>
+          <button className="btn">{tgChat ? "Ricollega e manda una prova" : "Collega Telegram"}</button>
+        </form>
+      )}
 
       <h2 id="font">Font del sito</h2>
       <p className="meta">Prova i font di titoli, menu e testo con l&apos;anteprima del sito accanto, poi salva: va online subito.</p>

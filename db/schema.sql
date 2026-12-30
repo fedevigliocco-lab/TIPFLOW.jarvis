@@ -228,6 +228,12 @@ create table if not exists discount_codes (
 );
 create index if not exists discount_codes_phone_idx on discount_codes (phone, created_at desc);
 
+-- 23 dic 2026, pilota automatico: ogni caso per fede ha una frase corta ("breve") con il fatto e la domanda.
+alter table tasks add column if not exists breve text;
+-- Il resoconto di Oggi: una riga per chat su cosa ha fatto Franco, rifatta quando arrivano messaggi nuovi.
+alter table conversations add column if not exists riassunto text;
+alter table conversations add column if not exists riassunto_at timestamptz;
+
 -- Recensioni (23 dic 2026, fede): chi ha provato TIPFLOW lascia una recensione, con data e verifica.
 -- Nascoste finché fede non le approva in Jarvis e accende "Mostra sul sito" (settings recensioni_sito).
 -- verifica: 'campione' = ha scansionato il QR di un pacchetto, 'acquisto' = la sua email è tra le vendite, 'nessuna'.

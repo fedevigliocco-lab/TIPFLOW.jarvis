@@ -1,4 +1,6 @@
 import { publicOrigin } from "./qr";
+import { getDb } from "./db";
+import { sendTelegram, telegramToken } from "./telegram";
 import { notifyOwnerWhatsapp, whatsappConfigured } from "./whatsapp";
 
 // Gli avvisi a fede quando un cliente ha bisogno di lui o arriva un ordine.
@@ -6,6 +8,7 @@ import { notifyOwnerWhatsapp, whatsappConfigured } from "./whatsapp";
 // - email con Resend (gratis fino a 3.000 al mese): variabili su Vercel RESEND_API_KEY e AVVISI_EMAIL (l'email di fede).
 //   Senza dominio verificato su Resend il mittente è onboarding@resend.dev, che può scrivere solo all'email dell'account Resend:
 //   per gli avvisi a fede basta. AVVISI_DA cambia il mittente (es. "Jarvis <avvisi@tipflowfilters.com>") dopo aver verificato il dominio.
+// - Telegram, se c'è TELEGRAM_BOT_TOKEN e fede ha collegato la sua chat (Impostazioni > Avvisi sul telefono).
 // - WhatsApp, quando il numero Tipflow sarà collegato (WHATSAPP_TITOLARE).
 
 export function emailConfigured(): boolean {
@@ -34,6 +37,8 @@ export async function notifyOwner(text: string, path = "/clienti"): Promise<void
   const jobs: Promise<unknown>[] = [];
   if (emailConfigured()) jobs.push(sendOwnerEmail(`TIPFLOW · ${text.split(/[.:]/)[0]}`, `${text}\n\nApri Jarvis: ${origin}${path}`));
   if (whatsappConfigured()) jobs.push(notifyOwnerWhatsapp(text));
+  // Telegram: l'avviso arriva sul telefono con il pulsante "Apri Jarvis".
+  if (telegramToken()) jobs.push(getDb().then((db) => sendTelegram(db, text, `${origin}${path}`)));
   // Un avviso che non parte non deve bloccare la risposta al cliente: il compito in Jarvis c'è comunque.
   await Promise.allSettled(jobs);
 }

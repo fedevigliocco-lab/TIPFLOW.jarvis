@@ -198,11 +198,28 @@ interface CheckoutSession {
   amount_total?: number | null;
   currency?: string | null;
   payment_status?: string | null;
-  customer_details?: { email?: string | null; address?: { country?: string | null } | null } | null;
+  customer_details?: { email?: string | null; name?: string | null; address?: { country?: string | null } | null } | null;
   shipping_cost?: { amount_total?: number | null } | null;
-  shipping_details?: { address?: { country?: string | null } | null } | null;
+  shipping_details?: Shipping | null;
   custom_fields?: { key?: string; text?: { value?: string | null } | null }[] | null;
-  collected_information?: { shipping_details?: { address?: { country?: string | null } | null } | null } | null;
+  collected_information?: { shipping_details?: Shipping | null } | null;
+}
+
+interface Shipping {
+  name?: string | null;
+  address?: { line1?: string | null; line2?: string | null; postal_code?: string | null; city?: string | null; country?: string | null } | null;
+}
+
+// Il compito "da spedire" per una vendita pagata su Stripe (in Oggi > Serve te).
+export const SALE_TASK = "vendita-da-spedire";
+
+// Nome e indirizzo di consegna in una riga, da quello che Stripe ha raccolto.
+export function shipTo(s: CheckoutSession): string | null {
+  const ship = s.collected_information?.shipping_details ?? s.shipping_details;
+  const a = ship?.address;
+  const where = [a?.line1, a?.line2, [a?.postal_code, a?.city].filter(Boolean).join(" "), a?.country].filter(Boolean).join(", ");
+  const name = ship?.name ?? s.customer_details?.name ?? null;
+  return [name, where].filter(Boolean).join(", ") || null;
 }
 
 // Una vendita da un checkout pagato. Le buste si ricavano dal totale senza consegna diviso il prezzo di una busta.
